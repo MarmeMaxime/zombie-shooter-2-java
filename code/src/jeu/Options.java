@@ -1,9 +1,13 @@
 package jeu;
 
 import static jeu.Dessin.*;
+import java.awt.Desktop;
+import java.awt.EventQueue;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.io.IOException;
+import java.nio.file.*;
 import java.util.function.DoubleConsumer;
 
 /** Le son, l'affichage et les touches. Ouvert depuis le menu ou depuis la partie : il revient d'où il vient. */
@@ -17,6 +21,7 @@ class Options extends EcranListe {
     Options(Fenetre f, Ecran avant) { super(f); this.avant = avant; }
     @Override public void dessinerFond(Graphics2D g, double dt) { avant.dessinerFond(g, avant instanceof Menu ? dt : 0); }
     @Override public void retour() { f.montrer(avant); }
+    @Override public Ecran dessous() { return avant; }
 
     /** La nouvelle touche passe avant tout le reste ; Échap annule. */
     @Override public boolean touche(int code, boolean appui) {
@@ -56,10 +61,13 @@ class Options extends EcranListe {
         bascule(ui, "Plein écran : ", f.pleinEcran, "activé (F11)", "désactivé (F11)", x, y += 10, l, f::basculerPleinEcran);
         bascule(ui, "Conseils du sergent : ", Conseils.actifs, "activés", "coupés", x, y += 34, l, () -> { Conseils.actifs = !Conseils.actifs; Sauvegarde.ecrire("conseils", Conseils.actifs); });
 
+        bascule(ui, "Secousses et flashs : ", Confort.reduit, "réduits", "normaux", x, y += 34, l, () -> { Confort.reduit = !Confort.reduit; Sauvegarde.ecrire("confort", Confort.reduit); });
         bascule(ui, "Mises à jour automatiques : ", MiseAJour.actives, "activées", "coupées", x, y += 34, l, MiseAJour::basculer);
         ui.texte(MiseAJour.etat(), ui.cx(), y += 43, 11.2, false, "#888888");
+        ui.bouton("Quoi de neuf ?", x + 16, y += 12, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new QuoiDeNeuf(f, this)));
+        ui.bouton("Signaler un problème", x + 22 + (l - 38) / 2, y, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
 
-        sousTitre(ui, "TOUCHES", y += 27);
+        sousTitre(ui, "TOUCHES", y += 54);
         ui.texte("Clique sur une action, puis appuie sur la nouvelle touche.", ui.cx(), y += 19, 11.2, false, "#888888");
         y += 10;
         for (Commande c : Commande.values()) { ligne(ui, c, x, y, l); y += 36; }
@@ -76,6 +84,35 @@ class Options extends EcranListe {
         }
         return y + (n + 1) / 2 * 36 - haut;
     }
+    /** Montre où est erreurs.txt : le joueur l'envoie lui-même, rien ne part tout seul. */
+    private final class Signaler extends Menu {
+        private final boolean erreurs = Files.exists(Sauvegarde.erreurs());
+        private volatile boolean rate;
+        Signaler() { super(Options.this.f); }
+        @Override public Ecran dessous() { return Options.this; }
+        @Override public void dessinerFond(Graphics2D g, double dt) { Options.this.dessinerFond(g, dt); }
+        @Override public void retour() { f.montrer(Options.this); }
+        @Override public void dessiner(Ui ui) {
+            ui.voile(0, 0, 0, 0.85);
+            double y = ui.carte(640, 314, "SIGNALER UN PROBLÈME", 32.5), x = ui.cx() - 300;
+            y = paragraphe(ui.g, "Raconte ce que tu faisais quand c'est arrivé à la personne qui t'a donné le jeu.", ui.cx(), y + 82, 570, 20, police(14.4, false, 0), Ui.BLANC, 0);
+            y = paragraphe(ui.g, erreurs ? "Le jeu a noté des erreurs : joins aussi le fichier erreurs.txt, il est dans ce dossier." : "Le jeu n'a noté aucune erreur : ton explication suffit. Une capture d'écran aide aussi.", ui.cx(), y + 30, 570, 20, police(14.4, false, 0), Ui.OR, 0);
+            ui.texte(rate ? "Impossible d'ouvrir le dossier :" : "Rien n'est envoyé tout seul.", ui.cx(), y + 32, 12, false, "#888888");
+            if (rate) ui.texte(Langue.fixe(dossier().toString()), ui.cx(), y + 48, 11, false, "#888888");
+            y = ui.cy() + 157 - 58;
+            ui.parDefaut();
+            if (erreurs) ui.bouton("OUVRIR LE DOSSIER", x, y, 296, 40, 14.4, Ui.Style.PLEIN, this::ouvrir);
+            ui.bouton("RETOUR", erreurs ? x + 304 : x, y, erreurs ? 296 : 600, 40, 14.4, Ui.Style.CONTOUR, this::retour);
+        }
+        private static Path dossier() { return Sauvegarde.erreurs().toAbsolutePath().getParent(); }
+        private void ouvrir() {
+            EventQueue.invokeLater(() -> {
+                try { Desktop.getDesktop().open(dossier().toFile()); }
+                catch (IOException | RuntimeException e) { rate = true; }
+            });
+        }
+    }
+
     private static void sousTitre(Ui ui, String t, double y) { texte(ui.g, t, ui.cx(), y, police(13.6, true, 2), "#ff6a6a", 0, null); }
     /** Un réglage qui a deux positions. (Il ne grossit pas au survol : il toucherait les bords de la liste.) */
     private static void bascule(Ui ui, String nom, boolean actif, String oui, String non, double x, double y, double l, Runnable action) {

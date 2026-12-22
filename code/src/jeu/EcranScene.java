@@ -75,7 +75,7 @@ final class EcranScene implements Ecran {
         lieu.dessiner(g, l, t, this);
         g.setTransform(avant);
         alpha(g, 1);
-        if (depuis("sirene") >= 0) { teinte(g, 0xC80000, 0.12 + 0.12 * Math.sin(depuis("sirene") * 1000 / 120)); rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR); }
+        if (depuis("sirene") >= 0) { teinte(g, 0xC80000, 0.12 + Confort.doux(0.12) * Math.sin(depuis("sirene") * 1000 / 120)); rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR); }
     }
     private void dire(int i) {
         if (finie) return;

@@ -100,7 +100,7 @@ class Orage extends Regle {
             for (int k = 1; k <= 6; k++) { points[2 * k] = points[2 * k - 2] + (Decors.hasard(foudreX + k) - 0.5) * 40; points[2 * k + 1] = k * 14; }
             couleur(g, "#f4f8ff"); trait(g, 2); ligne(g, points);
         }
-        teinte(g, 0xEEF4FF, 0.45 * eclair * (eclair > 0.7 && eclair < 0.8 ? 0.4 : 1));
+        teinte(g, 0xEEF4FF, Confort.doux(0.45 * eclair * (eclair > 0.7 && eclair < 0.8 ? 0.4 : 1)));
         rect(g, 0, 0, l, h);
     }
 }

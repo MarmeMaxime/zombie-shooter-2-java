@@ -41,7 +41,7 @@ final class MiseAJour {
         String vue = Sauvegarde.lire("versionVue", "");
         if (!vue.equals(VERSION)) {
             Sauvegarde.ecrire("versionVue", VERSION);
-            if (!vue.isEmpty()) Progres.annoncer("Le jeu est passé à la version " + VERSION);
+            if (!vue.isEmpty() && !QuoiDeNeuf.prevu()) Progres.annoncer("Le jeu est passé à la version " + VERSION);
         }
         if (dossier() == null) return;
         try { Files.deleteIfExists(dossier().resolve("essai.txt")); } catch (IOException e) { System.err.println(e.getMessage()); }

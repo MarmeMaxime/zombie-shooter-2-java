@@ -101,7 +101,7 @@ class EcranCaisses extends Menu {
     private void trembler(int n) {
         if (n == 0) return;
         Manette.vibrer(n / 4.0, 60 + n * 50);
-        forceTremble = new double[] { 2, 4, 7, 11 }[n - 1];
+        forceTremble = Confort.doux(new double[] { 2, 4, 7, 11 }[n - 1]);
         tremble = dureeTremble = new double[] { 0.5, 0.6, 0.75, 0.84 }[n - 1];
     }
     private void reveler() {
@@ -172,7 +172,7 @@ class EcranCaisses extends Menu {
         double q = tourne || meilleur == null ? 1 : age / new double[] { 0.5, 0.7, 0.9, 1.4, 1.8, 1.8 }[niveau];
         if (q < 1) {   // l'éclair de lumière à la couleur de la rareté
             Color c = Color.decode(meilleur.rarete().couleur);
-            alpha(g, new double[] { 0.15, 0.35, 0.55, 0.8, 1, 1 }[niveau] * (1 - q));
+            alpha(g, Confort.doux(new double[] { 0.15, 0.35, 0.55, 0.8, 1, 1 }[niveau] * (1 - q)));
             g.setPaint(new RadialGradientPaint((float) ui.cx(), (float) (ui.h * 0.45), (float) (ui.l * 0.4), new float[] { 0, 1 }, new Color[] { c, new Color(c.getRed(), c.getGreen(), c.getBlue(), 0) }));
             rect(g, 0, 0, ui.l, ui.h);
             alpha(g, 1);

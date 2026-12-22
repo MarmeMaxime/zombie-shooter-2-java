@@ -4,6 +4,8 @@ import java.awt.Graphics2D;
 
 /** Un écran de l'appli : le titre, le menu, la partie… La fenêtre en montre un à la fois. */
 interface Ecran {
+    /** L'écran sur lequel celui-ci est ouvert, et où il reviendra (ou null). */
+    default Ecran dessous() { return null; }
     /** Ce qui est derrière l'interface, en coordonnées du monde (400 de haut). */
     void dessinerFond(Graphics2D g, double dt);
     /** Les textes et les boutons. */

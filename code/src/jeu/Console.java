@@ -20,6 +20,7 @@ final class Console extends EcranListe {
     private String saisie = "";
     private int rang = TAPEES.size();
 
+    @Override public Ecran dessous() { return options; }
     Console(Fenetre f, Options options) { super(f); this.options = options; jeu = options.avant instanceof EcranJeu j ? j : null; }
     EcranJeu jeu() { return jeu; }
     /** Commence une partie : les commandes suivantes s'adressent à elle. */

@@ -4,7 +4,8 @@ import static jeu.Dessin.*;
 import java.awt.Color;
 
 class EcranTitre extends Menu {
-    EcranTitre(Fenetre f) { super(f); }
+    EcranTitre(Fenetre f) { super(f); QuoiDeNeuf.preparer(); }
+    @Override public void retour() { if (QuoiDeNeuf.prevu()) f.montrer(new QuoiDeNeuf(f, null)); else super.retour(); }
     @Override public void dessiner(Ui ui) {
         ui.vignette(new Color(40, 0, 0, 89), new Color(0, 0, 0, 224), 0.75);
         double x = ui.cx(), y = ui.cy(), lettre = largeur(ui.g, "0", police(67.2, true, 4));

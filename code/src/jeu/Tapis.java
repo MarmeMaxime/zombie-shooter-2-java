@@ -174,7 +174,7 @@ class Tapis extends Regle {
         alpha(g, 1);
         if (raymond != null && p.monstres.contains(raymond))   // son chapeau de pot de départ
             motif(g, Math.round(raymond.x + raymond.taille * 0.46), Math.round(raymond.y + raymond.etape % 2), "0,-11,2,2,ffe060 -1,-9,4,2,e84a7a -2,-7,6,2,f4f0e0 -3,-5,8,2,e84a7a -4,-3,10,2,f4f0e0 -5,-1,12,2,e84a7a");
-        if (Math.sin(temps * 2.1) + Math.sin(temps * 13.7) > 1.75) { teinte(g, 0x060A12, 0.16); rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR); }   // les néons fatiguent
+        if (Math.sin(temps * 2.1) + Math.sin(temps * 13.7) > 1.75) { teinte(g, 0x060A12, Confort.doux(0.16)); rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR); }   // les néons fatiguent
     }
     @Override String resume() { return "Récupérer " + (int) d.nombre("caisses") + " caisses marquées, puis ouvrir le bureau"; }
 }

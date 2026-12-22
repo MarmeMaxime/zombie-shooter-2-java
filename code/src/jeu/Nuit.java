@@ -54,7 +54,7 @@ final class Nuit {
         g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85));
         g.fill(cone);
         eclairer(g, p.joueur.cx(), p.joueur.y + 34, 70, 0.85);
-        if (p.joueur.animTir > 0) eclairer(g, x + 30, y, 260, 0.55);
+        if (p.joueur.animTir > 0) eclairer(g, x + 30, y, 260, Confort.doux(0.55));
         double[][] lumieres = p.enMission() ? p.scenario.neons() : neons ? NEONS_METRO : null;   // part de la largeur, y, et parfois rayon et force
         if (lumieres != null) for (int i = 0; i < lumieres.length; i++) {
             double[] n = lumieres[i];

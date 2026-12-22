@@ -66,7 +66,7 @@ final class LieuxLassie {
         double boum = s.depuis("boum"), fissure = s.depuis("fissure"), chute = s.depuis("chute");
         double xR = Math.round(l * 0.72), yR = 215, xL = Math.round(l * 0.5), yL = 196, xM = Math.round(l * 0.26), yM = 184;
         AffineTransform avant = g.getTransform();
-        double tremble = (boum >= 0 && boum < 0.6 ? 5 * (1 - boum / 0.6) : 0) + (fissure >= 0 && chute < 0 ? 1.5 : 0) + (chute >= 0 && chute < 0.8 ? 4 : 0);
+        double tremble = Confort.doux((boum >= 0 && boum < 0.6 ? 5 * (1 - boum / 0.6) : 0) + (fissure >= 0 && chute < 0 ? 1.5 : 0) + (chute >= 0 && chute < 0.8 ? 4 : 0));
         g.translate((Math.random() - 0.5) * tremble, (Math.random() - 0.5) * tremble);
         Decors.route(g, 0, l);
         trait(g, 2);
@@ -101,7 +101,7 @@ final class LieuxLassie {
             g.setClip(cadre);
         }
         if (boum >= 0) {
-            if (boum < 0.15) { teinte(g, 0xFFFAE6, (1 - boum / 0.15) * 0.8); rect(g, 0, 0, l, 400); }
+            if (boum < 0.15) { teinte(g, 0xFFFAE6, Confort.doux((1 - boum / 0.15) * 0.8)); rect(g, 0, 0, l, 400); }
             double f = boum / 0.5;
             if (f < 1) { teinte(g, 0xFFC850, 1 - f); rond(g, xR - 30, yR, 20 + 70 * f); teinte(g, 0xFF7828, (1 - f) * 0.8); rond(g, xR - 30, yR, 10 + 40 * f); }
             for (int k = 0; k < 14; k++) {

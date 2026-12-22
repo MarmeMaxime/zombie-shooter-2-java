@@ -165,7 +165,7 @@ final class Pouvoir {
 
     void dessinerFlash(Graphics2D g) {
         if (flash <= 0) return;
-        alpha(g, flash * 2);
+        alpha(g, Confort.doux(flash * 2));
         rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR, "#e8f6ff");
         alpha(g, 1);
     }

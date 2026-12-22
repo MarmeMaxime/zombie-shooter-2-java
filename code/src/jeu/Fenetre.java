@@ -50,6 +50,7 @@ public final class Fenetre {
         Son.volumeEffets = Sauvegarde.nombre("volume.effets", 80) / 100.0;
         Manette.vibrations = Boolean.parseBoolean(Sauvegarde.lire("vibrations", "true"));
         Conseils.actifs = Boolean.parseBoolean(Sauvegarde.lire("conseils", "true"));
+        Confort.reduit = Boolean.parseBoolean(Sauvegarde.lire("confort", "false"));
         MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
     }
     /** Ouvre la fenêtre « Enregistrer sous » ou « Ouvrir » de Windows ; la suite est appelée avec le fichier choisi. */
@@ -176,7 +177,8 @@ public final class Fenetre {
             prochaine = Math.max(prochaine + pas, System.nanoTime() - pas);
             for (long reste; (reste = prochaine - System.nanoTime()) > 0; ) { if (reste > 2_000_000) LockSupport.parkNanos(reste - 1_500_000); else Thread.onSpinWait(); }
         }
-        Ecran partie = ecran instanceof Options o ? o.avant : ecran;
+        Ecran partie = ecran;
+        while (partie.dessous() != null) partie = partie.dessous();   // (les options ouvertes en pleine partie)
         if (partie instanceof EcranJeu j) j.fermer();
         System.exit(0);
     }

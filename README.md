@@ -37,7 +37,7 @@ qui ont changé (`jeu`, `decors`, `sons`). Ne pas supprimer les anciennes releas
 Java pur, sans bibliothèque. Tout est dans le dossier `code`, inutile pour jouer.
 Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/construire.ps1` pour refaire l'appli.
 
-- `lanceur.Lanceur` : ce que le `.exe` ouvre ; il démarre le jeu, et revient à la version d'avant si une mise à jour ne marche pas. `MiseAJour` : cherche et télécharge la suivante.
+- `lanceur.Lanceur` : ce que le `.exe` ouvre ; il démarre le jeu, et revient à la version d'avant si une mise à jour ne marche pas. `MiseAJour` : cherche et télécharge la suivante. `QuoiDeNeuf` : ce qu'elle apporte, écrit dans `code/ressources/nouveautes.json` (à compléter avant de publier).
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
 - `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
 - `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues.
@@ -46,6 +46,7 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
 - `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
 - `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).
+- `Confort` : l'option qui adoucit les secousses et les flashs ; tout nouvel effet de ce genre passe par `Confort.doux`.
 - `Son`, `DecodeurMp3` : le mélangeur, et notre propre décodeur MP3 (tout en Java, sans rien demander à Windows).
 - `code/outils` (pas dans le dépôt) : fabrique les images du jeu (sprites, tenues, décors, émojis) à partir de leur dessin en code.
 - `code/tests/jeu` (pas dans le dépôt) : des robots qui jouent des parties et toute la campagne, et des essais de chaque écran.

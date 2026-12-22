@@ -63,7 +63,7 @@ final class LieuxMira {
         for (int k = 0; k < 6; k++) ovale(g, ((Decors.hasard(k) * (l + 400) - t * (14 + k * 3)) % (l + 400) + l + 400) % (l + 400) - 200, 60 + k * 52, 110 + Decors.hasard(k + 9) * 60, 34 + Decors.hasard(k + 5) * 14);
         teinte(g, 0x121828, 0.12 + 0.3 * sombre + 0.08 * pluie); rect(g, 0, 0, l, 400);
         if (pluie > 0) Orage.gouttes(g, l, 400, t, (int) Math.round(200 * pluie));
-        if (eclair >= 0 && eclair < 0.45) { teinte(g, 0xEEF4FF, 0.55 * (1 - eclair / 0.45)); rect(g, 0, 0, l, 400); }
+        if (eclair >= 0 && eclair < 0.45) { teinte(g, 0xEEF4FF, Confort.doux(0.55 * (1 - eclair / 0.45))); rect(g, 0, 0, l, 400); }
     }
 
     /** Le Commandant à son bureau, la radio qui grésille, et Mira, assise sur une caisse, qui astique Ginette. */

@@ -24,10 +24,12 @@ final class Sauvegarde {
         List<Point> points = points();
         if (!points.isEmpty()) { DONNEES.putAll(points.getFirst().donnees); aEcrire = true; }
     }
+    static Path erreurs() { return FICHIER.resolveSibling("erreurs.txt"); }
     /** Une erreur du jeu, avec la date, dans erreurs.txt à côté de la sauvegarde. */
     static void noter(Throwable erreur) {
         erreur.printStackTrace();
         StringWriter t = new StringWriter();
+        t.write("Version " + MiseAJour.VERSION + ", " + System.getProperty("os.name") + "\n");
         erreur.printStackTrace(new PrintWriter(t));
         try {
             Files.createDirectories(FICHIER.toAbsolutePath().getParent());

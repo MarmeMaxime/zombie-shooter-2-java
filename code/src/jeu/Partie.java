@@ -69,7 +69,7 @@ final class Partie {
     /** Tremblement de l'écran, de 1 (léger) à 4 (fort). */
     void secouer(int force) {
         int niveau = Math.min(4, force);
-        forceTremble = new double[] { 2, 4, 7, 11 }[niveau - 1];
+        forceTremble = Confort.doux(new double[] { 2, 4, 7, 11 }[niveau - 1]);
         tremble = dureeTremble = new double[] { 0.5, 0.6, 0.75, 0.84 }[niveau - 1];
     }
     double decalageX() { return tremble > 0 ? forceTremble * Math.sin(horloge * 70) * tremble / dureeTremble : 0; }
