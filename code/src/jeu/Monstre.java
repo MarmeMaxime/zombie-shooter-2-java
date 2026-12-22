@@ -1,0 +1,84 @@
+package jeu;
+
+import static jeu.Dessin.*;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+
+/** Ce que tous les monstres ont en commun. Chaque espèce hérite de cette classe et ne change que ce qui lui est propre. */
+abstract class Monstre {
+    final Partie p;
+    final Espece espece;
+    double x, y, taille, vitesse, pv, pvMax, tempsImage, vitesseActuelle;
+    double acclame;            // le Candidat les a galvanisés : ils courent encore ce temps-là
+    double danse;              // le Danseur le fait danser sur place
+    int etape;                 // l'image de marche en cours
+    boolean foudroye, retirer, vu;
+
+    Monstre(Partie p, Espece espece) {
+        this.p = p;
+        this.espece = espece;
+        x = Monde.largeur;
+        y = Monde.yAuHasard();
+        taille = espece.taille;
+        vitesse = mode(espece.vitesseN, espece.vitesseH) + Math.random() * espece.vitesseHasard;
+        pv = pvMax = espece.pv;
+    }
+
+    /* ---------- Ce qu'une espèce peut changer ---------- */
+    void apparait() { }                                     // il vient d'entrer dans la partie
+    void maj(double dt) { }
+    double vitesseDuMoment() { return vitesse; }
+    double rythme() { return 1; }                           // vitesse de l'animation de marche
+    BufferedImage[] images() { return espece.marche; }
+    /** Dessiné retourné : le moonwalk de la console, ou un zombie que le Danseur fait danser (il se tourne en rythme). */
+    final boolean aLEnvers() { return espece != Espece.CANDIDAT && Triche.moonwalk != (danse > 0 && (int) (p.temps * 3) % 2 == 1); }
+    /** Plus grand ou plus petit que d'habitude, les pieds sur la même ligne. */
+    final void tailler(double facteur) { double t = espece.taille * facteur; y += taille - t; taille = t; }
+    double degats(double d, int tir) { return d; }          // dégâts vraiment reçus ; négatif : tir sans effet
+    void blesse() { }
+    void meurt() { }
+    boolean sousTerre() { return false; }                   // hors d'atteinte
+    boolean pasDeCadavre() { return false; }
+    Boite corps() { return Boite.sprite(x, y, taille); }
+    int[][] yeux() {                                        // où ils brillent la nuit (pixels du sprite)
+        int[][] o = { { 28, 8 }, { 27, 8 }, { 26, 8 }, { 25, 8 }, { 25, 8 }, { 27, 8 } };
+        return new int[][] { o[etape % 6] };
+    }
+    Cadavre.Mort mort() { return foudroye ? Cadavre.Mort.ELECTRO : Cadavre.Mort.ORDINAIRE; }
+    void dessiner(Graphics2D g) { image(g, imageDuMoment(), x, y, taille, taille); }
+
+    /* ---------- Outils ---------- */
+    final double mode(double normal, double hardcore) { return p.hardcore ? hardcore : normal; }
+    final BufferedImage imageDuMoment() { BufferedImage[] i = images(); return i[etape % i.length]; }
+    final double cx() { return x + taille / 2; }
+    final double cy() { return y + taille / 2; }
+    final int[][] oeil(int ox, int oy) { return new int[][] { { ox, oy } }; }
+    final int[][] oeilTank() {
+        int[][] o = { { 27, 7 }, { 30, 7 }, { 27, 7 }, { 32, 7 }, { 29, 7 }, { 34, 7 }, { 30, 6 }, { 29, 6 }, { 28, 6 }, { 28, 7 }, { 33, 7 }, { 29, 7 } };
+        return new int[][] { o[etape % 12] };
+    }
+
+    /** Ce qui le touche (joueur, explosions). */
+    final Boite boite() { return sousTerre() ? Boite.HORS_ATTEINTE : corps(); }
+    /** Pour les tirs, la hitbox va du haut du crâne jusqu'aux pieds. */
+    final Boite silhouette() {
+        if (sousTerre()) return Boite.HORS_ATTEINTE;
+        double haut = switch (espece) {
+            case JOGGEUR, INFIRMIER -> 0.08; case EMEUTE -> 0.05; case PONDEUSE -> 0.14; case BOXEUR -> 0.06; case LARVE, CHIEN -> 0.19;
+            case RAMPANT -> 0.46; case TOMBE -> 0.16; case FOSSOYEUR -> 0.03; case FERRAILLEUR -> 0.09; case CANDIDAT -> 0.07; default -> 0; };
+        double bas = switch (espece) { case INFIRMIER, RAMPANT, FERRAILLEUR -> 0.98; case BOXEUR, CHIEN -> 0.94; case LARVE -> 0.9; case FOSSOYEUR, CANDIDAT -> 0.97; default -> 1; };
+        Boite c = corps();
+        return new Boite(c.x(), y + taille * haut, c.l(), taille * (bas - haut));
+    }
+
+    /** Avance d'une image. Rend false s'il doit disparaître sans mourir. */
+    final boolean avancer(double dt) {
+        maj(dt);
+        if (retirer) return false;
+        vitesseActuelle = vitesseDuMoment();
+        if (!p.regle().porte(this)) x -= vitesseActuelle * Monde.echelleX * dt;
+        tempsImage += dt * rythme();
+        if (tempsImage >= espece.dureeImage) { tempsImage -= espece.dureeImage; etape = (etape + 1) % images().length; }
+        return true;
+    }
+}

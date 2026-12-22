@@ -1,0 +1,169 @@
+[caisse]
+Cent crânes la caisse. Je décline toute responsabilité quant au contenu.
+D'où viennent ces caisses ? Un gentleman ne pose pas la question.
+Le caillou est authentique. Je l'ai choisi moi-même.
+La fin du monde n'est pas une raison pour sortir sans nœud papillon.
+Un zombie m'a mordu le chapeau. Nous ne nous parlons plus.
+Les retours sont acceptés le trente février.
+Certains y ont trouvé de l'or. D'autres, une chaussette. Seule la chaussette tient chaud.
+Je secoue chaque caisse avant la vente. Si rien ne grogne, elle est conforme.
+Vous avez l'œil. Gardez-le : ces temps-ci, on en perd vite.
+J'ai vendu des chapeaux, des pianos, puis des caisses. On appelle cela une carrière.
+[cafe]
+Que du légendaire ou mieux, et jamais deux fois le même. J'ai des principes.
+Quarante ans de métier. Un client m'a demandé un décaféiné, une fois. Une seule.
+Ce moulin me vient de mon grand-père. Il grince. Mon grand-père aussi.
+On me paie en crânes. J'ai cessé de demander à qui ils étaient.
+Les murs tremblent, mais ma tasse, jamais.
+Le Sergent prend son café noir, sans sucre et sans un mot. Un client parfait.
+Le Sergent éteint son cigare avant d'entrer. Je n'ai jamais eu à le lui demander.
+Le Sergent est venu un soir en pyjama. Je lui ai servi un café et aucun commentaire.
+Le Sergent dit que mon café le réveille. Cet homme ne dort pas. J'accepte le compliment.
+J'ai proposé une verveine au Sergent. Il a posé la main sur son arme.
+Le Sergent a voulu payer en bons de l'armée. Je les ai encadrés. Ils ne valent rien d'autre.
+Le Sergent jure qu'il ne s'attache à personne. Il demande pourtant toujours deux tasses.
+Je vouvoie le Sergent, il me tutoie. C'est notre façon d'être amis.
+Du sucre ? Je vais faire comme si je n'avais rien entendu.
+Un zombie est entré, hier. Il n'a rien commandé. Je l'ai raccompagné.
+Mon monocle ne corrige rien. Il intimide.
+Je n'ai plus de lait. J'ai vu la vache. N'insistez pas.
+Le Soldat ne dit jamais rien. Le Sergent non plus. Leurs conversations sont passionnantes.
+Le Soldat boit son café sans ôter son masque. J'ai renoncé à comprendre comment.
+Le dossier du Soldat est raturé au marqueur noir. Son ardoise, elle, est très lisible.
+J'ai demandé son nom au Soldat. Le silence qui a suivi était d'une grande politesse.
+Le Soldat dort en armure. Moi, en gilet. Chacun sa tenue de nuit.
+Le Soldat range toujours sa chaise. Les forces spéciales, cela se voit à ces choses-là.
+Le Soldat me rend toujours sa tasse propre. C'est tout ce que je sais de sa vie privée.
+[sousCafe]
+L'antidote est derrière moi. Il suffit de demander.
+Non, je n'ai qu'un seul nez. Vous devriez vous asseoir.
+Le monsieur au chapeau ? Je ne vois personne. Buvez de l'eau.
+Le sol ne bouge pas. J'ai vérifié ce matin.
+Vous saluez mon moulin. Il apprécie.
+[attenteCaisse]
+Je détourne le regard. Par politesse.
+Croisez les doigts, s'il vous en reste.
+J'ai déjà vu pire. Pas souvent.
+Ne me regardez pas ainsi. Je n'ai fait que la porter.
+Respirez. La chance sent la peur.
+Si cela bouge, refermez.
+[attenteCafe]
+Un instant, je vous prie. On ne bouscule pas un bon café.
+Écoutez ce grain. Il chante.
+Reculez d'un pas. Mon gilet sort du pressing.
+Le Sergent, lui, attend debout. Presque au garde-à-vous.
+Fermez les yeux et humez. C'est compris dans le prix.
+Ce moulin tourne tout seul. Je préfère ne pas y penser.
+[echange]
+Marché conclu. Les crânes ne sont ni repris ni échangés.
+Un plaisir. Vos crânes seront bien traités.
+Le compte est bon. Ils souriaient tous.
+Encore un effort. Le sac a belle allure, mais il a faim.
+[sacPlein]
+Le sac est plein. Le moulin n'attend que vous.
+Voilà un sac qui se tient droit. J'aime cela.
+Le compte y est. Nous pouvons passer aux choses sérieuses.
+[cafe.brutus]
+Brutus a pris ma tasse entre deux doigts. J'ai prié pour elle.
+Brutus était déménageur. Moi, je vendais des pianos. Nous évitons le sujet.
+Brutus dort les pieds hors de sa tente. Je les enjambe chaque matin. Je les salue.
+Brutus a proposé de déplacer mon comptoir. Le temps que je refuse, il l'avait en main.
+Brutus appelle le Sergent « Chef Cigare ». J'ai beaucoup ri. Intérieurement.
+[cafe.mira]
+Mira donne un prénom à ses grenades. Ginette a eu droit à sa propre soucoupe.
+J'ai prié Mira de laisser ses chéries à l'entrée. Elles ont pris la table du fond.
+Mira trouve que mon café manque de détonateur. Je choisis d'y voir un compliment.
+Mira dit qu'elle est très calme. Ma vaisselle n'en croit pas un mot.
+Mira a regardé mon moulin un peu trop longtemps. Depuis, je dors à côté.
+[cafe.lassie]
+Lassie réchauffe son café du bout des doigts. Je détourne les yeux. Il y a des limites.
+Depuis que Lassie vient ici, mes lampes brillent davantage. Son café est offert.
+Lassie a des oreilles de renard et d'excellentes manières. Je ne remarque que les manières.
+Quand Lassie entre, ma moustache se dresse. C'est l'électricité statique.
+J'ai appris trois mots de renard pour Lassie. Il paraît que j'ai l'accent d'une poule.
+[protips]
+Une seconde chance, cela s'achète, mais de son vivant. Après, la maison ne fait plus crédit.
+Chaque seconde chance coûte plus cher que la précédente. Même la mort connaît l'inflation.
+Ce que vous dépensez pour survivre ne finit pas en crânes sur mon comptoir. Survivez quand même.
+Un zombie abattu la nuit vaut moitié plus. Les heures supplémentaires, sans doute.
+Quand vous sentez venir votre grand coup, n'attendez pas. Les économies, c'est pour les vivants.
+Ne laissez personne passer derrière vous. Ignorer un zombie n'a jamais suffi. J'ai essayé.
+Les gros passent toutes les trois minutes. J'y règle ma cuisson. Gardez-leur votre meilleur coup.
+Un zombie qui passe, c'est une blessure. Un gros qui passe, c'en est trois. Triez vos invités.
+Quand ils viennent par vagues, faites vos achats entre deux. On sert mal un client qu'on mord.
+Au camp, les exploits se paient en crânes, et chacun a les siens à accomplir. Relayez-vous.
+[protips.soldat]
+Le Soldat court vite, mais chacune de ses balles n'a qu'un seul client. Bien viser, puis tirer.
+[protips.brutus]
+Le fusil de Brutus ne porte pas loin. Il faut les laisser approcher. C'est désagréable, mais efficace.
+[protips.mira]
+Les chéries de Mira blessent tout autour d'elles. Au milieu du groupe, toujours. Ginette aime la foule.
+[protips.lassie]
+La foudre de Lassie saute de l'un à l'autre, jusqu'à trois. Attendez qu'ils se serrent.
+[protips.monstre.tank]
+Le Tank encaisse trois balles. Commencez tôt. Elle est lente, mais elle finit toujours par arriver.
+[protips.monstre.magicalgirl]
+Un cercle rose annonce où la Magical Girl va réapparaître. Soyez-y avant elle. C'est la moindre des politesses.
+[protips.monstre.joggeur]
+Le Joggeur charge quand il vous trouve en face de lui. S'il crie, tirez ou écartez-vous. Ne trottinez pas.
+[protips.monstre.emeute]
+L'Anti-émeute ne tombe qu'au troisième tir. Au deuxième, son bouclier casse, et il le prend mal.
+[protips.monstre.pondeuse]
+Abattez la Pondeuse de loin. Ses trois larves auront plus de chemin à faire, et vous, plus de temps.
+[protips.monstre.infirmier]
+L'Infirmier soigne les blessés autour de lui. Commencez par lui, ou vous paierez l'addition deux fois.
+[protips.monstre.boxeur]
+Le Boxeur esquive une fois, puis il doit souffler. Le premier tir est une invitation.
+[protips.monstre.pourri]
+Le Pourri tombe au premier tir, puis continue en rampant. Baissez votre visée, et gardez votre déjeuner.
+[protips.monstre.promeneur]
+Le chien avant le Promeneur. Lâché, il galope en zigzag, et il ne rapporte pas la balle.
+[protips.monstre.mineur]
+Vos tirs n'atteignent pas le Mineur sous terre. Attendez qu'il sorte. Il finit toujours par vouloir de l'air.
+[protips.monstre.emeutier]
+La fumée de l'Émeutier cache les zombies, elle ne les protège pas. Tirez dedans, sans faire de manières.
+[protips.monstre.chanteuse]
+Abattez la Diva avant la fin de son air. Au rappel, une horde accourt. Et elle chante faux.
+[protips.monstre.mastodonte]
+Le Mastodonte crache droit sur vous. Blessée, elle crache deux fois. Bougez, puis bougez encore.
+[protips.monstre.fossoyeur]
+Les tombes du Fossoyeur ne restent pas fermées longtemps. Deux tirs, et elles le restent pour de bon.
+[protips.monstre.ferrailleur]
+Chaque tir arrache une pièce au Ferrailleur. C'est quand il est nu qu'il faut taper. Détournez les yeux, pas l'arme.
+[protips.monstre.candidat]
+Touchez le Candidat pendant sa promesse. Sans voix, il souffre deux fois plus. Enfin un débat utile.
+[premium.etapes]
+Connexion à la banque…
+Comptage de vos économies…
+La banque se retient de rire…
+Recherche d'une bonne raison d'acheter…
+Appel de votre mère…
+[premium.accueil]
+Bienvenue à la boutique premium. Tout est à vendre. Rien ne s'achète.
+Ah, vous revoilà à la boutique premium. Je préviens la banque, elle adore.
+La boutique premium. Un endroit où l'on entre pauvre et d'où l'on sort pareil.
+[premium.refus]
+Paiement refusé. Tout est gratuit ici. Vous avez quand même appuyé. Je le note.
+Refusé. La banque a demandé si c'était bien vous. J'ai dit oui. Elle a soupiré.
+Encore refusé. À ce stade, ce n'est plus un achat, c'est un loisir.
+Refusé. Dehors, ils n'ont plus de cerveau. Et pourtant, c'est vous qui insistez.
+Refusé. Le pigeon des caisses douteuses vous a reconnu. Il parle d'un air de famille.
+Refusé. Votre argent est très bien où il est. Il m'a supplié de vous le dire.
+Refusé. Vous êtes notre client du mois. Personne d'autre n'a essayé.
+Refusé. Le Sergent vous regarde faire. Il a retiré son chapeau. Par compassion.
+Refusé. On ne peut pas payer. On n'a jamais pu. Le bouton, c'est pour vous occuper.
+Refusé. J'ai vu des zombies lâcher une porte fermée plus vite que vous.
+[premium.refusTicket]
+Ticket accepté, paiement refusé. Je vous rends le ticket. Il vous va bien.
+Le ticket est valable. C'est le client qui pose problème.
+Vous étiez à un paiement de la fortune. Vous y êtes toujours.
+J'ai secoué la caisse premium pour vous. Elle a ri.
+[premium.refusUltra]
+Dix tickets. Vous les avez gardés. Tous. Je refuse le paiement, par pudeur.
+[premium.refusVip]
+Abonnement refusé. Vous étiez seul sur la liste, et on vous a mis en attente.
+Refusé. Le carré VIP est une chaise. Elle est prise.
+[premium.sansTicket]
+Il faut un ticket. Il traîne dans les caisses douteuses, entre la chaussette et le caillou.
+Sans ticket, pas de caisse. Avec un ticket, pas de caisse non plus, mais avec de l'espoir.
+Payer pour une caisse fermée, avec un ticket que vous n'avez pas. J'admire l'ambition.

@@ -1,0 +1,34 @@
+# Zombie Shooter 2, version Java
+
+Pour jouer : double-clic sur `Zombie Shooter 2.exe`. Java n'a pas besoin d'être installé.
+Les dossiers `app` et `runtime` doivent rester à côté du `.exe` : il en a besoin pour démarrer.
+
+L'appli fabriquée n'est pas dans le dépôt (trop lourde pour GitHub). Pour l'obtenir depuis le code, sous Windows, avec un JDK 25 ou plus :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File code\construire.ps1
+```
+
+Touches : ↑ ↓ (ou Z / W et S) pour bouger, Espace pour tirer, E ou Maj pour le pouvoir, V pour acheter une vie,
+→ ou D pour avancer (dans certaines missions), Échap ou P pour la pause, F11 pour le plein écran.
+Elles se changent dans les options (⚙), avec le son et la langue. Une manette Xbox marche aussi.
+
+La progression est dans `.zombie-shooter-2` (dossier de l'utilisateur). Le bouton 💾 du menu la copie dans un fichier,
+et sait aussi lire une sauvegarde téléchargée depuis la version navigateur.
+
+## Le code
+
+Java pur, sans bibliothèque. Tout est dans le dossier `code`, inutile pour jouer.
+Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/construire.ps1` pour refaire l'appli.
+
+- `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
+- `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
+- `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues.
+- `Monstre` (abstraite) : une classe par espèce. `Boss` (abstraite), avec l'interface `Attaque`.
+- `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.
+- `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
+- `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
+- `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).
+- `Son`, `DecodeurMp3` : le mélangeur, et les MP3 décodés par Windows (le jeu ne marche donc que sous Windows).
+- `code/outils` (pas dans le dépôt) : tire l'histoire et les traductions de la version navigateur, si elles changent là-bas.
+- `code/tests/jeu` (pas dans le dépôt) : des robots qui jouent des parties et toute la campagne, et des essais de chaque écran.

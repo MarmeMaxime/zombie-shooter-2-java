@@ -1,0 +1,15 @@
+# L'appli fabriquée par code/construire.ps1 (trop lourde pour GitHub)
+/app/
+/runtime/
+/Zombie Shooter 2.exe
+/code/construction/
+
+# Réglages des éditeurs
+.idea/
+*.iml
+*.class
+
+# Les outils et les tests restent sur l'ordinateur, comme pour la version web
+/code/outils/
+/code/tests/
+*.lnk

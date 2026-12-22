@@ -1,0 +1,111 @@
+package jeu;
+
+import static jeu.Dessin.*;
+import java.awt.Graphics2D;
+import java.util.*;
+
+/** Les grands chiffres, les records de chaque mode et le tableau de chasse, pour tous les persos ou pour un seul. */
+class EcranStats extends EcranListe {
+    private static final String AIDE = "Choisis un chiffre pour savoir ce qu'il compte.";
+    private record Chiffre(String icone, String nom, String valeur, String aide) { }
+    private Perso perso;           // null : tous
+    private String aide = AIDE;
+
+    EcranStats(Fenetre f) { super(f); }
+    @Override public void dessiner(Ui ui) {
+        ui.voile(0, 0, 0, 0.9);
+        double y = ui.carte(640, 425, "STATISTIQUES", 41), x = ui.cx() - 300, l = (600 - 24) / 5.0;
+        for (int i = 0; i < 5; i++) {
+            Perso p = i == 0 ? null : Perso.values()[i - 1];
+            onglet(ui, p == null ? "Tous" : p.nom, x + i * (l + 6), y + 54.7, l, p == perso, () -> { perso = p; defile = 0; aide = AIDE; });
+        }
+        liste(ui, x, y + 91.3, 600, 225);
+        paragraphe(ui.g, aide, ui.cx(), y + 338, 590, 15.5, police(11.5, false, 0), "#cdb0f5", 0);
+        fermer(ui, x, y + 365.4);
+    }
+
+    private static String duree(int s) { return s / 60 + " min " + String.format("%02d", s % 60); }
+    static String nombre(int n) { return String.format(Locale.FRANCE, "%,d", n).replace('\u202f', '\u00a0'); }
+
+    private List<Chiffre> chiffres() {
+        List<Chiffre> l = new ArrayList<>();
+        Perso p = perso;
+        l.add(new Chiffre("🧟", "Zombies tués", nombre(p == null ? Progres.totalTues() : Progres.compte(p, "total")), "Tous tes zombies tués, boss compris, dans tous les modes. Même ceux des parties abandonnées."));
+        l.add(new Chiffre("🎮", "Parties", nombre(p == null ? Progres.compte("parties") : Progres.compte(p, "parties")), "Les parties jouées jusqu'à l'écran de fin. L'entraînement ne compte pas."));
+        l.add(new Chiffre("👹", "Boss vaincus", nombre(p == null ? Progres.compte("bossTues") : Progres.compte(p, "boss")), "Tous les boss battus, même plusieurs fois le même."));
+        if (p == null) {
+            l.add(new Chiffre("📦", "Caisses ouvertes", nombre(Progres.compte("ouvertes")), Caisse.cafeOuvert() ? "Les caisses douteuses et les cafés moulus." : "Les caisses douteuses ouvertes."));
+            l.add(new Chiffre("📖", "Monstres croisés", Fiche.connues() + " / " + Fiche.LISTE.size(), "Les monstres vus au moins une fois. Pas besoin de les tuer."));
+            l.add(new Chiffre("🏆", "Succès", Progres.liste("succes").size() + " / " + Succes.LISTE.size(), "Les succès débloqués, tous persos confondus."));
+        } else {
+            l.add(new Chiffre("💥", "D'un seul coup", nombre(Progres.compte(p, "coupMax")), "Le plus de zombies tués par un seul tir, une seule explosion ou un seul pouvoir."));
+            l.add(new Chiffre("★", "Pouvoirs lancés", nombre(Progres.compte(p, "pouvoirs")), "Le nombre de fois où ce perso a lancé son pouvoir spécial."));
+            l.add(new Chiffre("🛡", "Sans une égratignure", duree(Progres.compte(p, "sansDegat")), "Le plus long moment sans perdre une vie, dans une seule partie."));
+        }
+        l.add(new Chiffre("🎯", "Défis", (p == null ? Defi.reussis() : Defi.reussis(p)) + " / " + (p == null ? Defi.LISTE.size() : Defi.de(p).size()), "Les défis réussis. Chaque perso a les siens."));
+        int tenues = p == null ? Arrays.stream(Perso.values()).mapToInt(Tenue::possedees).sum() : Tenue.possedees(p);
+        l.add(new Chiffre("👕", "Tenues", tenues + " / " + (p == null ? 36 : 9), "Les tenues trouvées. « Or massif » compte une fois par perso."));
+        return l;
+    }
+
+    @Override double contenu(Ui ui, double x, double y, double l) {
+        Graphics2D g = ui.g;
+        double debut = y, lc = (l - 18) / 4;
+        int i = 0;
+        for (Chiffre c : chiffres()) {
+            double cx = x + i % 4 * (lc + 6), cy = y + i / 4 * 53.3;
+            boolean survol = ui.zone(cx, cy, lc, 47.3, true, () -> aide = c.aide);
+            if (survol) aide = c.aide;
+            arrondi(g, cx, cy, lc, 47.3, 6, survol ? "#cdb0f5" : "#333333");
+            arrondi(g, cx + 1, cy + 1, lc - 2, 45.3, 5, survol ? "#221a2e" : "#151515");
+            ui.texte(c.icone + " " + c.valeur, cx + lc / 2, cy + 23, 14.4, true, Ui.BLANC);
+            ui.texte(c.nom, cx + lc / 2, cy + 38, 9.9, false, "#999999");
+            i++;
+        }
+        y += (i + 3) / 4 * 53.3 + 4;
+        ui.gauche("Records", x, y + 11, 12.8, true, "#cdb0f5");
+        y += 20;
+        String[] entetes = { "", "♾ CLASSIQUE", "🌊 VAGUES" };
+        double lt = l / 3;
+        for (int c = 0; c < 3; c++) { ui.cadre(x + c * lt, y, lt + 1, 27, 1, "#333333"); ui.texte(entetes[c], x + (c + 0.5) * lt, y + 17.5, 12.5, true, "#aaaaaa"); }
+        y += 26;
+        boolean cafe = Vertige.sousCafe() || Arrays.stream(Perso.values()).anyMatch(p -> Progres.compte(Sauvegarde.cle(p, "cafe", false, "temps")) + Progres.compte(Sauvegarde.cle(p, "cafe", true, "vague")) > 0);
+        for (String regles : cafe ? new String[] { "normal", "hardcore", "cafe" } : new String[] { "normal", "hardcore" }) {
+            ui.cadre(x, y, lt + 1, 36, 1, "#333333");
+            ui.texte(regles.equals("cafe") ? "☕ Sous café" : regles.equals("hardcore") ? "Hardcore" : "Normal", x + lt / 2, y + 22, 12.5, true, "#aaaaaa");
+            for (int c = 1; c < 3; c++) { ui.cadre(x + c * lt, y, lt + 1, 36, 1, "#333333"); record(ui, regles, c == 2, x + (c + 0.5) * lt, y); }
+            y += 35;
+        }
+        y += 10;
+        ui.gauche("Tableau de chasse", x, y + 11, 12.8, true, "#cdb0f5");
+        y += 20;
+        List<Fiche> victimes = new ArrayList<>(Fiche.LISTE.stream().filter(q -> tues(q) > 0).toList());
+        victimes.sort((a, b) -> tues(b) - tues(a));
+        if (victimes.isEmpty()) { ui.texte("Aucune victime pour l'instant. Les zombies apprécient.", x + l / 2, y + 12, 12, false, "#666666"); return y + 20 - debut; }
+        double lv = (l - 30) / 6;
+        for (i = 0; i < victimes.size(); i++) {
+            Fiche q = victimes.get(i);
+            double vx = x + i % 6 * (lv + 6), vy = y + i / 6 * 86;
+            ui.zone(vx, vy, lv, 80, true, null);
+            arrondi(g, vx, vy, lv, 80, 6, "#333333");
+            arrondi(g, vx + 1, vy + 1, lv - 2, 78, 5, "#151515");
+            image(g, q.espece().marche[0], vx + lv / 2 - 22, vy + 4, 44, 44);
+            ui.texte(nombre(tues(q)), vx + lv / 2, vy + 60, 12.8, true, Ui.BLANC);
+            ui.texte(q.nom(), vx + lv / 2, vy + 72, Math.min(9.9, 9.9 * (lv - 6) / largeur(g, q.nom(), police(9.9, false, 0))), false, "#999999");
+        }
+        return y + (victimes.size() + 5) / 6 * 86 - 6 - debut;
+    }
+    private int tues(Fiche q) { return perso == null ? Progres.tues(q.compte()) : Progres.tues(perso, q.compte()); }
+
+    private void record(Ui ui, String regles, boolean vagues, double x, double y) {
+        Perso auteur = null;
+        int meilleur = 0, score = 0;
+        for (Perso p : perso == null ? Perso.values() : new Perso[] { perso }) {
+            int v = Progres.compte(Sauvegarde.cle(p, regles, vagues, vagues ? "vague" : "temps")), s = Progres.compte(Sauvegarde.cle(p, regles, vagues, "score"));
+            if (v > meilleur || v == meilleur && v > 0 && s > score) { auteur = p; meilleur = v; score = s; }
+        }
+        if (auteur == null) { ui.texte("—", x, y + 22, 12.5, false, "#666666"); return; }
+        ui.texte(vagues ? "Vague " + meilleur : duree(meilleur), x, y + 16, 12.5, true, "#ffd700");
+        ui.texte((score > 0 ? nombre(score) + " pts" : "") + (score > 0 && perso == null ? " · " : "") + (perso == null ? auteur.nom : ""), x, y + 28.5, 9.9, false, "#999999");
+    }
+}

@@ -1,0 +1,58 @@
+package jeu;
+
+import static jeu.Dessin.*;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+
+/** Crache de l'acide sur la ligne du joueur et invoque des zombies. */
+class Mastodonte extends Boss {
+    private static final BufferedImage[] CHARGE = Images.serie("monstres/mastodonte/charge", 8);
+    private double chronoCrachat = 2.7, chronoInvocation = 3.25, second;
+    private boolean charge;
+
+    Mastodonte(Partie p) { super(p, Espece.MASTODONTE, 5, 36); }
+
+    private void cracher() {
+        p.attaques.add(new Attaque() {
+            double cx = x + 10;
+            final double cy = p.joueur.cy() - 8;
+            @Override public boolean maj(double dt) {
+                cx -= 290 * Monde.echelleX * dt;
+                if (p.joueur.boite().touche(new Boite(cx, cy, 16, 16))) { p.perdreVie(); return false; }
+                return cx + 16 > 0;
+            }
+            @Override public void dessiner(Graphics2D g) {
+                alpha(g, 0.4); rect(g, cx + 14, cy + 5, 14, 6, "#7dff3a"); alpha(g, 1);
+                ovale(g, cx + 8, cy + 8, 10, 7);
+                couleur(g, "#1f5a0a"); contour(g, cx + 8, cy + 8, 10, 7, 2);
+            }
+        });
+        Son.effet("crachat");
+    }
+    @Override void maj(double dt) {
+        if (second > 0 && (second -= dt) <= 0) cracher();
+        chronoCrachat -= dt;
+        charge = chronoCrachat <= 0.6 || second > 0;
+        if (chronoCrachat <= 0) { chronoCrachat = 2.7; cracher(); if (moitie()) second = 0.5; }
+        if ((chronoInvocation -= dt) <= 0) {
+            chronoInvocation = 6.5;
+            for (double d : new double[] { -40, taille - 24 }) {
+                Monstre z = p.ajouter(Espece.NORMAL);
+                z.x = x + 30;
+                z.y = Monde.borner(y + d, Monde.Y_MIN, Monde.Y_MAX);
+            }
+        }
+    }
+    @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 60, "#6a8a2a", "#8fa83e", "#3a5a1a"); }
+    @Override int[][] yeux() { return oeil(22, 39 + (etape % 4 < 2 ? 0 : 2)); }
+    @Override void dessiner(Graphics2D g) {
+        double t = charge ? taille * (1 + 0.05 * Math.sin(p.horloge * 25)) : taille;
+        if (charge) {
+            alpha(g, 0.35 + 0.2 * Math.sin(p.horloge * 16));
+            couleur(g, "#b8ff4a");
+            ovale(g, x + taille * 0.14, y + taille * 0.45, 22, 16);
+            alpha(g, 1);
+        }
+        image(g, (charge ? CHARGE : espece.marche)[etape], x - (t - taille) / 2, y - (t - taille), t, t);
+    }
+}

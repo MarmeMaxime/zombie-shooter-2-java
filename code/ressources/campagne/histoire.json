@@ -1,0 +1,4370 @@
+{
+ "chapitres": [
+  {
+   "numero": 1,
+   "titre": "La Recrue"
+  },
+  {
+   "numero": 2,
+   "titre": "Le Cogneur"
+  },
+  {
+   "numero": 3,
+   "titre": "L'Artificière"
+  },
+  {
+   "numero": 4,
+   "titre": "La Survoltée"
+  }
+ ],
+ "missions": [
+  {
+   "id": "c1m1",
+   "chapitre": 1,
+   "numero": 1,
+   "titre": "Premier contact",
+   "perso": "soldat",
+   "objectif": {
+    "normal": 60,
+    "hardcore": 80
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.24,
+     "min": 0.76,
+     "acceleration": 0.008,
+     "groupe": 0.12
+    },
+    "hardcore": {
+     "depart": 1.14,
+     "min": 0.71,
+     "acceleration": 0.008,
+     "groupe": 0.15
+    }
+   },
+   "debrief": {
+    "normal": "Pas mal, Soldat. Premier jour, et personne n'est mort. À part eux.",
+    "hardcore": "Ils couraient plus vite que d'habitude, et ils étaient enragés. Et tu as tenu. Je retire ce que j'ai dit sur les forces spéciales. Enfin, une partie."
+   },
+   "neons": false
+  },
+  {
+   "id": "c1m2",
+   "chapitre": 1,
+   "numero": 2,
+   "titre": "Couvre-feu",
+   "perso": "soldat",
+   "nuit": true,
+   "objectif": {
+    "normal": 60,
+    "hardcore": 80
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.52,
+     "min": 0.95,
+     "acceleration": 0.008,
+     "groupe": 0.1,
+     "max": 4
+    },
+    "hardcore": {
+     "depart": 1.45,
+     "min": 0.87,
+     "acceleration": 0.008,
+     "groupe": 0.12,
+     "max": 5
+    }
+   },
+   "debrief": {
+    "normal": "Plus un bruit. Bien joué, Soldat. Maintenant, si tu permets, j'ai un oreiller qui m'attend.",
+    "hardcore": "Ceux-là couraient dans le noir comme en plein jour. Et tu les as eus quand même. Bonne nuit, Soldat. Enfin, ce qu'il en reste."
+   },
+   "neons": false
+  },
+  {
+   "id": "c1m3",
+   "chapitre": 1,
+   "numero": 3,
+   "titre": "La Livraison",
+   "perso": "soldat",
+   "camion": {
+    "y": 228,
+    "duree": {
+     "normal": 80,
+     "hardcore": 90
+    },
+    "depart": 3,
+    "pv": {
+     "normal": 130,
+     "hardcore": 125
+    },
+    "degats": 5,
+    "degatsTank": 12
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.43,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.1,
+     "tank": 0.18,
+     "versCamion": 0.3
+    },
+    "hardcore": {
+     "depart": 1.38,
+     "min": 0.87,
+     "acceleration": 0.006,
+     "groupe": 0.11,
+     "tank": 0.21,
+     "versCamion": 0.37
+    }
+   },
+   "debrief": {
+    "normal": "Le camion est là. Les échantillons aussi. Et mon café. Tu viens de gagner mon respect. Un peu. Ne t'habitue pas.",
+    "hardcore": "Ces videuses ne lâchaient rien, et toi non plus. Le camion est criblé de griffures, mais il est là. Le café a survécu. C'est l'essentiel."
+   },
+   "echec": "Le camion… Mon café… Tu sais quoi ? On ne dira rien au labo.",
+   "neons": false
+  },
+  {
+   "id": "c1m4",
+   "chapitre": 1,
+   "numero": 4,
+   "titre": "La Brèche",
+   "perso": "soldat",
+   "chantier": {
+    "duree": {
+     "normal": 70,
+     "hardcore": 80
+    },
+    "seuil": {
+     "normal": 500,
+     "hardcore": 540
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.43,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.1,
+     "joggeur": 0.2,
+     "tank": 0.06
+    },
+    "hardcore": {
+     "depart": 1.37,
+     "min": 0.88,
+     "acceleration": 0.006,
+     "groupe": 0.12,
+     "joggeur": 0.25,
+     "tank": 0.08
+    }
+   },
+   "debrief": {
+    "normal": "Le mur tient. Plus solide qu'avant, même. Et j'ai fait monter une tour de guet. Si tu vois un marathonien, tu tires d'en haut.",
+    "hardcore": "Ils couraient plus vite qu'aux Jeux olympiques, et le mur est quand même debout. Je commence à t'apprécier. Ne le répète pas."
+   },
+   "neons": false
+  },
+  {
+   "id": "c1m5",
+   "chapitre": 1,
+   "numero": 5,
+   "titre": "Coup de foudre",
+   "perso": "soldat",
+   "boss": {
+    "avant": {
+     "normal": 50,
+     "hardcore": 55
+    },
+    "pv": {
+     "normal": 36,
+     "hardcore": 36
+    },
+    "ralenti": {
+     "normal": 3.5,
+     "hardcore": 4
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.33,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.1,
+     "joggeur": 0.12,
+     "tank": 0.08
+    },
+    "hardcore": {
+     "depart": 1.19,
+     "min": 0.85,
+     "acceleration": 0.006,
+     "groupe": 0.13,
+     "joggeur": 0.18,
+     "tank": 0.11
+    }
+   },
+   "debrief": {
+    "normal": "Elle est tombée. Et toi, tu es toujours debout. Le labo veut récupérer un morceau d'elle. Je leur ai dit de se servir.",
+    "hardcore": "Une horde enragée et une mutante amoureuse, et tu es encore là. Si un jour quelqu'un m'aime comme elle t'aimait, je déserte."
+   },
+   "echec": "Elle est passée. Elle te cherche dans le camp. Elle renverse les tentes une par une en t'appelant… à sa façon.",
+   "neons": false
+  },
+  {
+   "id": "c2m1",
+   "chapitre": 2,
+   "numero": 1,
+   "titre": "La Débandade",
+   "perso": "soldat",
+   "miroir": true,
+   "objectif": {
+    "normal": 45,
+    "hardcore": 65
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.45,
+     "min": 1,
+     "acceleration": 0.006,
+     "groupe": 0.12,
+     "joggeur": 0.12,
+     "tank": 0.08,
+     "panique": 1.15
+    },
+    "hardcore": {
+     "depart": 1.25,
+     "min": 0.88,
+     "acceleration": 0.006,
+     "groupe": 0.16,
+     "joggeur": 0.17,
+     "tank": 0.11,
+     "panique": 1.2
+    }
+   },
+   "pendant": [
+    {
+     "a": 0.4,
+     "qui": "radio",
+     "texte": "Il y a quelque chose derrière eux. Gros. Très gros. Et ça… ça les cogne ?"
+    },
+    {
+     "a": 0.75,
+     "qui": "sergent",
+     "texte": "Plus que quelques-uns. Et garde une balle pour la grosse chose, au cas où."
+    }
+   ],
+   "brutus": [
+    {
+     "qui": "sergent",
+     "texte": "Soldat, baisse ton arme ! … Enfin, garde-la levée. Mais vise ailleurs."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Salut, la compagnie ! C'est vous, le camp ? J'ai ramené des invités. Désolé pour le désordre."
+    },
+    {
+     "qui": "sergent",
+     "texte": "… Non. Pas lui. Tout sauf lui."
+    },
+    {
+     "qui": "brutus",
+     "texte": "CHEF CIGARE ! Ça alors ! Toujours vivant ? Et toujours ce cigare ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ne m'appelle pas comme ça."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    }
+   ],
+   "tirAmi": {
+    "avertissement": [
+     {
+      "qui": "brutus",
+      "texte": "Hé ! C'est moi ! Le gentil !"
+     },
+     {
+      "qui": "sergent",
+      "texte": "STOP ! TIR AMI ! CESSEZ LE FEU !"
+     }
+    ],
+    "cris": [
+     "Aïe !",
+     "Mais arrête !",
+     "Chef, ta recrue est folle !",
+     "Ça… ça fait mal…"
+    ],
+    "touche": [
+     {
+      "qui": "brutus",
+      "texte": "Chef Cigare, ta recrue m'a tiré dessus {n} fois."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Il vise bien, au moins."
+     }
+    ],
+    "fin": [
+     {
+      "qui": "sergent",
+      "texte": "…"
+     },
+     {
+      "qui": "sergent",
+      "texte": "… Tu viens d'abattre le seul homme qui m'ait jamais porté sur douze kilomètres."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "sergent",
+      "texte": "On va faire comme si ça n'était jamais arrivé. Recommence. Et cette fois, tu vises les zombies.",
+      "bouton": "Pardon, sergent…"
+     }
+    ]
+   },
+   "debrief": {
+    "normal": "Bon. On a un nouveau pensionnaire. Je sens que mes nuits calmes, c'est terminé.",
+    "hardcore": "Une horde en panique, et le pire, c'était encore celui qui la poussait. Bienvenue au camp, Brutus. Hélas."
+   },
+   "neons": false
+  },
+  {
+   "id": "c2m2",
+   "chapitre": 2,
+   "numero": 2,
+   "titre": "Déménagement express",
+   "perso": "brute",
+   "decor": "ville",
+   "objectif": {
+    "normal": 90,
+    "hardcore": 140
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.25,
+     "min": 0.78,
+     "acceleration": 0.006,
+     "groupe": 0.28,
+     "joggeur": 0.12,
+     "tank": 0.1
+    },
+    "hardcore": {
+     "depart": 0.95,
+     "min": 0.5,
+     "acceleration": 0.008,
+     "groupe": 0.42,
+     "joggeur": 0.2,
+     "tank": 0.14
+    }
+   },
+   "debut": [
+    {
+     "qui": "brutus",
+     "texte": "Il y a des mois. En ville. Le piano était sur le trottoir, et moi devant, à reprendre mon souffle.",
+     "bouton": "Et alors ?"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.35,
+     "qui": "brutus",
+     "texte": "Ils sortaient de partout. Des bureaux, du métro, d'une boutique de robes de mariée. Il y avait une mariée. Elle courait bien."
+    },
+    {
+     "a": 0.7,
+     "qui": "brutus",
+     "texte": "Et je ne les laissais pas approcher du piano. Il n'était pas encore payé."
+    }
+   ],
+   "debriefQui": "brutus",
+   "debrief": {
+    "normal": "Et voilà : la rue était propre, et le piano, intact. Je l'ai même livré. Cinquième étage, sans ascenseur.",
+    "hardcore": "En vrai, ils étaient deux fois plus. Trois fois. Et ils couraient à reculons. … Bon. Deux fois plus."
+   },
+   "texteFin": {
+    "victoire": "La rue est dégagée, et le piano n'a pas une rayure. D'après Brutus.",
+    "echec": "« Non, attends. Ce n'est pas comme ça que ça s'est passé. » Brutus reprend son histoire depuis le début."
+   },
+   "neons": false
+  },
+  {
+   "id": "c2m3",
+   "chapitre": 2,
+   "numero": 3,
+   "titre": "Terminus",
+   "perso": "brute",
+   "decor": "metro",
+   "nuit": true,
+   "neons": false,
+   "objectif": {
+    "normal": 70,
+    "hardcore": 100
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.5,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.15,
+     "max": 5,
+     "joggeur": 0.06,
+     "tank": 0.1,
+     "infirmier": 0.1
+    },
+    "hardcore": {
+     "depart": 1.35,
+     "min": 0.8,
+     "acceleration": 0.007,
+     "groupe": 0.2,
+     "max": 6,
+     "joggeur": 0.1,
+     "tank": 0.12,
+     "infirmier": 0.14
+    }
+   },
+   "debut": [
+    {
+     "qui": "brutus",
+     "texte": "Le tunnel. Ma lampe. Et quelque part devant, des roulettes qui grinçaient.",
+     "bouton": "Et alors ?"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.3,
+     "qui": "brutus",
+     "texte": "Station Hôpital-Central. Des blouses blanches partout. Je n'ai jamais aimé les hôpitaux. Là, encore moins."
+    },
+    {
+     "a": 0.7,
+     "qui": "brutus",
+     "texte": "Au bout du tunnel, une lumière. Non, pas celle-là, Chef. Une vraie. La sortie."
+    }
+   ],
+   "debriefQui": "brutus",
+   "debrief": {
+    "normal": "Au bout du terminus, le désert. Et derrière moi, plus rien qui grinçait.",
+    "hardcore": "Ils étaient… bon, je ne vais pas dire deux fois plus. Mais beaucoup. Et les infirmiers avaient des renforts."
+   },
+   "texteFin": {
+    "victoire": "Brutus sort du tunnel. Devant lui : le désert, et l'est.",
+    "echec": "« Non, attends. Je me suis trompé de station. » Brutus reprend depuis l'entrée du tunnel."
+   }
+  },
+  {
+   "id": "c2m4",
+   "chapitre": 2,
+   "numero": 4,
+   "titre": "Le Ring",
+   "perso": "brute",
+   "decor": "arene",
+   "objectif": {
+    "normal": 1,
+    "hardcore": 1
+   },
+   "boxe": {
+    "normal": {
+     "pv": 620,
+     "armer": 0.8,
+     "degats": 13,
+     "garde": [
+      1.1,
+      2
+     ],
+     "ouvert": 1,
+     "parfait": 0.2,
+     "jab": 5,
+     "contre": 14,
+     "super": 45,
+     "feintes": 0
+    },
+    "hardcore": {
+     "pv": 700,
+     "armer": 0.62,
+     "degats": 25,
+     "garde": [
+      0.8,
+      1.6
+     ],
+     "ouvert": 0.85,
+     "parfait": 0.16,
+     "jab": 4,
+     "contre": 13,
+     "super": 45,
+     "feintes": 0.25
+    }
+   },
+   "debut": [
+    {
+     "qui": "gorilleInconnu",
+     "texte": "Tiens, le dormeur de la cabane. Tu cherches ton fusil ? Personne n'entre armé chez moi. On l'a pris, comme on prend celui de tout le monde."
+    },
+    {
+     "qui": "brutus",
+     "texte": "C'est mon fusil. Rends-le, et je ne casse rien."
+    },
+    {
+     "qui": "gorilleInconnu",
+     "texte": "Ici, on ne tire pas : le bruit attire les morts. Les disputes, on les règle à mains nues. Sur le ring."
+    },
+    {
+     "qui": "gorilleInconnu",
+     "texte": "… Tu ne me reconnais vraiment pas ? Imagine-moi avec moins de poils."
+    },
+    {
+     "qui": "brutus",
+     "texte": "… Non."
+    },
+    {
+     "qui": "gorilleInconnu",
+     "texte": "Le piano du conservatoire. Quatrième étage. Tu l'as lâché sur mon pied."
+    },
+    {
+     "qui": "brutus",
+     "texte": "… GÉGÉ ?! Qu'est-ce qui t'est arrivé ?"
+    },
+    {
+     "qui": "gorille",
+     "texte": "J'ai muté. Toi, tu as juste vieilli."
+    },
+    {
+     "qui": "gorille",
+     "texte": "Tu veux ton fusil ? Gagne-le. Si tu perds, tu restes ici et tu portes mes caisses. Comme au bon vieux temps."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Au bon vieux temps, c'est toi qui portais."
+    },
+    {
+     "qui": "gorille",
+     "texte": "Et si tu gagnes, je te donne aussi ça. Mes guetteurs ont capté une radio militaire : un camp, à l'est. Des vivres, des murs, des soldats."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et toi, tu n'y vas pas ?"
+    },
+    {
+     "qui": "gorille",
+     "texte": "Regarde-moi. Des soldats qui voient arriver un gorille, ils ne posent pas de questions : ils tirent."
+    },
+    {
+     "qui": "brutus",
+     "texte": "… Monte sur le ring, Gégé.",
+     "bouton": "Au combat !"
+    }
+   ],
+   "debriefQui": "brutus",
+   "debrief": {
+    "normal": "Gégé est tombé comme un piano. Il a tenu parole : mon fusil, et la carte. Un camp, à l'est, avec des vivres et des murs.",
+    "hardcore": "Il cognait plus fort qu'avant, Gégé. Mais il a gardé son vieux défaut : il prévient toujours avant de frapper."
+   },
+   "echec": "Non, attends. Je ne suis pas tombé. J'ai… glissé. Je reprends.",
+   "echecBouton": "Revanche !",
+   "texteFin": {
+    "victoire": "Brutus récupère son fusil et la carte d'un camp militaire. Direction : l'est.",
+    "echec": "Brutus jure qu'il a glissé. Il reprend le combat depuis le début."
+   },
+   "neons": false
+  },
+  {
+   "id": "c2m5",
+   "chapitre": 2,
+   "numero": 5,
+   "titre": "La Longue Marche",
+   "perso": "brute",
+   "boss": {
+    "type": "fossoyeur",
+    "bandeau": "IL CREUSE…",
+    "avant": {
+     "normal": 90,
+     "hardcore": 160
+    },
+    "ralenti": {
+     "normal": 3.5,
+     "hardcore": 4
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.35,
+     "min": 0.85,
+     "acceleration": 0.006,
+     "groupe": 0.15,
+     "tank": 0.08,
+     "joggeur": 0.08,
+     "infirmier": 0.07,
+     "pondeuse": 0.06
+    },
+    "hardcore": {
+     "depart": 1,
+     "min": 0.54,
+     "acceleration": 0.009,
+     "groupe": 0.32,
+     "tank": 0.15,
+     "joggeur": 0.15,
+     "infirmier": 0.1,
+     "pondeuse": 0.09
+    }
+   },
+   "debut": [
+    {
+     "qui": "brutus",
+     "texte": "Le désert. Des semaines, puis des mois. Je marchais la nuit, et je dormais le jour, à l'ombre de ce que je trouvais.",
+     "bouton": "Et alors ?"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.35,
+     "qui": "brutus",
+     "texte": "Les femmes enceintes, c'était le pire. Il fallait les toucher de loin. Très loin."
+    },
+    {
+     "a": 0.75,
+     "qui": "brutus",
+     "texte": "Et un matin, un village. Des croix partout, des trous tout frais. Et quelqu'un qui creusait encore."
+    }
+   ],
+   "debriefQui": "brutus",
+   "debrief": {
+    "normal": "Il a fini dans un de ses propres trous. Le lendemain, j'ai vu un mur de sacs de sable au loin. Et une horde qui courait devant moi.",
+    "hardcore": "Il creusait plus vite que je ne tirais. Presque. Le lendemain, je voyais votre mur. Et la horde qui me fuyait."
+   },
+   "echec": "Non, attends. Il ne m'a pas enterré : je suis là, non ? Je reprends.",
+   "echecBouton": "Je reprends",
+   "texteFin": {
+    "victoire": "Le Fossoyeur est enterré. À l'horizon : un mur de sacs de sable. Le camp.",
+    "echec": "« Non, attends, il ne m'a pas enterré. » Brutus reprend la route depuis le début."
+   },
+   "neons": false
+  },
+  {
+   "id": "c3m1",
+   "chapitre": 3,
+   "numero": 1,
+   "titre": "Mèche courte",
+   "perso": "grenadier",
+   "decor": "pont",
+   "charges": {
+    "nombre": 4,
+    "kills": {
+     "normal": 20,
+     "hardcore": 25
+    },
+    "places": [
+     [
+      0.3,
+      "haut"
+     ],
+     [
+      0.45,
+      "bas"
+     ],
+     [
+      0.6,
+      "haut"
+     ],
+     [
+      0.75,
+      "bas"
+     ]
+    ],
+    "compte": 2.4,
+    "repliques": [
+     "Ginette, tu tiens la pile de gauche. Ne bouge pas, ma belle.",
+     "Bernadette ! Colle-toi bien. Non, pas sur le zombie. Sur le pont.",
+     "Josiane… ne les regarde pas. Ils sont jaloux.",
+     "Huguette, ma grosse, pour la fin. Tout le monde est en place ? On fait le bouquet !"
+    ],
+    "boum": [
+     {
+      "qui": "mira",
+      "texte": "BOUM. … Pardon. C'est toujours plus beau quand on le dit."
+     }
+    ]
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.6,
+     "min": 1.05,
+     "acceleration": 0.006,
+     "groupe": 0.16,
+     "tank": 0.07,
+     "pondeuse": 0.06
+    },
+    "hardcore": {
+     "depart": 1.45,
+     "min": 0.92,
+     "acceleration": 0.007,
+     "groupe": 0.2,
+     "tank": 0.1,
+     "pondeuse": 0.08
+    }
+   },
+   "debut": [
+    {
+     "qui": "mira",
+     "texte": "Plus d'essence. Au milieu de nulle part. Et derrière moi… oh. Des invités."
+    },
+    {
+     "qui": "mira",
+     "texte": "Une rivière, un pont, une horde. Pas de feu d'artifice gratuit aujourd'hui : chaque bombe va sur une pile du pont. Ginette, Bernadette, Josiane, Huguette… au travail, mes chéries !",
+     "bouton": "Au boulot !"
+    }
+   ],
+   "debriefQui": "mira",
+   "debrief": {
+    "normal": "Un pont de moins, une horde de moins. Adieu, mes chéries. Vous étiez magnifiques.",
+    "hardcore": "Ils étaient deux fois plus, et le pont deux fois plus solide. Mes filles l'ont eu quand même. Il va me falloir de nouvelles amies."
+   },
+   "echec": "Bon. Le pont tient, et moi, presque plus. On recommence, mes chéries.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Le pont est au fond de la rivière, et la horde avec. Mira continue à pied, vers l'ouest.",
+    "echec": "La horde a traversé le pont. Mira recharge, et recommence."
+   },
+   "neons": false
+  },
+  {
+   "id": "c3m2",
+   "chapitre": 3,
+   "numero": 2,
+   "titre": "Averse",
+   "perso": "grenadier",
+   "orage": {
+    "normal": {
+     "averse": 14,
+     "eclaircie": 10,
+     "premiere": 0.8,
+     "mouille": 0.6,
+     "voile": 0.7,
+     "debutVoile": 0.45,
+     "eclairs": [
+      2.5,
+      5
+     ]
+    },
+    "hardcore": {
+     "averse": 15,
+     "eclaircie": 9,
+     "premiere": 0.8,
+     "mouille": 0.58,
+     "voile": 0.82,
+     "debutVoile": 0.4,
+     "eclairs": [
+      3,
+      6
+     ]
+    },
+    "repliques": {
+     "averse": [
+      "Et voilà. Pschitt, pschitt. Je déteste ce bruit.",
+      "Ça recommence ! Gardez la tête au sec, mes chéries.",
+      "Encore ? Le ciel me fait la tête, aujourd'hui."
+     ],
+     "eclaircie": [
+      "Un rayon de soleil ! Ça sèche… feu à volonté !",
+      "Éclaircie ! Vite, avant que ça reprenne !",
+      "Le ciel se dégage. Eux, ils vont prendre cher."
+     ]
+    }
+   },
+   "objectif": {
+    "normal": 90,
+    "hardcore": 110
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.6,
+     "min": 1.05,
+     "acceleration": 0.006,
+     "groupe": 0.15,
+     "tank": 0.05,
+     "pourri": 0.2
+    },
+    "hardcore": {
+     "depart": 1.35,
+     "min": 0.88,
+     "acceleration": 0.007,
+     "groupe": 0.2,
+     "tank": 0.08,
+     "pondeuse": 0.05,
+     "pourri": 0.24
+    }
+   },
+   "debut": [
+    {
+     "qui": "mira",
+     "texte": "Sous la pluie, une mèche mouillée fait pschitt, et un petit boum. Les gros boums, ce sera pour les éclaircies.",
+     "bouton": "Compris !"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.25,
+     "qui": "mira",
+     "texte": "Ceux-là sortent de la boue. Tellement pourris qu'ils tombent en morceaux… et les morceaux continuent d'avancer. Charmant."
+    },
+    {
+     "a": 0.7,
+     "qui": "mira",
+     "texte": "Le tonnerre, c'est un peu comme moi. Ça fait beaucoup de bruit, mais au moins, on voit ce qui arrive."
+    }
+   ],
+   "debriefQui": "mira",
+   "debrief": {
+    "normal": "L'orage est passé, eux aussi. Je suis trempée jusqu'aux os, mais mes mèches ont tenu.",
+    "hardcore": "Deux fois plus de boue, deux fois plus de morceaux. J'ai des bouts de zombie jusque dans les bottes."
+   },
+   "sortie": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Mira ? Ici le camp. Mes guetteurs ont vu des éclairs de votre côté. Et des explosions. Beaucoup."
+    },
+    {
+     "qui": "mira",
+     "texte": "Les éclairs, c'était le ciel. Les explosions, c'était moi. On est quittes."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Ça me rappelle quelqu'un, qui cassait tout sur son passage. Continuez vers l'ouest. On vous attend."
+    },
+    {
+     "qui": "mira",
+     "texte": "Regardez, mes chéries, un arc-en-ciel ! … Non. On ne le fait pas sauter.",
+     "bouton": "En route !"
+    }
+   ],
+   "echec": "Pschitt. … Bon. On attend que ça sèche, et on recommence.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "L'orage s'éloigne. Mira, trempée, continue vers l'ouest.",
+    "echec": "Les mèches ont pris l'eau. Mira se met à l'abri, et recommence."
+   },
+   "neons": false
+  },
+  {
+   "id": "c3m3",
+   "chapitre": 3,
+   "numero": 3,
+   "titre": "Promenade du soir",
+   "perso": "grenadier",
+   "decor": "lotissement",
+   "bandeauRue": "RUE DES LILAS",
+   "murets": {
+    "liste": [
+     [
+      0.4,
+      50,
+      148
+     ],
+     [
+      0.58,
+      50,
+      148
+     ],
+     [
+      0.76,
+      50,
+      148
+     ],
+     [
+      0.92,
+      50,
+      148
+     ],
+     [
+      0.48,
+      262,
+      350
+     ],
+     [
+      0.67,
+      262,
+      350
+     ],
+     [
+      0.85,
+      262,
+      350
+     ]
+    ],
+    "normal": {
+     "pv": 3,
+     "attente": [
+      1.2,
+      2.4
+     ],
+     "lenteur": 0.3
+    },
+    "hardcore": {
+     "pv": 3,
+     "attente": [
+      0.9,
+      1.8
+     ],
+     "lenteur": 0.35
+    },
+    "repliques": [
+     "Un muret de moins. Le paysagiste me remerciera.",
+     "Et celui-là, il était porteur ? Non ? Tant mieux.",
+     "Pierre par pierre. J'adore la rénovation.",
+     "Plus de cachette, mes petits. Venez voir Mira."
+    ]
+   },
+   "objectif": {
+    "normal": 80,
+    "hardcore": 100
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.5,
+     "min": 1,
+     "acceleration": 0.006,
+     "groupe": 0.16,
+     "promeneur": 0.08,
+     "tank": 0.04
+    },
+    "hardcore": {
+     "depart": 1.45,
+     "min": 0.95,
+     "acceleration": 0.007,
+     "groupe": 0.18,
+     "promeneur": 0.1,
+     "tank": 0.06,
+     "pourri": 0.06
+    }
+   },
+   "debut": [
+    {
+     "qui": "mira",
+     "texte": "Muret entier : il les protège. Trois grenades, et il tombe. Ou j'attends qu'ils passent par-dessus.",
+     "bouton": "Compris !"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.3,
+     "qui": "mira",
+     "texte": "Le chien a perdu son maître. Et il s'est trouvé quelqu'un d'autre à mordre. Moi."
+    },
+    {
+     "a": 0.7,
+     "qui": "mira",
+     "texte": "Un nain de jardin. Il m'a fait peur. Je ne le dirai à personne."
+    }
+   ],
+   "debriefQui": "mira",
+   "debrief": {
+    "normal": "La rue des Lilas est passée. Les murets ont tenu trois coups. Pas un de plus.",
+    "hardcore": "Plus de promeneurs, plus de chiens, et des murets plus têtus que moi. Presque."
+   },
+   "sortie": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Mira ? On a entendu des explosions du côté des Tilleuls."
+    },
+    {
+     "qui": "mira",
+     "texte": "Le quartier avait besoin d'un coup de neuf. J'ai commencé par les murets."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Continuez vers l'ouest. Vous êtes plus près que vous ne le croyez."
+    },
+    {
+     "qui": "mira",
+     "texte": "Plus près du camp ? Ou de la prochaine chose à faire sauter ?",
+     "bouton": "En route !"
+    }
+   ],
+   "echec": "Battue par des murets. Des murets ! … On recommence, et cette fois, c'est personnel.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "La rue des Lilas est derrière elle. Mira continue vers l'ouest, de jardin en jardin.",
+    "echec": "Les murets ont tenu. Mira se replie au bout de la rue, et recommence."
+   },
+   "neons": false
+  },
+  {
+   "id": "c3m4",
+   "chapitre": 3,
+   "numero": 4,
+   "titre": "Bouchon",
+   "perso": "grenadier",
+   "miroir": true,
+   "decor": "bouchon",
+   "voitures": {
+    "liste": [
+     [
+      0.32,
+      290
+     ],
+     [
+      0.44,
+      110
+     ],
+     [
+      0.56,
+      220
+     ],
+     [
+      0.7,
+      320
+     ],
+     [
+      0.8,
+      150
+     ]
+    ],
+    "normal": {
+     "duree": 6,
+     "glisse": 55,
+     "traine": 0.7
+    },
+    "hardcore": {
+     "duree": 4.5,
+     "glisse": 45,
+     "traine": 0.5
+    },
+    "repliques": [
+     "Tout le monde au concert ! Places debout uniquement.",
+     "Approchez, approchez ! La jolie voiture chante pour vous.",
+     "Une alarme, une foule… mes deux choses préférées.",
+     "Serrez-vous bien. Encore un peu. Parfait."
+    ]
+   },
+   "objectif": {
+    "normal": 80,
+    "hardcore": 100
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.45,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.2,
+     "tank": 0.05,
+     "pourri": 0.08,
+     "promeneur": 0.05
+    },
+    "hardcore": {
+     "depart": 1.2,
+     "min": 0.8,
+     "acceleration": 0.007,
+     "groupe": 0.28,
+     "tank": 0.07,
+     "pourri": 0.08,
+     "promeneur": 0.06,
+     "chanteuse": 0.03
+    }
+   },
+   "debut": [
+    {
+     "qui": "mira",
+     "texte": "Une grenade sur une voiture : l'alarme les attire, ils se serrent autour… et un seul boum pour tous. Chaque voiture ne sonne qu'une fois.",
+     "bouton": "Compris !"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.35,
+     "qui": "mira",
+     "texte": "Cette voiture n'a plus de roues. Celle-là, plus de portières. Quelqu'un fait ses courses."
+    },
+    {
+     "a": 0.75,
+     "qui": "mira",
+     "texte": "J'entends quelque chose, au loin. Du métal qu'on traîne. … Plus tard, Mira. Plus tard."
+    }
+   ],
+   "debriefQui": "mira",
+   "debrief": {
+    "normal": "La nationale est dégagée. Il ne reste que des carcasses… et quelqu'un, quelque part, qui va regretter ses pièces détachées.",
+    "hardcore": "Même la chanteuse n'a pas couvert mes alarmes bien longtemps. Le public était conquis. Et en morceaux."
+   },
+   "sortie": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Mira ? Mes guetteurs vous voient. Vous êtes à moins d'une journée du camp."
+    },
+    {
+     "qui": "mira",
+     "texte": "Enfin ! Préparez du café. Et une étagère pour mes chéries."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Autre chose. Au bout de la nationale, mes guetteurs entendent des bruits de métal, la nuit. Comme si quelqu'un tapait sur des carrosseries."
+    },
+    {
+     "qui": "mira",
+     "texte": "Des bruits de métal ? … Ça tombe bien. J'ai horreur du silence.",
+     "bouton": "En route !"
+    }
+   ],
+   "echec": "Trop de monde au concert. … On recommence, et cette fois, je vends moins de billets.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "La nationale est dégagée. À l'ouest, le camp n'est plus très loin. Et quelque part, un bruit de métal.",
+    "echec": "La foule a submergé Mira. Elle se replie derrière une carcasse, et recommence."
+   },
+   "neons": false
+  },
+  {
+   "id": "c3m5",
+   "chapitre": 3,
+   "numero": 5,
+   "titre": "La Casse",
+   "perso": "grenadier",
+   "decor": "casse",
+   "boss": {
+    "type": "ferrailleur",
+    "bandeau": "IL RENTRE CHEZ LUI…",
+    "avant": {
+     "normal": 60,
+     "hardcore": 80
+    },
+    "pv": {
+     "normal": 28,
+     "hardcore": 32
+    },
+    "ralenti": {
+     "normal": 3.5,
+     "hardcore": 4
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.45,
+     "min": 0.95,
+     "acceleration": 0.006,
+     "groupe": 0.18,
+     "tank": 0.06,
+     "pourri": 0.08,
+     "promeneur": 0.05
+    },
+    "hardcore": {
+     "depart": 1.55,
+     "min": 1,
+     "acceleration": 0.007,
+     "groupe": 0.18,
+     "tank": 0.07,
+     "pourri": 0.08,
+     "promeneur": 0.06,
+     "chanteuse": 0.03
+    }
+   },
+   "debut": [
+    {
+     "qui": "mira",
+     "texte": "Ils m'ont suivie depuis la nationale. Dernier effort, mes chéries : après, c'est le camp.",
+     "bouton": "Compris !"
+    }
+   ],
+   "pendant": [
+    {
+     "a": 0.4,
+     "qui": "mira",
+     "texte": "Ce bruit… du métal qui racle la route. Ça vient de derrière eux."
+    },
+    {
+     "a": 0.8,
+     "qui": "mira",
+     "texte": "Il revient vers sa casse. Et je suis plantée devant son portail. Évidemment."
+    }
+   ],
+   "debriefQui": "mira",
+   "debrief": {
+    "normal": "Le Ferrailleur est en pièces détachées. Pour une fois, c'est lui qu'on démonte.",
+    "hardcore": "Il se rhabillait plus vite que je ne le déshabillais. Presque. Il est à la casse, maintenant. Pour de bon."
+   },
+   "echec": "Il m'a enterrée sous la ferraille. … On recommence, et cette fois, je vise les boulons.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Le Ferrailleur est tombé devant sa casse. Derrière la colline, enfin : le camp.",
+    "echec": "Le Ferrailleur est rentré chez lui. Mira se relève, et recommence."
+   },
+   "neons": false
+  },
+  {
+   "id": "c4m1",
+   "chapitre": 4,
+   "numero": 1,
+   "titre": "Le Courant",
+   "persos": [
+    "soldat",
+    "brute",
+    "grenadier"
+   ],
+   "perso": "soldat",
+   "centrale": {
+    "distance": 7200,
+    "vitesse": 70,
+    "jauge": {
+     "normal": 150,
+     "hardcore": 140
+    },
+    "repliques": {
+     "soldat": [
+      {
+       "route": 0.2,
+       "qui": "sergentRadio",
+       "texte": "Soldat, tu m'entends ? … Évidemment que tu m'entends. Tu ne réponds jamais, c'est tout."
+      },
+      {
+       "jauge": 0.5,
+       "qui": "sergentRadio",
+       "texte": "Soldat, le courant baisse. La moitié des batteries est partie. Accélère."
+      },
+      {
+       "route": 0.5,
+       "qui": "sergentRadio",
+       "texte": "Suis les pylônes, ils vont droit à la centrale. Suis les câbles. Ne les touche pas."
+      },
+      {
+       "jauge": 0.2,
+       "qui": "sergentRadio",
+       "texte": "Je ne vois plus mes pieds, Soldat. Ni ma cafetière. Surtout plus ma cafetière."
+      },
+      {
+       "route": 0.85,
+       "qui": "sergentRadio",
+       "texte": "Le labo voit les tours de la centrale sur sa carte. Moi, je ne vois rien. Il fait noir."
+      }
+     ],
+     "brute": [
+      {
+       "route": 0.2,
+       "qui": "brutus",
+       "texte": "Avancer en tirant. Comme un déménagement : on porte, on pousse, on ne s'arrête pas."
+      },
+      {
+       "jauge": 0.5,
+       "qui": "sergentRadio",
+       "texte": "Brutus, ça baisse. Et ne me dis pas que tu marches vite, je t'ai déjà vu marcher."
+      },
+      {
+       "route": 0.5,
+       "qui": "brutus",
+       "texte": "Ils courent vers moi plus vite que moi vers eux. C'est pas juste."
+      },
+      {
+       "jauge": 0.2,
+       "qui": "brutus",
+       "texte": "Chef, si ça s'éteint, vous direz au labo que c'est la faute des zombies."
+      },
+      {
+       "route": 0.85,
+       "qui": "brutus",
+       "texte": "Des tours, de la fumée, de la lumière. Chef, je crois que j'y suis !"
+      }
+     ],
+     "grenadier": [
+      {
+       "route": 0.2,
+       "qui": "mira",
+       "texte": "Avancer et tirer en même temps. Comme à l'entraînement. Sauf que je n'ai jamais fait l'entraînement."
+      },
+      {
+       "jauge": 0.5,
+       "qui": "sergentRadio",
+       "texte": "Mira, ça baisse. Et non, faire sauter la route ne vous fera pas arriver plus vite."
+      },
+      {
+       "route": 0.5,
+       "qui": "mira",
+       "texte": "Une ligne à haute tension, et je n'ai pas le droit d'y toucher. Quelle tristesse."
+      },
+      {
+       "jauge": 0.2,
+       "qui": "mira",
+       "texte": "Plus vite, mes chéries. Le Sergent va finir par se cogner dans le noir."
+      },
+      {
+       "route": 0.85,
+       "qui": "mira",
+       "texte": "Des tours de refroidissement ! Je ne fais rien sauter. Je regarde, c'est tout."
+      }
+     ]
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.7,
+     "min": 1.15,
+     "acceleration": 0.004,
+     "groupe": 0.15,
+     "tank": 0.05,
+     "joggeur": 0.04,
+     "infirmier": 0.03,
+     "pondeuse": 0.02,
+     "pourri": 0.05,
+     "promeneur": 0.04
+    },
+    "hardcore": {
+     "depart": 1.6,
+     "min": 1.05,
+     "acceleration": 0.005,
+     "groupe": 0.18,
+     "tank": 0.06,
+     "joggeur": 0.05,
+     "infirmier": 0.04,
+     "pondeuse": 0.03,
+     "pourri": 0.06,
+     "promeneur": 0.05,
+     "chanteuse": 0.03
+    }
+   },
+   "debut": {
+    "soldat": [
+     {
+      "qui": "sergentRadio",
+      "texte": "Soldat, tu m'entends ? Les batteries du labo tiennent ce qu'elles tiennent. Pas une minute de plus."
+     },
+     {
+      "qui": "sergentRadio",
+      "texte": "Tu avances, tu tires, tu ne t'arrêtes pas. Et tu ne parles pas. Bon, pour ça, je ne m'inquiète pas."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…",
+      "bouton": "En avant !"
+     }
+    ],
+    "brute": [
+     {
+      "qui": "brutus",
+      "texte": "Une centrale électrique. Chef, j'ai monté un piano au cinquième sans ascenseur : je peux bien rapporter un peu de courant."
+     },
+     {
+      "qui": "sergentRadio",
+      "texte": "Personne ne te demande de le porter. Tu y vas, tu demandes poliment, et tu reviens."
+     },
+     {
+      "qui": "brutus",
+      "texte": "Poliment. Compris, Chef Cigare.",
+      "bouton": "En avant !"
+     }
+    ],
+    "grenadier": [
+     {
+      "qui": "mira",
+      "texte": "Une centrale électrique ? Promis, Sergent, je ne fais rien sauter."
+     },
+     {
+      "qui": "sergentRadio",
+      "texte": "Mira."
+     },
+     {
+      "qui": "mira",
+      "texte": "Presque rien.",
+      "bouton": "En avant !"
+     }
+    ]
+   },
+   "debriefQui": {
+    "soldat": "sergentRadio",
+    "brute": "brutus",
+    "grenadier": "mira"
+   },
+   "debrief": {
+    "soldat": {
+     "normal": "Tu es à la centrale ? Parfait. Maintenant, trouve quelqu'un qui sait rallumer la lumière. Et qui parle, de préférence.",
+     "hardcore": "À la centrale, avec les batteries dans le rouge et la moitié de la zone aux trousses. Tu ne parles pas, mais tu cours, toi."
+    },
+    "brute": {
+     "normal": "Arrivé, Chef ! Et pas une égratignure. Enfin, pas beaucoup.",
+     "hardcore": "Chef, ils étaient des centaines. J'en ai compté trois. Après, j'ai arrêté de compter."
+    },
+    "grenadier": {
+     "normal": "Centrale en vue, Sergent. Et elle est toujours debout. Je sais : moi aussi, ça m'étonne.",
+     "hardcore": "Arrivée. Mes chéries sont épuisées. Moi aussi. Mais personne n'a rien fait sauter. Presque."
+    }
+   },
+   "echec": {
+    "soldat": "Soldat ? Soldat ! … Bon. On recommence. Et cette fois, tu cours plus vite qu'eux.",
+    "brute": "Ils m'ont eu, Chef. Le piano, c'était plus facile. On recommence.",
+    "grenadier": "Ils étaient trop nombreux, même pour mes chéries. On recommence."
+   },
+   "panne": {
+    "soldat": "Le courant a lâché. Le labo est dans le noir, et mon café est froid. On recommence, Soldat.",
+    "brute": "Chef ? Chef, vous êtes là ? … Il fait tout noir, au camp. On recommence.",
+    "grenadier": "Plus de courant au camp. J'ai été trop lente. Ça ne m'arrive jamais. On recommence."
+   },
+   "echecBouton": "On recommence",
+   "sortie": {
+    "soldat": [
+     {
+      "qui": "odette",
+      "texte": "Halte ! … Ah. Pas un pilleur. Un pilleur ne serait pas venu à pied, avec la moitié de la route à ses trousses."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "odette",
+      "texte": "Un taiseux. Moi, c'est Odette. Je fais tourner cette centrale depuis le premier jour. … Un mot de ton Sergent ? Fais voir."
+     },
+     {
+      "qui": "odette",
+      "texte": "« Plus de courant. Un labo. Un remède. Au secours. » Il écrit comme il parle, lui."
+     },
+     {
+      "qui": "odette",
+      "texte": "Un remède… Six mois que j'envoie du courant à tous les camps de la zone sans savoir à quoi il sert. Pour une fois, je sais."
+     },
+     {
+      "qui": "odette",
+      "texte": "Mais mes techniciens ne peuvent pas partir : sans eux, les turbines calent. Je vais te prêter ma meilleure travailleuse."
+     },
+     {
+      "qui": "odette",
+      "texte": "Lassie ! On a besoin de toi !",
+      "action": "lassie"
+     },
+     {
+      "qui": "lassie",
+      "texte": "J'arrive, j'arrive ! … C'est qui, la boîte de conserve ?"
+     },
+     {
+      "qui": "odette",
+      "texte": "Quand une turbine cale, c'est elle qui la relance. À la main."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Du bout des doigts, Odette. C'est plus élégant.",
+      "action": "etincelle"
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Il n'a même pas reculé. J'aime bien."
+     },
+     {
+      "qui": "odette",
+      "texte": "Ramène-la-moi entière. Et ton camp aura son courant.",
+      "bouton": "En route ▶"
+     }
+    ],
+    "brute": [
+     {
+      "qui": "odette",
+      "texte": "Halte ! … Ah. Pas un pilleur. Un pilleur ne serait pas venu à pied, avec la moitié de la route à ses trousses."
+     },
+     {
+      "qui": "brutus",
+      "texte": "Bonjour, madame. Brutus, du camp du Sergent. On n'a plus de courant, et le labo va perdre son remède."
+     },
+     {
+      "qui": "odette",
+      "texte": "Odette. Je fais tourner cette centrale depuis le premier jour. … Un remède, tu dis ?"
+     },
+     {
+      "qui": "odette",
+      "texte": "Six mois que j'envoie du courant à tous les camps de la zone sans savoir à quoi il sert. Pour une fois, je sais."
+     },
+     {
+      "qui": "odette",
+      "texte": "Mais mes techniciens ne peuvent pas partir : sans eux, les turbines calent. Je vais te prêter ma meilleure travailleuse."
+     },
+     {
+      "qui": "odette",
+      "texte": "Lassie ! On a besoin de toi !",
+      "action": "lassie"
+     },
+     {
+      "qui": "lassie",
+      "texte": "J'arrive, j'arrive ! … C'est qui, le frigo ?"
+     },
+     {
+      "qui": "odette",
+      "texte": "Quand une turbine cale, c'est elle qui la relance. À la main."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Du bout des doigts, Odette. C'est plus élégant.",
+      "action": "etincelle"
+     },
+     {
+      "qui": "brutus",
+      "texte": "Une mutante… J'ai un ami gorille, vous savez. Il boxe."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Un gorille qui boxe ? Je veux le rencontrer."
+     },
+     {
+      "qui": "odette",
+      "texte": "Ramène-la-moi entière. Et ton camp aura son courant.",
+      "bouton": "En route ▶"
+     }
+    ],
+    "grenadier": [
+     {
+      "qui": "odette",
+      "texte": "Halte ! … Ah. Pas une pilleuse. Une pilleuse ne serait pas venue à pied, avec la moitié de la route à ses trousses."
+     },
+     {
+      "qui": "mira",
+      "texte": "Mira, du génie. Le camp du Sergent est dans le noir, et son labo cherche un remède. Il nous faut du courant."
+     },
+     {
+      "qui": "odette",
+      "texte": "Odette. Je fais tourner cette centrale depuis le premier jour. … Un remède, tu dis ?"
+     },
+     {
+      "qui": "odette",
+      "texte": "Six mois que j'envoie du courant à tous les camps de la zone sans savoir à quoi il sert. Pour une fois, je sais."
+     },
+     {
+      "qui": "odette",
+      "texte": "Mais mes techniciens ne peuvent pas partir : sans eux, les turbines calent. Je vais te prêter ma meilleure travailleuse."
+     },
+     {
+      "qui": "odette",
+      "texte": "Lassie ! On a besoin de toi !",
+      "action": "lassie"
+     },
+     {
+      "qui": "lassie",
+      "texte": "J'arrive, j'arrive ! … C'est qui, celle qui sent la poudre ?"
+     },
+     {
+      "qui": "odette",
+      "texte": "Quand une turbine cale, c'est elle qui la relance. À la main."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Du bout des doigts, Odette. C'est plus élégant.",
+      "action": "etincelle"
+     },
+     {
+      "qui": "mira",
+      "texte": "Tu fais des étincelles avec les doigts ? Toi et moi, on va très bien s'entendre."
+     },
+     {
+      "qui": "odette",
+      "texte": "C'est bien ce qui m'inquiète. … Ramène-la-moi entière. Et ton camp aura son courant.",
+      "bouton": "En route ▶"
+     }
+    ]
+   },
+   "retour": {
+    "soldat": [
+     {
+      "qui": "sergent",
+      "texte": "Soldat ! Te voilà. Et tu ramènes… quelqu'un. Avec des oreilles."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Lassie, de la centrale. Odette me prête. Il ne m'a pas dit un mot de tout le chemin, il est toujours comme ça ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "Une mutante. Dans mon camp."
+     },
+     {
+      "qui": "brutus",
+      "texte": "Chef, Gégé aussi est un mutant. Et c'est le meilleur boxeur que je connaisse."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Je n'ai rien contre les oreilles, Brutus. J'ai quelque chose contre le noir."
+     },
+     {
+      "qui": "labo",
+      "texte": "Sergent ! Les batteries sont à deux pour cent ! Les congélateurs commencent à chauffer !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Où est-ce que je me branche ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "Sur la porte du labo. Et pas sur ma cafetière."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Trop tard. … Je plaisante.",
+      "action": "branche"
+     },
+     {
+      "qui": "labo",
+      "texte": "Le courant est revenu ! Les congélateurs repartent ! Les échantillons sont sauvés !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Je veux bien jouer les piles une nuit. Pas toute ma vie. Pourquoi le courant d'Odette n'arrive pas jusqu'ici ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "La ligne de la centrale suit la route. Le premier jour, un éboulement l'a coupée. Depuis, on vit au générateur."
+     },
+     {
+      "qui": "sergent",
+      "texte": "C'est pour ça que j'ai fait venir une artificière. Pour déblayer cette route."
+     },
+     {
+      "qui": "mira",
+      "texte": "Et ça fait des semaines que j'attends que vous me disiez oui."
+     },
+     {
+      "qui": "sergent",
+      "texte": "J'attendais que vous vous calmiez. Un pont, un lotissement, une nationale, une casse…"
+     },
+     {
+      "qui": "mira",
+      "texte": "Je suis très calme."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "sergent",
+      "texte": "… Bon. Mira, vous avez le droit. Par écrit. Un rocher. Pas un caillou de plus."
+     },
+     {
+      "qui": "mira",
+      "texte": "Par écrit ! Brutus, tu as vu ? Par écrit !"
+     },
+     {
+      "qui": "brutus",
+      "texte": "J'ai vu. Je l'encadre, si tu veux."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Lassie, vous l'accompagnez. Une fois la roche partie, vous raccordez les câbles. Et vous la surveillez."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Une artificière, une pile, et une route pleine de zombies. Qu'est-ce qui pourrait mal tourner ?",
+      "bouton": "Fin ▶"
+     }
+    ],
+    "brute": [
+     {
+      "qui": "brutus",
+      "texte": "Chef ! J'ai ramené le courant ! Elle s'appelle Lassie."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Lassie, de la centrale. Odette me prête. Et il m'a parlé de son gorille tout le long du chemin."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Une mutante. Dans mon camp."
+     },
+     {
+      "qui": "brutus",
+      "texte": "Chef, Gégé aussi est un mutant. Et c'est le meilleur boxeur que je connaisse."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Je n'ai rien contre les oreilles, Brutus. J'ai quelque chose contre le noir."
+     },
+     {
+      "qui": "labo",
+      "texte": "Sergent ! Les batteries sont à deux pour cent ! Les congélateurs commencent à chauffer !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Où est-ce que je me branche ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "Sur la porte du labo. Et pas sur ma cafetière."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Trop tard. … Je plaisante.",
+      "action": "branche"
+     },
+     {
+      "qui": "labo",
+      "texte": "Le courant est revenu ! Les congélateurs repartent ! Les échantillons sont sauvés !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Je veux bien jouer les piles une nuit. Pas toute ma vie. Pourquoi le courant d'Odette n'arrive pas jusqu'ici ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "La ligne de la centrale suit la route. Le premier jour, un éboulement l'a coupée. Depuis, on vit au générateur."
+     },
+     {
+      "qui": "sergent",
+      "texte": "C'est pour ça que j'ai fait venir une artificière. Pour déblayer cette route."
+     },
+     {
+      "qui": "mira",
+      "texte": "Et ça fait des semaines que j'attends que vous me disiez oui."
+     },
+     {
+      "qui": "sergent",
+      "texte": "J'attendais que vous vous calmiez. Un pont, un lotissement, une nationale, une casse…"
+     },
+     {
+      "qui": "mira",
+      "texte": "Je suis très calme."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "sergent",
+      "texte": "… Bon. Mira, vous avez le droit. Par écrit. Un rocher. Pas un caillou de plus."
+     },
+     {
+      "qui": "mira",
+      "texte": "Par écrit ! Brutus, tu as vu ? Par écrit !"
+     },
+     {
+      "qui": "brutus",
+      "texte": "J'ai vu. Je l'encadre, si tu veux."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Lassie, vous l'accompagnez. Une fois la roche partie, vous raccordez les câbles. Et vous la surveillez."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Une artificière, une pile, et une route pleine de zombies. Qu'est-ce qui pourrait mal tourner ?",
+      "bouton": "Fin ▶"
+     }
+    ],
+    "grenadier": [
+     {
+      "qui": "mira",
+      "texte": "Sergent, je vous présente Lassie. Et non, je n'ai rien fait sauter en route."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Lassie, de la centrale. Odette me prête. Elle a regardé chaque rocher du chemin comme un gâteau d'anniversaire."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Une mutante. Dans mon camp."
+     },
+     {
+      "qui": "brutus",
+      "texte": "Chef, Gégé aussi est un mutant. Et c'est le meilleur boxeur que je connaisse."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Je n'ai rien contre les oreilles, Brutus. J'ai quelque chose contre le noir."
+     },
+     {
+      "qui": "labo",
+      "texte": "Sergent ! Les batteries sont à deux pour cent ! Les congélateurs commencent à chauffer !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Où est-ce que je me branche ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "Sur la porte du labo. Et pas sur ma cafetière."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Trop tard. … Je plaisante.",
+      "action": "branche"
+     },
+     {
+      "qui": "labo",
+      "texte": "Le courant est revenu ! Les congélateurs repartent ! Les échantillons sont sauvés !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Je veux bien jouer les piles une nuit. Pas toute ma vie. Pourquoi le courant d'Odette n'arrive pas jusqu'ici ?"
+     },
+     {
+      "qui": "sergent",
+      "texte": "La ligne de la centrale suit la route. Le premier jour, un éboulement l'a coupée. Depuis, on vit au générateur."
+     },
+     {
+      "qui": "sergent",
+      "texte": "C'est pour ça que j'ai fait venir une artificière. Pour déblayer cette route."
+     },
+     {
+      "qui": "mira",
+      "texte": "Et ça fait des semaines que j'attends que vous me disiez oui."
+     },
+     {
+      "qui": "sergent",
+      "texte": "J'attendais que vous vous calmiez. Un pont, un lotissement, une nationale, une casse…"
+     },
+     {
+      "qui": "mira",
+      "texte": "Je suis très calme."
+     },
+     {
+      "qui": "soldat",
+      "texte": "…"
+     },
+     {
+      "qui": "sergent",
+      "texte": "… Bon. Mira, vous avez le droit. Par écrit. Un rocher. Pas un caillou de plus."
+     },
+     {
+      "qui": "mira",
+      "texte": "Par écrit ! Brutus, tu as vu ? Par écrit !"
+     },
+     {
+      "qui": "brutus",
+      "texte": "J'ai vu. Je l'encadre, si tu veux."
+     },
+     {
+      "qui": "sergent",
+      "texte": "Lassie, vous l'accompagnez. Une fois la roche partie, vous raccordez les câbles. Et vous la surveillez."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Une artificière, une pile, et une route pleine de zombies. Qu'est-ce qui pourrait mal tourner ?",
+      "bouton": "Fin ▶"
+     }
+    ]
+   },
+   "texteFin": {
+    "victoire": "La centrale est là, et ses fenêtres sont allumées. Quelqu'un attend au portail.",
+    "echec": "La route est restée aux zombies. Le camp attend toujours son courant.",
+    "panne": "Le courant a lâché avant la centrale. Le camp est dans le noir."
+   },
+   "neons": false
+  },
+  {
+   "id": "c4m2",
+   "chapitre": 4,
+   "numero": 2,
+   "titre": "Au fond du trou",
+   "perso": "lassie",
+   "decor": "mine",
+   "monteCharge": {
+    "duree": {
+     "normal": 90,
+     "hardcore": 90
+    },
+    "perte": {
+     "normal": 0,
+     "hardcore": 0.1
+    },
+    "delai": 7,
+    "zone": {
+     "normal": 70,
+     "hardcore": 90
+    },
+    "repliques": [
+     {
+      "charge": 0.12,
+      "qui": "lassie",
+      "texte": "Des mineurs. Ils étaient au fond quand tout a commencé. Ton explosion leur a ouvert la porte."
+     },
+     {
+      "charge": 0.3,
+      "qui": "miraRadio",
+      "texte": "Ils creusent ? Ils remontent ? Bon. On en reparlera au camp. Ou jamais."
+     },
+     {
+      "charge": 0.5,
+      "qui": "lassie",
+      "texte": "Odette me prête comme une pile. Et toi, tu me jettes dans un trou pour que je serve de pile. Merci."
+     },
+     {
+      "charge": 0.7,
+      "qui": "miraRadio",
+      "texte": "J'entends un moteur ! Il ronronne ! … Enfin, quelque chose ronronne."
+     },
+     {
+      "charge": 0.9,
+      "qui": "lassie",
+      "texte": "Allez, allez… remonte, vieille boîte !"
+     }
+    ],
+    "loin": [
+     {
+      "qui": "miraRadio",
+      "texte": "Lassie, la réserve ! Tout en haut ! Ça ne se charge pas tout seul !"
+     },
+     {
+      "qui": "miraRadio",
+      "texte": "Le monte-charge s'est arrêté ! Retourne contre la réserve !"
+     },
+     {
+      "qui": "lassie",
+      "texte": "Je ne peux pas être partout ! … Si. Je vais être partout."
+     }
+    ],
+    "orage": [
+     {
+      "qui": "miraRadio",
+      "texte": "Lassie… tu viens de faire tomber la foudre. Dans une mine. Sous trente mètres de roche."
+     },
+     {
+      "qui": "lassie",
+      "texte": "Et alors ? Le ciel, c'est pour les amateurs."
+     }
+    ]
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.7,
+     "min": 1.15,
+     "acceleration": 0.004,
+     "groupe": 0.14,
+     "mineur": 0.16,
+     "tank": 0.04,
+     "joggeur": 0.03,
+     "pourri": 0.05
+    },
+    "hardcore": {
+     "depart": 1.65,
+     "min": 1.15,
+     "acceleration": 0.004,
+     "groupe": 0.17,
+     "mineur": 0.18,
+     "tank": 0.05,
+     "joggeur": 0.04,
+     "pourri": 0.06
+    }
+   },
+   "debut": [
+    {
+     "qui": "lassie",
+     "texte": "Aïe. … Mira ? MIRA !"
+    },
+    {
+     "qui": "miraRadio",
+     "texte": "Lassie ! Tu es entière ? Dis-moi que tu es entière. Odette va me tuer."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Entière. Couverte de poussière, mais entière. Il y a des rails, des étais… C'est une mine."
+    },
+    {
+     "qui": "miraRadio",
+     "texte": "Une vieille mine, sous la route. Ma charge était réglée pour un rocher, pas pour un plafond creux. Je… n'avais pas prévu la mine."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Il y a un monte-charge, dans le coin. Et une réserve de courant, tout en haut, contre la paroi. Vide. Mais je peux la recharger."
+    },
+    {
+     "qui": "miraRadio",
+     "texte": "Alors tu restes collée à cette réserve, et tu remontes. Moi, je te couvre d'ici. … Enfin, je t'encourage."
+    },
+    {
+     "qui": "lassie",
+     "texte": "… Mira. Il y a quelque chose qui creuse.",
+     "bouton": "En position !"
+    }
+   ],
+   "debriefQui": "lassie",
+   "debrief": {
+    "normal": "Le monte-charge grince, mais il monte. Mira, tu me dois une explication. Et un bain.",
+    "hardcore": "Remontée. Lessivée, mais remontée. En bas, ils creusent toujours. Ils vont sortir, Mira. Partout."
+   },
+   "echec": "Ils étaient trop nombreux, là-dessous. … On recommence. Et cette fois, je ne lâche pas la réserve.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Le monte-charge remonte Lassie à la lumière. Au fond de la mine, quelque chose creuse encore.",
+    "echec": "Lassie est restée au fond de la mine. Au bord du trou, Mira appelle."
+   },
+   "neons": false
+  },
+  {
+   "id": "c4m3",
+   "chapitre": 4,
+   "numero": 3,
+   "titre": "Dispersez-vous",
+   "perso": "lassie",
+   "nuit": true,
+   "disjoncteurs": {
+    "zone": 34,
+    "perte": {
+     "normal": 0,
+     "hardcore": 0.1
+    },
+    "delai": 5,
+    "etapes": [
+     {
+      "type": "armoire",
+      "armoire": 0,
+      "duree": {
+       "normal": 10,
+       "hardcore": 11
+      },
+      "repliques": [
+       {
+        "a": 0.4,
+        "qui": "lassie",
+        "texte": "Allez, réveille-toi… Pas vous, les zombies. L'armoire."
+       }
+      ]
+     },
+     {
+      "type": "vague",
+      "bandeau": "ILS SE RÉVEILLENT…",
+      "tues": {
+       "normal": 16,
+       "hardcore": 20
+      },
+      "parts": {
+       "emeutier": 0.5
+      },
+      "repliques": [
+       {
+        "a": 0,
+        "qui": "lassie",
+        "texte": "Deux réverbères allumés. Et toute la place qui se retourne vers moi."
+       },
+       {
+        "a": 0.6,
+        "qui": "miraRadio",
+        "texte": "Six mois qu'ils attendent qu'on rallume. Tu es leur plus belle soirée."
+       }
+      ]
+     },
+     {
+      "type": "armoire",
+      "armoire": 1,
+      "duree": {
+       "normal": 12,
+       "hardcore": 13
+      },
+      "parts": {
+       "emeutier": 0.2
+      },
+      "repliques": [
+       {
+        "a": 0,
+        "qui": "odetteRadio",
+        "texte": "Le premier tient. Le deuxième est tout en bas. Ne traîne pas, il chauffe."
+       }
+      ]
+     },
+     {
+      "type": "vague",
+      "bandeau": "DERNIER AVERTISSEMENT",
+      "megaphone": true,
+      "tues": {
+       "normal": 16,
+       "hardcore": 20
+      },
+      "parts": {
+       "emeute": 0.32,
+       "emeutier": 0.12
+      },
+      "repliques": [
+       {
+        "a": 0.2,
+        "qui": "lassie",
+        "texte": "Des boucliers ! Mes éclairs s'arrêtent net dessus. Il faut les casser d'abord."
+       }
+      ]
+     },
+     {
+      "type": "armoire",
+      "armoire": 2,
+      "duree": {
+       "normal": 12,
+       "hardcore": 13
+      },
+      "parts": {
+       "emeute": 0.14,
+       "emeutier": 0.16
+      },
+      "repliques": [
+       {
+        "a": 0,
+        "qui": "odetteRadio",
+        "texte": "Plus qu'un, ma grande. Celui du milieu. Après, la ligne fera le reste."
+       }
+      ]
+     },
+     {
+      "type": "finale",
+      "bandeau": "L'ÉMEUTE REPREND",
+      "duree": {
+       "normal": 45,
+       "hardcore": 50
+      },
+      "parts": {
+       "emeute": 0.2,
+       "emeutier": 0.3
+      },
+      "repliques": [
+       {
+        "a": 0,
+        "qui": "odetteRadio",
+        "texte": "Le courant part vers ton camp ! Empêche-les d'approcher des armoires !"
+       },
+       {
+        "a": 0.4,
+        "qui": "lassie",
+        "texte": "Les boucliers avancent dans la fumée des autres. Six mois à se taper dessus, et c'est contre moi qu'ils font équipe ?"
+       },
+       {
+        "a": 0.8,
+        "qui": "sergentRadio",
+        "texte": "Lassie ? Il y a une ampoule qui clignote, ici. Je ne savais même pas que j'avais une ampoule."
+       }
+      ]
+     }
+    ],
+    "fumee": [
+     {
+      "qui": "lassie",
+      "texte": "Il a lâché quelque chose. Ça roule… ça fume… et je ne vois plus rien !"
+     },
+     {
+      "qui": "miraRadio",
+      "texte": "Des fumigènes ? Tire dans la fumée. Ce qu'on ne voit pas, on le touche quand même."
+     }
+    ],
+    "loin": [
+     {
+      "qui": "miraRadio",
+      "texte": "Lassie, l'armoire ! Elle ne va pas se réarmer par politesse !"
+     },
+     {
+      "qui": "odetteRadio",
+      "texte": "Reste contre l'armoire, Lassie. Comme pour mes turbines."
+     }
+    ],
+    "megaphone": {
+     "toutes": 11,
+     "avertissement": {
+      "qui": "megaphone",
+      "texte": "Dispersez-vous. Ceci est le dernier avertissement."
+     },
+     "reponses": [
+      "C'est la police ? Elle marche encore ?",
+      null,
+      "Le dernier ? C'est le troisième !",
+      "Mais je ne demande que ça, moi, qu'ils se dispersent !",
+      null,
+      "On ne pourra pas dire que je n'étais pas prévenue.",
+      "Je vais le disperser, ton mégaphone."
+     ]
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.7,
+     "min": 1.3,
+     "acceleration": 0.002,
+     "groupe": 0.1,
+     "joggeur": 0.03
+    },
+    "hardcore": {
+     "depart": 1.8,
+     "min": 1.4,
+     "acceleration": 0.002,
+     "groupe": 0.12,
+     "joggeur": 0.04
+    }
+   },
+   "debut": [
+    {
+     "qui": "miraRadio",
+     "texte": "Lassie ? Je reste sur la route, à la jonction. Si quelqu'un touche à tes câbles, il saute."
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "Trois armoires, à gauche. Tu les réarmes une par une : celle du haut, celle du bas, celle du milieu. Dans cet ordre."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et si je change l'ordre ?"
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "Tu plonges la moitié de la zone dans le noir."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Haut, bas, milieu. Très bien.",
+     "bouton": "En position !"
+    }
+   ],
+   "debriefQui": "lassie",
+   "debrief": {
+    "normal": "Les trois tiennent ! La place est allumée. Odette, dis-moi que ça passe…",
+    "hardcore": "Les trois tiennent. Moi, presque plus. Odette… dis-moi que ça passe."
+   },
+   "echec": "Ils ont repris la place. … On recommence. Et cette fois, c'est moi qui donne le dernier avertissement.",
+   "echecBouton": "On recommence",
+   "sortie": [
+    {
+     "qui": "odetteRadio",
+     "texte": "Ça passe ! La ligne tient jusqu'au bout. Ton camp est raccordé, ma grande. Pour de bon.",
+     "action": "lumieres"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Ici le camp. On y voit. Le labo crie de joie. Et ma cafetière…"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Ma cafetière marche. Lassie, vous êtes ici chez vous."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Tout ça pour un café. … Attendez. Il y a un de leurs trucs, par terre.",
+     "action": "ramasse"
+    },
+    {
+     "qui": "miraRadio",
+     "texte": "Un fumigène de la police ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Non. Les leurs portent un numéro. Celui-là, rien. Pas de marque, pas de date. Juste un signe gravé."
+    },
+    {
+     "qui": "miraRadio",
+     "texte": "Alors les émeutiers les ont bricolés."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Ils avaient des pancartes en carton et des pneus, Mira. Et leurs sacoches sont pleines de cartouches toutes pareilles, usinées au millimètre."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Quelqu'un les leur a données. Ce soir-là. Avant que tout commence."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Rapportez-la au labo. Sans l'ouvrir. Mira, ça vaut surtout pour vous."
+    },
+    {
+     "qui": "megaphone",
+     "texte": "Dispersez-vous. Ceci est le dernier avertissement.",
+     "action": "ondes"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Oui, oui. J'y vais.",
+     "bouton": "Fin ▶"
+    }
+   ],
+   "texteFin": {
+    "victoire": "Le courant est arrivé au camp. Dans la poche de Lassie, une cartouche dont personne ne connaît l'origine.",
+    "echec": "La place est retombée dans le noir. Le mégaphone, lui, donne encore son dernier avertissement."
+   },
+   "neons": false
+  },
+  {
+   "id": "c4m4",
+   "chapitre": 4,
+   "numero": 4,
+   "titre": "Retour à l'envoyeur",
+   "perso": "lassie",
+   "decor": "entrepot",
+   "tapis": {
+    "caisses": 6,
+    "zone": 30,
+    "demarrage": 2.5,
+    "vitesse": 45,
+    "emballe": 2.2,
+    "arriere": 4.2,
+    "prevenir": 1.3,
+    "partArriere": 0.45,
+    "duree": {
+     "emballe": 3.5,
+     "arriere": 2.2,
+     "foudre": 1.6
+    },
+    "evenements": {
+     "normal": [
+      8,
+      12
+     ],
+     "hardcore": [
+      6,
+      9
+     ]
+    },
+    "cadence": {
+     "normal": [
+      4,
+      6
+     ],
+     "hardcore": [
+      5,
+      8
+     ]
+    },
+    "ensemble": 2,
+    "cartouches": {
+     "normal": 2,
+     "hardcore": 3
+    },
+    "finale": {
+     "normal": 25,
+     "hardcore": 30
+    },
+    "partsFinale": {
+     "emeutier": 0.2,
+     "tank": 0.08
+    },
+    "coups": [
+     4,
+     5
+    ],
+    "raymond": 3,
+    "bandeau": "LES TAPIS REPARTENT",
+    "bandeauFinale": "LE BUREAU SE RÉVEILLE",
+    "repliques": {
+     "debut": [
+      {
+       "qui": "lassie",
+       "texte": "Trois tapis qui repartent. Et tout l'entrepôt qui se réveille avec."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Les caisses marquées arrivent ! Doucement avec elles. C'est écrit dessus : fragile."
+      }
+     ],
+     "prise1": [
+      {
+       "qui": "lassie",
+       "texte": "J'en ai une ! Elle pèse le poids d'une vache."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Plie les genoux, Lassie. Toujours les genoux."
+      }
+     ],
+     "prise2": [
+      {
+       "qui": "brutusRadio",
+       "texte": "Je me suis décoincé. Je fais le tour : il doit bien y avoir une porte à ma taille."
+      }
+     ],
+     "raymond": [
+      {
+       "qui": "lassie",
+       "texte": "Il y en a un avec un chapeau de fête. Brutus… je crois que c'est Raymond."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Raymond ! Trente ans de maison ! Passe-lui le bonjour."
+      }
+     ],
+     "adieuRaymond": [
+      {
+       "qui": "lassie",
+       "texte": "C'est fait. … Bonne retraite, Raymond."
+      }
+     ],
+     "prise4": [
+      {
+       "qui": "lassie",
+       "texte": "C'est toi, ce bruit ?"
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Non. … Oui. Je cherche une porte."
+      }
+     ],
+     "prise5": [
+      {
+       "qui": "lassie",
+       "texte": "Brutus, ça, c'est un mur."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Pour l'instant."
+      }
+     ],
+     "finale": [
+      {
+       "qui": "lassie",
+       "texte": "Six caisses ! Reste le bureau. La serrure est électrique, elle a l'air de se demander quel jour on est."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Laisse-lui le temps. Elle était déjà lente quand il y avait quelqu'un pour l'engueuler."
+      }
+     ],
+     "brutusArrive": [
+      {
+       "qui": "lassie",
+       "texte": "Ils sont nombreux, ici ! Un coup de main serait le bienvenu !"
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "J'arrive ! Encore deux rangées de briques !"
+      }
+     ],
+     "cassee": [
+      {
+       "qui": "lassie",
+       "texte": "Celle-là a éclaté ! Elle fume… exactement comme leurs sacoches !"
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Fragile, Lassie. C'était écrit : fragile."
+      }
+     ],
+     "ratee": [
+      {
+       "qui": "lassie",
+       "texte": "Une caisse est tombée dans la trappe !"
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Dans le métier, on dit qu'elle a été livrée ailleurs."
+      }
+     ],
+     "emballe": [
+      {
+       "qui": "lassie",
+       "texte": "Un tapis s'emballe ! Ils foncent sur moi sans bouger les jambes !"
+      }
+     ],
+     "arriere": [
+      {
+       "qui": "lassie",
+       "texte": "Celui-là repart en arrière ! … Bon voyage, messieurs."
+      }
+     ],
+     "foudre": [
+      {
+       "qui": "lassie",
+       "texte": "Oups. Ma foudre a retourné tous les tapis."
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Retour à l'envoyeur. J'ai connu des clients comme ça."
+      }
+     ]
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 3.05,
+     "min": 2.55,
+     "acceleration": 0.002,
+     "groupe": 0.05,
+     "emeutier": 0.12,
+     "tank": 0.03,
+     "joggeur": 0.03,
+     "infirmier": 0.03
+    },
+    "hardcore": {
+     "depart": 2.6,
+     "min": 2.1,
+     "acceleration": 0.003,
+     "groupe": 0.06,
+     "emeutier": 0.16,
+     "tank": 0.04,
+     "joggeur": 0.03,
+     "infirmier": 0.04
+    }
+   },
+   "debut": [
+    {
+     "qui": "brutusRadio",
+     "texte": "Lassie ? J'ai un souci. Je suis dans la porte du personnel."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Alors entre."
+    },
+    {
+     "qui": "brutusRadio",
+     "texte": "Non, non. Je suis DANS la porte. Elle a rétréci."
+    },
+    {
+     "qui": "lassie",
+     "texte": "… Ne bouge pas. C'est immense, ici. Tout est éteint. Il y a encore une banderole : « Bonne retraite Raymond »."
+    },
+    {
+     "qui": "brutusRadio",
+     "texte": "Les caisses sont au fond, sur les tapis. Remets le courant et elles viendront toutes seules."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et ce qui dort entre les rayonnages ?"
+    },
+    {
+     "qui": "brutusRadio",
+     "texte": "… Ça viendra aussi."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Merci, Brutus.",
+     "bouton": "En position !"
+    }
+   ],
+   "debriefQui": "lassie",
+   "debrief": {
+    "normal": "Ouvert ! Six caisses, et la porte du bureau. Brutus, tu peux arrêter de cogner… Brutus ?",
+    "hardcore": "Ouvert. Six caisses, une porte, et je ne sens plus mes bras. Brutus, tu peux arrêter de cogner… Brutus ?"
+   },
+   "echec": "Ils ont repris l'entrepôt. … On recommence. Brutus, lâche cette porte et parle-moi.",
+   "echecBouton": "On recommence",
+   "sortie": [
+    {
+     "qui": "brutus",
+     "texte": "Livraison !",
+     "action": "mur"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Il y avait un quai de chargement. Grand. Ouvert. Juste à côté de ton trou."
+    },
+    {
+     "qui": "brutus",
+     "texte": "… Ah."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Regarde plutôt ça : le registre des livraisons. Tes caisses y sont. Arrivées une semaine avant la panne.",
+     "action": "registre"
+    },
+    {
+     "qui": "brutus",
+     "texte": "C'est ma signature ! J'avais mis un petit camion à côté."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et reparties la veille. Destination : place de la préfecture."
+    },
+    {
+     "qui": "brutus",
+     "texte": "La veille ? Mais la foule est venue parce que la ville était dans le noir."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Justement. Cette foule, quelqu'un l'attendait. Et il avait déjà préparé de quoi l'armer."
+    },
+    {
+     "qui": "brutus",
+     "texte": "L'armer ? Pour quoi faire ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Des gens qui crient, on les laisse crier. Des gens armés, on leur cède. Il voulait quelque chose, et il les a envoyés le chercher à sa place."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et il s'appelle comment, ce quelqu'un ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Pas de nom. Juste le signe. Il a pensé à tout."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Pas au règlement. Une caisse dont personne ne veut, il faut pouvoir la rendre. Alors c'est écrit dessous. Toujours.",
+     "action": "etiquette"
+    },
+    {
+     "qui": "lassie",
+     "texte": "« Retour à l'envoyeur »… et une position. Brutus, c'est la sienne ! Tu ne pouvais pas le dire plus tôt ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Personne ne demande jamais ce qu'il y a sous les caisses."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Sergent ? C'est Lassie. On sait d'où viennent les cartouches. Prenez de quoi noter.",
+     "action": "appel"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Je l'ai sur la carte. Rentrez. Une caisse pour le labo. Les autres, on va les lui rendre."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Tu as entendu, Brutus ? Retour à l'envoyeur.",
+     "bouton": "Fin ▶"
+    }
+   ],
+   "texteFin": {
+    "victoire": "Six caisses scellées, et sous chacune, la position de celui qui a armé les émeutiers.",
+    "echec": "L'entrepôt a gardé ses caisses. Et Brutus est toujours dans la porte."
+   },
+   "neons": false
+  },
+  {
+   "id": "c4m5",
+   "chapitre": 4,
+   "numero": 5,
+   "titre": "Second tour",
+   "perso": "lassie",
+   "decor": "gala",
+   "boss": {
+    "type": "candidat",
+    "bandeau": "IL MONTE À LA TRIBUNE…",
+    "avant": {
+     "normal": 45,
+     "hardcore": 55
+    },
+    "pv": {
+     "normal": 68,
+     "hardcore": 72
+    },
+    "ralenti": {
+     "normal": 1.35,
+     "hardcore": 1.68
+    }
+   },
+   "gala": {
+    "panne": {
+     "normal": 14,
+     "hardcore": 18
+    },
+    "presses": 0.85,
+    "promesses": [
+     "Mes amis… la lumière est revenue !",
+     "Je vous promets des rues calmes !",
+     "Je serai proche de vous. Très proche.",
+     "Je n'ai jamais quitté mes électeurs !",
+     "Ensemble, avançons !",
+     "Avec moi, plus personne ne dormira dehors !"
+    ],
+    "salle": [
+     {
+      "a": 4,
+      "lignes": [
+       {
+        "qui": "sono",
+        "texte": "Merci ! Merci d'être venus si nombreux !"
+       },
+       {
+        "qui": "lassie",
+        "texte": "Beaucoup trop nombreux."
+       }
+      ]
+     },
+     {
+      "a": 14,
+      "lignes": [
+       {
+        "qui": "sono",
+        "texte": "Ce soir, chaque voix compte !"
+       },
+       {
+        "qui": "brutusRadio",
+        "texte": "Il parle bien. … Il parle de quoi ?"
+       },
+       {
+        "qui": "lassie",
+        "texte": "De lui, Brutus."
+       }
+      ]
+     },
+     {
+      "a": 26,
+      "lignes": [
+       {
+        "qui": "sono",
+        "texte": "Et maintenant, je vais descendre parmi vous…"
+       },
+       {
+        "qui": "lassie",
+        "texte": "Non, non. Reste là-haut. Tu es très bien, là-haut."
+       }
+      ]
+     }
+    ],
+    "repliques": {
+     "arrive": [
+      {
+       "qui": "lassie",
+       "texte": "Il a toujours son micro. Et son sourire."
+      }
+     ],
+     "acclame": [
+      {
+       "qui": "lassie",
+       "texte": "Ils l'applaudissent ! Il ne faut pas le laisser finir ses phrases !"
+      }
+     ],
+     "coupe": [
+      {
+       "qui": "lassie",
+       "texte": "Question du public : tu te tais quand ?"
+      }
+     ],
+     "foule": [
+      {
+       "qui": "lassie",
+       "texte": "Il se cache dans sa fumée ! Il est où ?"
+      },
+      {
+       "qui": "brutusRadio",
+       "texte": "Ça, au moins, il ne l'a pas donné à tout le monde."
+      }
+     ],
+     "noir": [
+      {
+       "qui": "lassie",
+       "texte": "Encore le coup de la panne ? Il y a un boîtier qui fait des étincelles. Je vais lui parler."
+      },
+      {
+       "qui": "sono",
+       "texte": "Et si la lumière s'éteint… pensez à moi."
+      }
+     ],
+     "rallume": [
+      {
+       "qui": "lassie",
+       "texte": "Voilà. La lumière, c'est mon métier. Pas le tien."
+      }
+     ],
+     "enfume": [
+      {
+       "qui": "lassie",
+       "texte": "Il a vidé toutes ses réserves ! Je ne vois même plus mes mains !"
+      }
+     ],
+     "revient": [
+      {
+       "qui": "lassie",
+       "texte": "Le courant revient tout seul. Même lui en a assez."
+      }
+     ]
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.45,
+     "min": 1.04,
+     "acceleration": 0.006,
+     "groupe": 0.15,
+     "emeutier": 0.12,
+     "tank": 0.04,
+     "joggeur": 0.04
+    },
+    "hardcore": {
+     "depart": 1.5,
+     "min": 1.15,
+     "acceleration": 0.006,
+     "groupe": 0.16,
+     "emeutier": 0.15,
+     "tank": 0.05,
+     "joggeur": 0.05
+    }
+   },
+   "debut": [
+    {
+     "qui": "brutusRadio",
+     "texte": "Cinq caisses à rendre. Fais-moi signe quand il est prêt à signer."
+    },
+    {
+     "qui": "lassie",
+     "texte": "D'abord, ses électeurs.",
+     "bouton": "En position !"
+    }
+   ],
+   "debriefQui": "lassie",
+   "debrief": {
+    "normal": "Il est tombé. Le public aussi. Et la sono continue sans eux : « Ensemble, avançons ! » … Non merci.",
+    "hardcore": "Il est tombé. J'ai cru qu'il n'arrêterait jamais. Et la sono continue sans lui : « Ensemble, avançons ! » … Non merci."
+   },
+   "echec": "Il a fini son discours. Et toute la salle l'a suivi dehors. … On recommence, et cette fois, je coupe le son.",
+   "echecBouton": "On recommence",
+   "sortie": [
+    {
+     "qui": "sono",
+     "texte": "Ensemble, avanç…"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Chut.",
+     "action": "silence"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Livraison ! Je les pose où ?",
+     "action": "livraison"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Brutus. Tu es passé par la porte !"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Il y avait un deuxième battant. Je n'avais pas bien regardé."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Viens voir. Sous son discours, il y a une autre feuille. Écrite à la main, celle-là.",
+     "action": "plan"
+    },
+    {
+     "qui": "lassie",
+     "texte": "« Un : couper la ville. Deux : donner à la foule de quoi passer la police. Trois : prendre la préfecture. Quatre : rallumer, sous les applaudissements. »"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et les zombies ? C'est le cinq ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Non. Il n'y a pas de cinq. Juste une note : « La police cache quelque chose. Des agressions, en ville. En profiter. »"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Les morts marchaient déjà."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Quelques-uns. Et il ne savait pas ce que c'était. Cette nuit-là, il fallait rester chez soi, porte fermée. Lui, il a mis toute la ville dans la rue. Dans le noir."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Pour quoi faire, au fond ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Pour un second tour. … En bas de la page, il y a écrit : « Prévoir du champagne pour deux cents personnes. »"
+    },
+    {
+     "qui": "brutus",
+     "texte": "… Moi, il me faut une signature. Sinon, ce n'est pas une livraison."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Donne. « Refusé par le destinataire. » Voilà. Retour à l'envoyeur.",
+     "action": "bordereau"
+    },
+    {
+     "qui": "brutus",
+     "texte": "On laisse la lumière ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Non. Cette fois, c'est nous qui éteignons.",
+     "action": "eteint",
+     "bouton": "Fin ▶"
+    }
+   ],
+   "texteFin": {
+    "victoire": "Le Candidat ne fera pas de second tour. Ses caisses lui ont été rendues, et sa salle est éteinte.",
+    "echec": "Le Candidat a fini son discours. La salle est debout, et elle est dehors."
+   },
+   "neons": false
+  }
+ ],
+ "scenes": {
+  "c1m1": {
+   "etape": 0,
+   "jeep": true,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 118,
+    "y": 228,
+    "apparait": 2.4
+   },
+   "attente": 2600,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Alors c'est toi, le renfort qu'on m'a promis. Un seul. J'avais demandé une section."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ton dossier dit « forces spéciales ». Le reste est raturé au marqueur noir. Ton nom aussi."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Donc pour moi, tu t'appelles Soldat. Ça te va ? Ça te va."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Bavard, en plus. On va bien s'entendre."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu te demandes ce qu'on garde en plein désert ? Là-dessous, il y a un labo. Avec des chercheurs : des blouses blanches qui n'ont pas vu le soleil depuis trois mois.",
+     "action": "coup"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ils cherchent un remède. Un vrai. Pas une prière, pas un vaccin miracle de la télé. Un remède."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et d'après eux, ils sont proches. Ça fait trois mois qu'ils sont « proches »."
+    },
+    {
+     "qui": "labo",
+     "texte": "Sergent ? Les nouveaux échantillons sont arrivés ? Certains sujets réagissent… bizarrement. Ils ne se transforment pas complètement."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Je ne fais pas les livraisons ! … Là-dessous, ils croient tous que je suis facteur."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ta mission est simple. Les zombies arrivent toujours par l'est. Entre eux et cette trappe, il y a toi. Rien ne passe."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Forces spéciales ou pas, ici tu es une recrue. Alors avant de jouer les héros, tu vas me montrer que tu sais tirer."
+    },
+    {
+     "qui": "sergent",
+     "texte": "… Ou on saute l'entraînement. Ils arrivent. À ton poste, Soldat !",
+     "action": "sirene",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c1m2": {
+   "etape": 0,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 92,
+    "y": 262,
+    "pyjama": true,
+    "sortDe": 30
+   },
+   "soldat": {
+    "x": 196,
+    "y": 254
+   },
+   "attente": 1600,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Soldat ! Debout ! … Ah. Tu es déjà debout."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu dors en armure, toi ? … Remarque, ça fait gagner du temps. Je devrais essayer."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ne regarde pas le pyjama. C'est un pyjama réglementaire. Il l'était en tout cas, en 1987."
+    },
+    {
+     "qui": "labo",
+     "texte": "Sergent ? Il y a du bruit là-haut. On peut dormir tranquilles ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Personne ne dort tranquille ici. Surtout pas moi, visiblement."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Les guetteurs ont entendu grogner à l'est. Ils arrivent par petits groupes. Moins nombreux, mais on ne les voit pas venir."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Allume ta lampe. Tire sur tout ce qui grogne. Et si ça grogne en pyjama, c'est moi : tu ne tires pas."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tiens jusqu'à ce qu'on n'en entende plus un seul. Moi, je surveille. D'ici. Allongé.",
+     "action": "sirene",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c1m3": {
+   "etape": 0,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 168,
+    "y": 214
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Bonne nouvelle, Soldat : le ravitaillement arrive aujourd'hui. Mauvaise nouvelle : il passe par la route de l'est."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Sur cette route, il y a une boîte de nuit. Réservée aux filles. Enfin, il y avait. Elle s'est fait envahir cette nuit."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et une boîte pareille, évidemment, ça avait des videuses. Beaucoup de videuses. Il faut bien protéger ces demoiselles des sacripants dans ton genre."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ne fais pas cette tête. Enfin, je suppose que tu fais une tête, là-dessous."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Les videuses ont été mordues comme les autres. Elles sont grosses, lentes, et elles encaissent : il faut plusieurs balles pour les coucher."
+    },
+    {
+     "qui": "labo",
+     "texte": "Sergent ? Le camion, c'est bien celui avec nos échantillons ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Celui-là même. Avec mon café dedans. Donc il arrive entier."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Le camion entre par l'est et file jusqu'au camp. Toi, tu le couvres : rien ne s'y agrippe, rien ne le touche. En position !",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c1m4": {
+   "etape": 0,
+   "breche": true,
+   "camera": 100,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 22,
+    "y": 126
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Tu as vu l'arrivée du chauffeur, hier ? Il a traversé le mur. Sans freiner."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et il s'est garé sur le feu de camp. Il conduit comme il se gare : pas du tout."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Non, je ne sais pas qui c'est. Il dort dans son camion et il ne parle à personne. Ça me rappelle quelqu'un."
+    },
+    {
+     "qui": "labo",
+     "texte": "Sergent ? Les échantillons sont intacts. Enfin… presque tous. L'un d'eux bouge encore."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Formidable. Je note : « bouge encore ». Je le range avec mes autres soucis."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Bref. On répare la brèche. Les gars posent les sacs, toi tu les couvres. Tant qu'un zombie traîne près du mur, personne ne travaille."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et ouvre l'œil : un marathon de charité passait par ici le jour où tout a commencé. Ils courent toujours."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Pour une bonne cause, j'imagine. Ils chargent dès qu'ils te voient dans l'axe : ne reste pas planté en face d'eux. Au travail !",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c1m5": {
+   "etape": 1,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 204
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Mauvaise nouvelle, Soldat. L'échantillon qui « bougeait encore »… ne bouge plus ici. Il s'est enfui cette nuit. Vers l'est."
+    },
+    {
+     "qui": "labo",
+     "texte": "On vous avait dit qu'il bougeait encore ! On vous l'avait dit !"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Oui, oui. J'ai envoyé un éclaireur sur ses traces. Il devrait appeler… maintenant."
+    },
+    {
+     "qui": "radio",
+     "texte": "Éclaireur au camp. Je l'ai retrouvé. Enfin… je crois que c'est lui. Il a changé."
+    },
+    {
+     "qui": "radio",
+     "texte": "Il a muté, Sergent. Deux mètres cinquante. Vert. Avec des pustules qui clignotent. Et… je crois que c'est une « elle », maintenant."
+    },
+    {
+     "qui": "radio",
+     "texte": "Elle n'est pas seule : toute une horde la suit. Ils foncent droit vers le camp."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Droit vers le camp ? Qu'est-ce qui l'attire ?"
+    },
+    {
+     "qui": "radio",
+     "texte": "Je ne sais pas. Elle renifle l'air… et elle regarde vers le mur. Là où se tient… le soldat."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "… Toi ? Qu'est-ce que tu lui as fait ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Peu importe. Tu fais le ménage dans la horde, et quand la grosse arrive, tu lui expliques que ce n'est pas réciproque. Avec ton fusil.",
+     "action": "sirene",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c2m1": {
+   "etape": 1,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 204
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "radio",
+     "texte": "Éclaireur au camp. Le mouvement à l'ouest… c'est une horde. Elle vient droit sur nous."
+    },
+    {
+     "qui": "sergent",
+     "texte": "À l'ouest. Évidemment. Pour une fois qu'il ne se passait rien à l'est."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Retourne-toi, Soldat. Cette fois, ils arrivent de l'autre côté. Et le mur, de ce côté-là, est plus bas que mon moral."
+    },
+    {
+     "qui": "radio",
+     "texte": "Sergent… ils courent. Ils ne regardent même pas le camp. On dirait qu'ils fuient quelque chose."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Fuir ? Qu'est-ce qui peut faire peur à un zombie ?"
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "C'est bien ce que je pensais : toi non plus, tu n'en sais rien. En position !",
+     "action": "sirene",
+     "bouton": "À mon poste !"
+    }
+   ]
+  },
+  "c2m2": {
+   "etape": 2,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 86,
+    "y": 256
+   },
+   "soldat": {
+    "x": 202,
+    "y": 214
+   },
+   "brutus": {
+    "x": 182,
+    "y": 260
+   },
+   "albert": {
+    "x": 120,
+    "y": 280
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1400,
+   "lignes": [
+    {
+     "qui": "brutus",
+     "texte": "Elle est belle, ma tente, hein ? Un peu petite. Mes pieds dorment dehors."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tes pieds dorment dehors depuis la guerre des Trois Collines."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et toi, Albert ? Trois mois sans voir le soleil, et tu sors pour la lune ?"
+    },
+    {
+     "qui": "albert",
+     "texte": "Il fallait que je voie ça de mes yeux. Un homme qui traverse une horde à mains nues."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Pas à mains nues. J'avais mon fusil. Je m'en sers juste moins que de mes mains."
+    },
+    {
+     "qui": "albert",
+     "texte": "Justement. D'où venez-vous ? Comment êtes-vous arrivé jusqu'ici, au milieu de tout ça ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Ah ! Ça, c'est une histoire. Chef, tu te souviens de ce que je faisais, après les Trois Collines ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu portais des choses lourdes. Et tu les cassais."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Déménageur ! En ville. Le jour où tout a commencé, je montais un piano au cinquième. Sans ascenseur."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et en bas, dans la rue, les gens se sont mis à… mordre les autres gens."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "brutus",
+     "texte": "C'est exactement ce que j'ai dit ! Alors j'ai posé le piano, et j'ai sorti mon fusil à pompe."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Pourquoi un déménageur a un fusil à pompe ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Les clients ne paient pas toujours, Chef."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Bref. Imaginez la rue. Les sirènes. Le piano sur le trottoir. Et moi.",
+     "bouton": "Raconte !"
+    }
+   ]
+  },
+  "c2m3": {
+   "etape": 2,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 86,
+    "y": 256
+   },
+   "soldat": {
+    "x": 202,
+    "y": 214
+   },
+   "brutus": {
+    "x": 182,
+    "y": 260
+   },
+   "albert": {
+    "x": 120,
+    "y": 280
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1400,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Un piano livré au cinquième, une rue nettoyée… Et ensuite ? Tu as appelé un taxi ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Les rues étaient bouchées, Chef. Des voitures partout, des gens partout. Et des gens qui mangeaient les gens."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Alors je suis descendu dans le métro. Sous terre, pas d'embouteillage. Et les tunnels sortent tous de la ville."
+    },
+    {
+     "qui": "albert",
+     "texte": "Dans le noir ? Avec eux ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "J'avais ma lampe frontale. Un déménageur a toujours une lampe frontale. Les caves, les greniers…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et un fusil à pompe. Pour les clients."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Voilà. Le problème, c'est que la ligne passait sous l'hôpital. Et à l'hôpital, il y avait les infirmiers."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Ils soignaient encore. Les zombies. Tu en abîmes un, l'infirmier arrive, et hop : comme neuf."
+    },
+    {
+     "qui": "albert",
+     "texte": "… Ils les soignaient ? Un zombie qui en répare un autre ?"
+    },
+    {
+     "qui": "albert",
+     "texte": "Sergent, il faut que je retourne au labo. Tout de suite."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Assieds-toi. Personne ne quitte le feu avant la fin de l'histoire. C'est le règlement."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Donc : le tunnel. Le noir. Et un bruit de roulettes de brancard.",
+     "bouton": "Raconte !"
+    }
+   ]
+  },
+  "c2m4": {
+   "etape": 2,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 86,
+    "y": 256
+   },
+   "soldat": {
+    "x": 202,
+    "y": 214
+   },
+   "brutus": {
+    "x": 182,
+    "y": 260
+   },
+   "albert": {
+    "x": 120,
+    "y": 280
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1400,
+   "lignes": [
+    {
+     "qui": "albert",
+     "texte": "Et après le tunnel ? Vous avez marché jusqu'ici, à travers le désert ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Pas tout de suite. J'ai dormi dans une cabane, au bord de la voie. Et au réveil… plus de fusil."
+    },
+    {
+     "qui": "sergent",
+     "texte": "On t'a volé ton fusil. Pendant que tu dormais. Toi."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Je dors profondément, Chef. Tu le sais. Aux Trois Collines, j'ai dormi pendant un bombardement."
+    },
+    {
+     "qui": "sergent",
+     "texte": "C'était un orage."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Bref. Il y avait des traces dans la poussière. Des pieds… et des mains. Je les ai suivies jusqu'à une vieille usine, pas loin de la voie."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et dedans, des gens. Des vivants ! Tout le quartier avait fui par le métro, comme moi. L'usine, c'était le premier abri à la sortie."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Et au milieu, assis sur des caisses comme sur un trône… un gorille."
+    },
+    {
+     "qui": "albert",
+     "texte": "Un gorille ? Un vrai ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Un homme. Enfin, à moitié. Il avait muté."
+    },
+    {
+     "qui": "albert",
+     "texte": "Muté… Et il parlait ? Il se souvenait de qui il était ?"
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Oh oui. Il se souvenait très bien. Surtout de moi.",
+     "bouton": "Raconte !"
+    }
+   ]
+  },
+  "c2m5": {
+   "etape": 2,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 86,
+    "y": 256
+   },
+   "soldat": {
+    "x": 202,
+    "y": 214
+   },
+   "brutus": {
+    "x": 182,
+    "y": 260
+   },
+   "albert": {
+    "x": 120,
+    "y": 280
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1400,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Ton fusil, une carte… Et de l'usine jusqu'ici, tu as mis combien de temps ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Des mois, Chef."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Des mois. Avec une carte."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Les guetteurs de Gégé avaient capté votre radio, pas votre adresse. Sur la carte, il y avait une flèche. « Est ». C'est tout."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Alors j'ai marché vers l'est. De nuit, à cause du soleil. J'ai bu dans les citernes des fermes. Et il y avait du monde sur la route."
+    },
+    {
+     "qui": "albert",
+     "texte": "Du monde ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Tout ce que vous connaissez. Les coureurs, les videuses, les infirmiers… et les femmes enceintes qui éclatent."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Le désert entier, en somme. Et tu les as tous gardés pour toi."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Le pire, c'était le village. Tout le monde y était enterré. Et celui qui les avait enterrés creusait encore. Il m'avait gardé une place."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Fais pas cette tête. Je suis là, non ?",
+     "bouton": "Raconte !"
+    }
+   ]
+  },
+  "epilogue3": {
+   "etape": 2,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 204
+   },
+   "brutus": {
+    "x": 92,
+    "y": 236,
+    "versDroite": true
+   },
+   "mira": {
+    "x": 252,
+    "y": 196,
+    "depuis": 560
+   },
+   "attente": 2600,
+   "lignes": []
+  },
+  "c3m1": {
+   "lieu": "caserne",
+   "decorOutro": {
+    "lieu": "route",
+    "sec": true
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Ici le camp du désert. Je demande une équipe de démineurs. Des gens qui savent se servir d'explosifs. Et qui ne posent pas de questions."
+    },
+    {
+     "qui": "commandant",
+     "texte": "Une équipe… Sergent, mes démineurs sont tous partis au nord. Il ne me reste que…"
+    },
+    {
+     "qui": "mira",
+     "texte": "Mais oui, ma Ginette. Mais oui. C'est toi la plus belle."
+    },
+    {
+     "qui": "commandant",
+     "texte": "… Il me reste quelqu'un. Une seule. Mais elle en vaut une équipe. Au moins."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "J'avais demandé une équipe. … C'est toujours comme ça, avec vous. Envoyez."
+    },
+    {
+     "qui": "commandant",
+     "texte": "Mira ! Tu pars dans le désert. Un camp, des zombies, et plein de choses à faire sauter."
+    },
+    {
+     "qui": "mira",
+     "texte": "Des choses à faire sauter ? Combien ?"
+    },
+    {
+     "qui": "commandant",
+     "texte": "Prends la jeep. Prends tes… amies. Et ne reviens pas trop vite."
+    },
+    {
+     "qui": "mira",
+     "texte": "Tu entends, Ginette ? On part en vacances ! Va réveiller tes sœurs.",
+     "bouton": "En route !"
+    }
+   ]
+  },
+  "c3m2": {
+   "lieu": "route",
+   "attente": 2800,
+   "lignes": [
+    {
+     "qui": "mira",
+     "texte": "Allô ? Allô, le camp du désert ? Ici Mira, du génie. Votre équipe de démineurs."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Mon équipe. Au singulier, d'après votre Commandant. Vous êtes où ?"
+    },
+    {
+     "qui": "mira",
+     "texte": "À pied. Plus d'essence : la jeep est restée au bord d'une rivière. Et le pont est au fond de la rivière."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Vous avez fait sauter un pont. Le premier jour."
+    },
+    {
+     "qui": "mira",
+     "texte": "Il y avait une horde dessus. Et on m'avait promis plein de choses à faire sauter."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Continuez plein ouest. Et méfiez-vous du ciel : mes guetteurs voient un orage arriver sur vous."
+    },
+    {
+     "qui": "mira",
+     "texte": "Un orage ? Dans le désert ? Il ne pleut jamais dans le dés…",
+     "action": "tonnerre"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Je disais donc : un orage. Gardez vos explosifs au sec.",
+     "action": "pluie"
+    },
+    {
+     "qui": "mira",
+     "texte": "Vous entendez, mes chéries ? Tout le monde dans le sac. Et ceux qui me suivent encore… je m'en occupe.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c3m3": {
+   "lieu": "lotissement",
+   "attente": 2800,
+   "lignes": [
+    {
+     "qui": "mira",
+     "texte": "Sergent ? Ici Mira. Il y a un lotissement sur ma route. Des maisons, des jardins… et plus personne."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Les Tilleuls. Des gens tranquilles. Ils promenaient leur chien tous les soirs, à la même heure."
+    },
+    {
+     "qui": "mira",
+     "texte": "Ils le font encore. Avec leur chien. Qui n'a plus l'air très gentil."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Méfiez-vous des jardins. Les murets sont en pierre : ils arrêtent les éclats. Les vôtres aussi."
+    },
+    {
+     "qui": "mira",
+     "texte": "Des murets qui arrêtent mes bombes ? … C'est presque vexant."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Trois bonnes charges, et ça tombe. Les morts les enjambent, ça les ralentit. Les chiens, eux, sautent par-dessus."
+    },
+    {
+     "qui": "mira",
+     "texte": "Trois coups par muret, les chiens d'abord. Allez, mes chéries : on refait la déco.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c3m4": {
+   "lieu": "bouchon",
+   "seRetourne": false,
+   "attente": 2800,
+   "lignes": [
+    {
+     "qui": "mira",
+     "texte": "Sergent ? La route est bouchée. Des voitures partout, portes ouvertes, comme si tout le monde était parti en courant."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "C'est la nationale. Le jour où tout a commencé, la ville entière a voulu partir par là. Personne n'est arrivé nulle part."
+    },
+    {
+     "qui": "mira",
+     "texte": "Et il manque des morceaux. Des portières, des roues… Quelqu'un se sert."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Ce n'était pas comme ça la semaine dernière. Je ne sais pas qui démonte les voitures. Et je ne tiens pas à le savoir."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Autre chose : mes guetteurs voient du monde sur la route, entre vous et nous. Ils viennent vers vous."
+    },
+    {
+     "qui": "mira",
+     "texte": "Pour une fois, ils sont devant moi. … Dites, ces voitures ont encore leurs alarmes ?"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Faites ce que vous voulez. Mais ne ramenez pas tout le monde jusqu'ici."
+    },
+    {
+     "qui": "mira",
+     "texte": "Une alarme qui hurle, tout le monde accourt… et boum. Mes chéries, on organise un concert !",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c3m5": {
+   "lieu": "casse",
+   "attente": 2800,
+   "lignes": [
+    {
+     "qui": "mira",
+     "texte": "Sergent ? Je suis au bout de la nationale. Il y a une casse. Le portail est arraché… de l'intérieur."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "C'est de là que viennent les bruits de métal. Ne traînez pas : le camp est juste derrière la colline."
+    },
+    {
+     "qui": "mira",
+     "texte": "Des piles de voitures, une grue… et des traces. Quelqu'un traîne de la ferraille d'ici jusqu'à la nationale. Et retour."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Les voitures démontées. C'était lui."
+    },
+    {
+     "qui": "mira",
+     "texte": "Lui qui ? … Attendez. J'entends du monde derrière moi. Ceux de la nationale m'ont suivie jusqu'ici."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Tenez bon. Et si vous entendez du métal approcher, ne jouez pas les héroïnes."
+    },
+    {
+     "qui": "mira",
+     "texte": "Moi ? Jamais. … Mes chéries, en position. On fait le ménage avant de rentrer à la maison.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "epilogue4": {
+   "etape": 5,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 62,
+    "y": 250
+   },
+   "soldat": {
+    "x": 104,
+    "y": 198
+   },
+   "albert": {
+    "x": 46,
+    "y": 192
+   },
+   "lassie": {
+    "x": 146,
+    "y": 198,
+    "depuis": 146
+   },
+   "brutus": {
+    "x": 168,
+    "y": 276
+   },
+   "mira": {
+    "x": 106,
+    "y": 304,
+    "depuis": 106,
+    "versDroite": true
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1200,
+   "lignes": []
+  },
+  "c4m1retour": {
+   "etape": 3,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 204
+   },
+   "brutus": {
+    "x": 92,
+    "y": 236,
+    "versDroite": true
+   },
+   "mira": {
+    "x": 190,
+    "y": 258,
+    "depuis": 190
+   },
+   "lassie": {
+    "x": 30,
+    "y": 168,
+    "depuis": 560,
+    "versDroite": true
+   },
+   "attente": 2600,
+   "lignes": []
+  },
+  "c4m1": {
+   "etape": 3,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 86,
+    "y": 256
+   },
+   "soldat": {
+    "x": 202,
+    "y": 214
+   },
+   "brutus": {
+    "x": 182,
+    "y": 262
+   },
+   "mira": {
+    "x": 252,
+    "y": 258,
+    "depuis": 252
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "decorOutro": {
+    "lieu": "centrale",
+    "nuit": false
+   },
+   "attente": 1400,
+   "lignes": [
+    {
+     "qui": "labo",
+     "texte": "Sergent ! Le courant ! Tout s'est éteint d'un coup. Les congélateurs aussi !"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Le générateur a rendu l'âme. Il toussait depuis une semaine. Ce soir, il a arrêté de tousser."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Je peux le réparer, Chef. Il me faut juste un marteau."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu ne répares rien avec un marteau. Tu achèves."
+    },
+    {
+     "qui": "labo",
+     "texte": "Les batteries de secours tiendront quelques heures. Après, les échantillons décongèlent. Six mois de travail sur le remède."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il y a une centrale au bout de la route. Elle fournit du courant à tous les survivants de la zone depuis le début. Personne ne sait qui la fait tourner."
+    },
+    {
+     "qui": "mira",
+     "texte": "Une centrale ? S'il faut faire sauter quelque chose, je suis là."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il faut qu'elle reste debout, Mira. C'est tout le principe d'une centrale."
+    },
+    {
+     "qui": "sergent",
+     "texte": "On va leur demander de l'aide. À pied : la jeep n'a plus d'essence, et la route est pleine de monde."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il faut avancer vite, sans s'arrêter, et revenir avec de la lumière avant que les batteries lâchent. Alors. Qui y va ?",
+     "bouton": "Choisir ▶"
+    }
+   ]
+  },
+  "c4m2": {
+   "lieu": "eboulement",
+   "attente": 1600,
+   "lignes": [
+    {
+     "qui": "mira",
+     "texte": "Voilà l'éboulement. La ligne du camp passe juste dessous. Depuis le début, le courant de la centrale s'arrête ici."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et ton Sergent a préféré un générateur qui tousse plutôt que de pousser trois cailloux ?"
+    },
+    {
+     "qui": "mira",
+     "texte": "Trois cents tonnes de cailloux. Il faut les faire sauter. Et pour une fois, le Sergent m'a dit oui. Par écrit."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Une fois la roche partie, je raccorde les câbles. Rien de plus simple. … Je recule quand même ?"
+    },
+    {
+     "qui": "mira",
+     "texte": "Inutile. La charge est réglée pour un rocher : pas un caillou de plus. Trois… deux… un…"
+    },
+    {
+     "qui": "mira",
+     "texte": "Parfait. Du travail propre.",
+     "action": "boum"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Mira… pourquoi le sol fait ce bruit ?",
+     "action": "fissure"
+    },
+    {
+     "qui": "mira",
+     "texte": "LASSIE !",
+     "action": "chute",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c4m3": {
+   "lieu": "prefecture",
+   "decorOutro": {
+    "allume": true
+   },
+   "attente": 1600,
+   "lignes": [
+    {
+     "qui": "lassie",
+     "texte": "Odette ? Je suis sortie du trou, j'ai raccordé les câbles, et il n'y a toujours pas un volt sur la ligne du camp."
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "Normal. Elle traverse la ville, et le poste de la préfecture a disjoncté le premier soir. Il faut le réarmer à la main."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Laisse-moi deviner. N'importe qui d'autre grillerait sur place."
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "C'est pour ça que c'est toi. … Tu y es ? Qu'est-ce que tu vois ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Une barricade. Des barrières. Une banderole : « Rendez la lumière ». Et du monde. Beaucoup de monde.",
+     "action": "regard"
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "Ce soir-là, la ville était dans le noir et personne ne leur disait rien. Ils sont venus demander. La police a bouclé la place."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et les morts sont arrivés des deux côtés. … Ils n'ont pas bougé, Odette. Les boucliers d'un côté, les capuches de l'autre."
+    },
+    {
+     "qui": "odetteRadio",
+     "texte": "Alors ne les réveille pas."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Je viens rallumer la lumière. Sur une place pleine de gens qui sont morts en la réclamant."
+    },
+    {
+     "qui": "lassie",
+     "texte": "… Ils viennent de tourner la tête.",
+     "action": "reveil",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c4m4": {
+   "etape": 5,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 62,
+    "y": 250
+   },
+   "soldat": {
+    "x": 104,
+    "y": 198
+   },
+   "albert": {
+    "x": 46,
+    "y": 192
+   },
+   "lassie": {
+    "x": 146,
+    "y": 198,
+    "depuis": 146
+   },
+   "brutus": {
+    "x": 168,
+    "y": 276
+   },
+   "mira": {
+    "x": 106,
+    "y": 304,
+    "depuis": 106,
+    "versDroite": true
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1200,
+   "lignes": [
+    {
+     "qui": "albert",
+     "texte": "J'ai étudié votre cartouche sous toutes les coutures. Elle est vide, l'usinage est parfait, et ce signe n'est dans aucun de nos registres."
+    },
+    {
+     "qui": "mira",
+     "texte": "Ni dans les miens. Et j'ai fait sauter à peu près tout ce qui porte une marque."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Moi, je le connais."
+    },
+    {
+     "qui": "sergent",
+     "texte": "… Toi."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Une semaine avant que tout s'arrête, Chef. Des caisses avec ce signe, à livrer dans un entrepôt de la ville. On m'a dit : « du matériel de fête »."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Et tu n'as pas regardé dedans ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Un déménageur ne regarde jamais dans les caisses. C'est une question d'honneur."
+    },
+    {
+     "qui": "albert",
+     "texte": "S'il en reste là-bas, il me les faut. Pleines, et encore scellées. C'est la seule façon de savoir ce qu'ils ont respiré, ce soir-là."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu saurais y retourner ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Les yeux fermés. Mais tout est électrique, là-bas : les portes, les tapis, le bureau. Sans courant, rien ne bouge."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Pourquoi tout le monde me regarde ?"
+    },
+    {
+     "qui": "brutus",
+     "texte": "Tu fais le courant, je fais le guide. Et c'est moi qui porte."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Une pile et un déménageur. D'accord. Mais c'est moi qui ouvre les portes.",
+     "bouton": "En route !"
+    }
+   ],
+   "decorOutro": {
+    "lieu": "entrepot",
+    "nuit": false,
+    "camera": 0
+   }
+  },
+  "c4m5": {
+   "lieu": "gala",
+   "camera": 0,
+   "decorOutro": {
+    "fin": true
+   },
+   "attente": 1800,
+   "lignes": [
+    {
+     "qui": "lassie",
+     "texte": "Sergent ? J'y suis. La position sous les caisses, c'est… une salle des fêtes."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Répétez."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Des ballons, des confettis, du champagne jamais ouvert. Et le même homme quarante fois sur les murs. Il sourit. Quarante fois."
+    },
+    {
+     "qui": "brutusRadio",
+     "texte": "Un grand, avec une mèche ? C'est le Candidat ! Il a perdu les élections de trois fois rien. Moi, j'ai voté pour l'autre. Il avait un camion sur son affiche."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Brutus, son slogan est en néon au-dessus de ma tête : « Rendez la lumière ».",
+     "action": "regard"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "C'est ce qu'il y avait sur la banderole de la place. Ces gens réclamaient le courant."
+    },
+    {
+     "qui": "lassie",
+     "texte": "Regardez la date, au bas des affiches : une semaine avant la panne. Il réclamait la lumière… et elle marchait encore."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Parce que c'est lui qui allait la couper."
+    },
+    {
+     "qui": "sono",
+     "texte": "Mes amis… la lumière est revenue !",
+     "action": "sonnette"
+    },
+    {
+     "qui": "brutusRadio",
+     "texte": "Il est vivant ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Non. C'est un enregistrement. J'ai réarmé la préfecture, la salle a retrouvé le courant, et la sono repasse son discours depuis. Lui… il attend les applaudissements."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Il est seul ?"
+    },
+    {
+     "qui": "lassie",
+     "texte": "Pas exactement. La salle est pleine. … Et elle vient de se retourner.",
+     "action": "reveil",
+     "bouton": "En avant !"
+    }
+   ]
+  }
+ },
+ "epilogues": {
+  "1": [
+   {
+    "qui": "sergent",
+    "texte": "Bon. Le mur tient, la mutante est tombée, et le labo a ses échantillons. Enfin, ce qu'il en reste."
+   },
+   {
+    "qui": "labo",
+    "texte": "Sergent ? Les tissus de la mutante… ils réagissent au remède. Pas comme prévu. Mais ils réagissent."
+   },
+   {
+    "qui": "sergent",
+    "texte": "« Pas comme prévu ». Je commence à détester cette phrase."
+   },
+   {
+    "qui": "radio",
+    "texte": "Éclaireur au camp. Il y a du mouvement à l'ouest. Beaucoup de mouvement."
+   },
+   {
+    "qui": "sergent",
+    "texte": "À l'ouest ? Il n'y a jamais rien à l'ouest."
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Repose-toi, Soldat. Tu l'as mérité. Demain, on change de programme.",
+    "bouton": "Fin du chapitre 1"
+   }
+  ],
+  "2": [
+   {
+    "qui": "sergent",
+    "texte": "Donc la horde qui a failli nous passer dessus… c'est toi qui l'as amenée jusqu'ici."
+   },
+   {
+    "qui": "brutus",
+    "texte": "Je ne l'ai pas amenée, Chef. Elle me fuyait. Nuance."
+   },
+   {
+    "qui": "albert",
+    "texte": "Des infirmiers qui soignent les zombies. Un homme qui a muté et qui se souvient de tout… Sergent, cette fois, je retourne au labo."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Vas-y. Et dors un peu, pour une fois."
+   },
+   {
+    "qui": "brutus",
+    "texte": "Et moi, Chef ? Je fais quoi, maintenant ?"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Toi ? Tu dors dans ta tente, les pieds dehors. Et demain, tu montes la garde avec la recrue."
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "brutus",
+    "texte": "Il parle toujours autant ?"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Jamais. C'est ce que je préfère chez lui.",
+    "bouton": "Fin du chapitre 2"
+   }
+  ],
+  "3": [
+   {
+    "qui": "sergent",
+    "texte": "Alors c'est vous, l'équipe de démineurs."
+   },
+   {
+    "qui": "mira",
+    "texte": "Mira, du génie. L'équipe, c'est moi. Et mes chéries, mais elles sont restées au fond d'une rivière. Et dans quelques murets."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Un pont, un lotissement, une nationale et une casse. J'avais demandé qu'on déblaie la route, pas qu'on la rase."
+   },
+   {
+    "qui": "brutus",
+    "texte": "Chef, elle me plaît."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Évidemment qu'elle te plaît. Elle casse tout, comme toi."
+   },
+   {
+    "qui": "mira",
+    "texte": "Et lui, là, le grand silencieux en armure ?"
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "sergent",
+    "texte": "C'est Soldat. Ne cherchez pas, il ne parle pas."
+   },
+   {
+    "qui": "mira",
+    "texte": "Enchantée, Soldat. Tu aimes les explosions ?"
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "mira",
+    "texte": "Je prends ça pour un oui."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Bienvenue au camp, Mira. Il y a du café. Et des choses à faire sauter, je suppose."
+   },
+   {
+    "qui": "mira",
+    "texte": "Vous savez parler aux femmes, Sergent.",
+    "bouton": "Fin ▶"
+   }
+  ],
+  "4": [
+   {
+    "qui": "albert",
+    "texte": "J'ai ouvert la dernière caisse. C'est de la fumée. Rien d'autre : ni virus, ni poison."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Donc ce type n'y est pour rien, pour les morts."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Il a juste éteint la lumière. Au pire moment."
+   },
+   {
+    "qui": "albert",
+    "texte": "La vraie question reste la même : d'où venaient les premiers ? La police le savait peut-être."
+   },
+   {
+    "qui": "mira",
+    "texte": "En attendant, la caisse, personne n'en veut ? Parce que moi…"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Non, Mira."
+   },
+   {
+    "qui": "odetteRadio",
+    "texte": "Lassie ? Les turbines tournent rond, et ta ligne tient. Tu peux rentrer, ma grande. Ta chambre est comme tu l'as laissée."
+   },
+   {
+    "qui": "lassie",
+    "texte": "… Odette. Ici, il y a un labo qui cherche un remède, et un fil qui saute tous les trois jours."
+   },
+   {
+    "qui": "odetteRadio",
+    "texte": "J'ai compris. … Tant mieux. J'ai déjà donné ton casier."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Odette !"
+   },
+   {
+    "qui": "odetteRadio",
+    "texte": "Appelle-moi le dimanche."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Tenez. Ici, ceux qui restent ont leur tasse.",
+    "action": "tasse"
+   },
+   {
+    "qui": "lassie",
+    "texte": "Il y a écrit « Lacie »."
+   },
+   {
+    "qui": "brutus",
+    "texte": "C'est moi qui l'ai écrit. J'ai mis un petit camion à côté."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Une seule règle : personne ne touche à ma cafetière."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Sergent, elle marche grâce à moi."
+   },
+   {
+    "qui": "sergent",
+    "texte": "… Deux règles. La deuxième, c'est de ne jamais me le rappeler."
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "lassie",
+    "texte": "Il a souri, là ? Il a souri !",
+    "bouton": "Fin ▶"
+   }
+  ]
+ }
+}
