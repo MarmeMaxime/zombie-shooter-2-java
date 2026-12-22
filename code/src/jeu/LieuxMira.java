@@ -76,8 +76,8 @@ final class LieuxMira {
         motif(g, x, y, "6,43,30,21,9a7646 6,43,30,1,b89262 35,43,1,21,6e5230 7,47,28,1,866438 7,52,28,1,866438 7,57,28,1,866438 7,62,28,1,866438 7,50,28,5,b8342a");
         assise(g, "assise", x, y - saut, t);
         AffineTransform avant = g.getTransform();
-        g.translate(x + 27, y + 34 - saut);
-        g.scale(0.7, 0.7);
+        g.translate(x + 20, y + 33 - saut);   // contre son ventre, qu'elle cache
+        g.scale(0.85, 0.85);
         Decors.bombe(g, 0, 0, t);
         g.setTransform(avant);
         assise(g, !s.parle(Orateur.MIRA) && (int) (t * 6) % 2 == 1 ? "assise-bras2" : "assise-bras1", x, y - saut, t);   // le chiffon tourne
