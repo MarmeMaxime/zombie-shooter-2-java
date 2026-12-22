@@ -980,6 +980,7 @@
 "Le camion entre par l'est et file jusqu'au camp. Toi, tu le couvres : rien ne s'y agrippe, rien ne le touche. En position !":["The truck comes in from the east and heads straight for the camp. You cover it: nothing grabs on, nothing touches it. In position!","El camión entra por el este y va directo al campamento. Tú lo cubres: nada se agarra, nada lo toca. ¡En posición!"],
 "La Brèche":["The Breach","La Brecha"],
 "🔨 Mur : {n} %":["🔨 Wall: {n}%","🔨 Muro: {n} %"],
+"🔨 Mur : {n} % ⏸ à l'abri !":["🔨 Wall: {n}% ⏸ taking cover!","🔨 Muro: {n} % ⏸ ¡a cubierto!"],
 "⏸ à l'abri !":["⏸ take cover!","⏸ ¡a cubierto!"],
 "Couvrir la réparation du mur":["Cover the wall repairs","Cubrir la reparación del muro"],
 "Le mur tient. Plus solide qu'avant, même. Et j'ai fait monter une tour de guet. Si tu vois un marathonien, tu tires d'en haut.":["The wall holds. Stronger than before, even. And I had a watchtower put up. If you see a marathon runner, you shoot from up there.","El muro aguanta. Más sólido que antes, incluso. Y he mandado levantar una torre de vigía. Si ves a un maratoniano, disparas desde arriba."],

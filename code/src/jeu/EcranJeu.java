@@ -176,44 +176,13 @@ final class EcranJeu implements Ecran {
     private void barre(Ui ui) {
         if (etat == Etat.JEU) {
             ui.rond("pause", 10, 10, 34, 16, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), this::pause);
-            ui.engrenage(this::options);
+            ui.rond("options", ui.l - 44, 10, 34, 20, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), this::options);
         }
         if (p.regle().toutSeule()) return;   // (sur le ring, les jauges des boxeurs suffisent)
-        // Texte, couleur ; une couleur vide veut dire que le texte est le nom d'un émoji
-        List<String[]> infos = new ArrayList<>();
-        boolean achat = !modeVagues && p.viePossible();
-        infos.add(new String[] { "Score : ", Ui.BLANC, "" + p.score, achat ? "#00ff00" : Ui.BLANC });
-        infos.add(new String[] { "Vies : " + p.vies, Ui.BLANC });
-        infos.add(new String[] { "Temps : " + (int) p.temps, Ui.BLANC });
-        if (modeVagues) {
-            List<String> v = new ArrayList<>(List.of("Vague " + p.vagues.numero + " · ", Ui.BLANC, "zombie", "", " " + p.vagues.restants(), Ui.BLANC));
-            List<String> reserve = p.vagues.reserve();
-            if (!reserve.isEmpty()) v.addAll(List.of(" · ", Ui.BLANC));
-            for (String icone : reserve) v.addAll(List.of(icone, ""));
-            infos.add(v.toArray(String[]::new));
-        } else infos.add(new String[] { "Vie (" + Commande.VIE.libelle() + ") : " + p.prixVie, Ui.BLANC });
-        if (mission != null && !mission.hud().isEmpty()) infos.add(new String[] { mission.hud(), p.regle().alerte() && p.horloge % 0.6 < 0.3 ? "#ff4a3a" : Ui.OR });
-        boolean pret = p.pouvoir.pret();
-        infos.add(new String[] { pret ? "★ PRÊT" : "★ " + 100 * p.pouvoir.charge / p.pouvoir.requis() + "%", pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC });
-
-        double total = largeurInfos(ui, infos, 17), place = ui.l - 124, taille = total > place ? Math.floor(17 * place / total * 4) / 4 : 17;   // (trop de choses à dire : on écrit plus petit)
-        double x = 56 + (place - largeurInfos(ui, infos, taille)) / 2;
-        Font police = police(taille, true, 0);
-        for (String[] m : infos) {
-            for (int i = 0; i < m.length; i += 2) {
-                if (m[i + 1].isEmpty()) { ui.emoji(m[i], x + taille * 0.7, 24, taille); x += taille * 1.4; continue; }
-                alpha(ui.g, 0.6);
-                texte(ui.g, m[i], x + 1.6, 30.6, police, "#000000", -1, null);
-                alpha(ui.g, 1);
-                texte(ui.g, m[i], x, 29, police, m[i + 1], -1, "#000000");
-                x += largeur(ui.g, m[i], police);
-            }
-            x += 12;
-        }
-
+        double gauche = survie(ui, 54), droite = points(ui, ui.l - 54);
+        avancement(ui, gauche + 6, droite - 6);
         if (p.boss == null) return;
-        double l = ui.l * 0.6;
-        x = ui.cx() - l / 2;
+        double l = ui.l * 0.6, x = ui.cx() - l / 2;
         texte(ui.g, p.boss.nomAffiche().toUpperCase(), ui.cx(), 58, police(14.4, true, 3), Ui.ROUGE, 0, "#000000");
         for (int i = 4; i > 0; i--) { alpha(ui.g, 0.12); arrondi(ui.g, x - i * 2, 65 - i * 2, l + i * 4, 10 + i * 4, i * 2, "#ff0000"); }
         alpha(ui.g, 1);
@@ -222,13 +191,91 @@ final class EcranJeu implements Ecran {
         ui.g.setPaint(new GradientPaint(0, 67, new Color(0xff5a3a), 0, 73, new Color(0xb01010)));
         rect(ui.g, x + 2, 67, (l - 4) * Math.max(0, p.boss.pv / p.boss.pvMax), 6);
     }
-    private static double largeurInfos(Ui ui, List<String[]> infos, double taille) {
-        double total = -12;
-        for (String[] m : infos) {
-            total += 12;
-            for (int i = 0; i < m.length; i += 2) total += m[i + 1].isEmpty() ? taille * 1.4 : largeur(ui.g, m[i], police(taille, true, 0));
+    /** Où descendre une annonce pour qu'elle ne cache ni la barre du haut, ni la vie du boss. */
+    double sousLaBarre() { return etat != Etat.JEU ? 0 : p.boss != null ? 70 : 34; }
+
+    private static final double HAUT = 15, EPAIS = 24, TAILLE = 14;
+    private static final String VERT = "#7dff6a", ALERTE = "#ff4a3a";
+    /** Le fond sombre d'une info : on la lit sur tous les décors. */
+    private static void plaque(Ui ui, double x, double l, String bord) {
+        ui.g.setColor(new Color(12, 10, 14, 165));
+        rect(ui.g, x, HAUT, l, EPAIS);
+        if (bord != null) ui.cadre(x, HAUT, l, EPAIS, 1.5, bord);
+    }
+    /** Écrit une suite de (texte, couleur) ; une couleur vide veut dire que le texte est le nom d'un émoji. Rend où elle finit. */
+    private static double ecrire(Ui ui, double x, double taille, String... m) {
+        for (int i = 0; i < m.length; i += 2) {
+            if (m[i + 1].isEmpty()) ui.emoji(m[i], x + taille * 0.65, HAUT + EPAIS / 2, taille * 0.93);
+            else texte(ui.g, m[i], x, HAUT + EPAIS / 2 + taille * 0.34, police(taille, true, 0), m[i + 1], -1, "#000000");
+            x += large(ui, taille, m[i], m[i + 1]);
         }
+        return x;
+    }
+    private static double large(Ui ui, double taille, String... m) {
+        double total = 0;
+        for (int i = 0; i < m.length; i += 2) total += m[i + 1].isEmpty() ? taille * 1.3 : largeur(ui.g, m[i], police(taille, true, 0));
         return total;
+    }
+
+    /** À gauche : les vies (toujours la même place, qu'on en ait 1 ou 15), et la jauge du pouvoir. */
+    private double survie(Ui ui, double x) {
+        String[] vies = p.vies > 3 ? new String[] { "vie", "", "×" + p.vies, Ui.BLANC } : new String[2 * Math.max(0, p.vies)];
+        if (p.vies <= 3) for (int i = 0; i < vies.length; i += 2) { vies[i] = "vie"; vies[i + 1] = ""; }
+        double l = Math.max(3 * TAILLE * 1.3, large(ui, TAILLE, vies)) + 10;
+        plaque(ui, x, l, p.vies == 1 && p.horloge % 0.8 < 0.4 ? ALERTE : null);
+        ecrire(ui, x + 5, TAILLE, vies);
+        x += l + 6;
+
+        boolean pret = p.pouvoir.pret();
+        String[] pouvoir = { pret ? "★ PRÊT" : "★ " + 100 * p.pouvoir.charge / p.pouvoir.requis() + " %", pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC };
+        double texte = large(ui, 13, pouvoir);
+        l = Math.max(112, texte + 16);
+        plaque(ui, x, l, pret ? Ui.OR : null);
+        rect(ui.g, x + 3, HAUT + 3, (l - 6) * Math.min(1, (double) p.pouvoir.charge / p.pouvoir.requis()), EPAIS - 6, pret ? "#7a5a10" : "#5a4a78");
+        ecrire(ui, x + (l - texte) / 2, 13, pouvoir);
+        return x + l;
+    }
+
+    /** À droite : le score, et la vie qu'il peut acheter (en Vagues, on l'achète à la boutique). */
+    private double points(Ui ui, double x) {
+        boolean achat = !modeVagues && p.viePossible();
+        if (!modeVagues) {
+            String c = achat ? VERT : Ui.GRIS;
+            String[] vie = { "+", c, "vie", "", " " + p.prixVie + " (" + Commande.VIE.libelle() + ")", c };
+            double l = large(ui, TAILLE, vie) + 14;
+            plaque(ui, x -= l, l, achat ? VERT : null);
+            ecrire(ui, x + 7, TAILLE, vie);
+            x -= 6;
+        }
+        String[] score = { "" + p.score, achat ? VERT : Ui.OR, " pts", Ui.GRIS };
+        double texte = large(ui, TAILLE, score), l = Math.max(80, texte + 14);
+        plaque(ui, x -= l, l, null);
+        ecrire(ui, x + (l - texte) / 2, TAILLE, score);
+        return x;
+    }
+
+    /** Au milieu : la vague, l'objectif de la mission, ou le temps. */
+    private void avancement(Ui ui, double debut, double fin) {
+        String temps = (int) p.temps / 60 + ":" + String.format("%02d", (int) p.temps % 60);
+        boolean alerte = false;
+        String[] m = { temps, Ui.BLANC };
+        if (modeVagues) {
+            List<String> v = new ArrayList<>(List.of("Vague " + p.vagues.numero + " · ", Ui.BLANC, "zombie", "", " " + p.vagues.restants() + " · " + temps, Ui.BLANC));
+            List<String> reserve = p.vagues.reserve();
+            if (!reserve.isEmpty()) v.addAll(List.of(" ", Ui.BLANC));
+            for (String icone : reserve) v.addAll(List.of(icone, ""));
+            m = v.toArray(String[]::new);
+        } else if (mission != null && !mission.hud().isEmpty()) {
+            alerte = p.regle().alerte() && p.horloge % 0.6 < 0.3;
+            String couleur = alerte ? ALERTE : Ui.OR;
+            m = new String[] { mission.hud(), couleur, " · " + temps, Ui.BLANC };
+            if (large(ui, TAILLE, m) + 16 > fin - debut) m = new String[] { mission.hud(), couleur };   // l'objectif d'abord
+        }
+        double place = fin - debut - 16, l = large(ui, TAILLE, m), taille = l > place ? Math.floor(TAILLE * place / l * 4) / 4 : TAILLE;   // (trop de choses à dire : on écrit plus petit)
+        l = large(ui, taille, m) + 16;
+        double x = Monde.borner(ui.cx() - l / 2, debut, Math.max(debut, fin - l));
+        plaque(ui, x, l, alerte ? ALERTE : null);
+        ecrire(ui, x + 8, taille, m);
     }
     private void passerEntrainement(Ui ui) {
         ui.g.setColor(new Color(0, 0, 0, 153));

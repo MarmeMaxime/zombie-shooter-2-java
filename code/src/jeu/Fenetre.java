@@ -230,7 +230,7 @@ public final class Fenetre {
         g.setComposite(AlphaComposite.SrcOver);
         ui.commencer(g, l, h);
         ecran.dessiner(ui);
-        ui.annonce(dt);
+        ui.annonce(dt, ecran instanceof EcranJeu j ? j.sousLaBarre() : 0);
         g.setTransform(origine);
     }
 
