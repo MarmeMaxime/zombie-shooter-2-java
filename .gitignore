@@ -15,3 +15,6 @@
 /code/outils/
 /code/tests/
 *.lnk
+
+# La version Android est un projet à part
+/android/
