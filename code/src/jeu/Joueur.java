@@ -59,7 +59,8 @@ final class Joueur {
 
     void dessiner(Graphics2D g, double horloge) {
         BufferedImage img = animTir > 0 ? sprites.tir() : bouge ? sprites.marche()[etape] : sprites.arret();
-        boolean fore = foreuse > 0 && tenue != null && tenue.id().equals("mira_teto");
+        boolean teto = tenue != null && tenue.id().equals("mira_teto"), fore = teto && foreuse > 0;
+        if (teto && !fore && animTir <= 0 && !bouge) img = Tenue.repos(horloge);
         if (fore) img = Tenue.foreuse(img, animTir > 0, horloge);
         double dx = 0, buste;
         if (animTir > 0) {   // recul de l'arme
@@ -73,9 +74,9 @@ final class Joueur {
         if (rouge) img = Images.filtree(img, Images.Filtre.ROUGE);
         Tenue.dessiner(g, rouge ? null : tenue, img, X + dx, y, TAILLE, buste, horloge);
         if (fore) for (int k = 0; k < 6; k++) {   // des étincelles giclent des deux pointes
-            double q = (horloge * 5 + k / 6.0) % 1, sens = k % 2 == 0 ? 1 : -1, bout = sens > 0 ? 54 : 1;
+            double q = (horloge * 5 + k / 6.0) % 1, sens = k % 2 == 0 ? 1 : -1, bout = sens > 0 ? 33 : 13;
             alpha(g, 1 - q);
-            rect(g, X + dx + bout - sens * q * 9, y + 12 + (k - 2.5) * 5 * q, 2, 2, k % 3 == 0 ? "#ffffff" : "#ffe14d");
+            rect(g, X + dx + bout + (sens * 5 + (k - 2.5) * 2) * q, y + 23 + buste + 7 * q * q - 4 * q, 1.5, 1.5, k % 3 == 0 ? "#ffffff" : "#ffe14d");
         }
         alpha(g, 1);
     }

@@ -19,7 +19,7 @@ final class Son {
     static {
         String[] liste = {
             "fusil", "armes/america", "pompe", "armes/rebecca", "grenade", "armes/grenada", "foudre", "armes/zeus", "foudreImpact", "armes/zeus-partage",
-            "explosion", "armes/boom", "pschitt", "armes/petard-mouillee", "pouvoirPret", "pouvoirs/pouvoir-pret", "rafale", "pouvoirs/rafale",
+            "explosion", "armes/boom", "artifice", "armes/artifiSon", "pschitt", "armes/petard-mouillee", "pouvoirPret", "pouvoirs/pouvoir-pret", "rafale", "pouvoirs/rafale",
             "onde", "pouvoirs/onde", "sifflement", "pouvoirs/sifflement", "orage", "pouvoirs/orage", "degat", "joueur/skill-issue", "succes", "joueur/timothe",
             "mort", "zombies/gg", "grognement", "zombies/grognement", "grognementTank", "zombies/grognement-tank", "cri", "zombies/cri-joggeur",
             "eclatement", "zombies/sploutch", "soin", "zombies/soin", "esquive", "zombies/tu-miss", "ricochet", "zombies/foutu-ricochet",
@@ -122,6 +122,7 @@ final class Son {
                 try { BRUITAGES.put(nom, decoder(chemin)); }
                 catch (RuntimeException | IOException e) { System.err.println("Son ignoré, " + chemin + " : " + e.getMessage()); }
             });
+            bouquet();
         });
         Thread t = new Thread(Son::melanger, "son");
         t.setDaemon(true);
@@ -156,7 +157,7 @@ final class Son {
         Bruitage b = BRUITAGES.get(nom);
         if (b == null || !actif || muet) return null;
         double vitesse = nom.equals("voix") ? Monde.hasard(0.88, 1.13) * ton : VARIES.contains(nom) || nom.startsWith("voix") ? Monde.hasard(0.92, 1.08) : ton;
-        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") ? 0.4 : nom.equals("bouton") ? 0.5 : 1);
+        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") ? 0.4 : nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
         synchronized (VOIX) {
             List<Voix> pareilles = VOIX.stream().filter(o -> o.nom.equals(nom)).toList();
             if (pareilles.size() >= MAX_PAREILS) VOIX.remove(pareilles.getFirst());
@@ -287,7 +288,31 @@ final class Son {
         s = new double[FREQUENCE * 18 / 10];
         souffle(s, 0.15, 1.6, 0.09, 0.35);
         garder("fumigene", s);
+        s = new double[FREQUENCE * 35 / 100];   // Kasane Teto : la fusée monte au lancer (le claquement est un fichier)
+        ton(s, 900, 2600, 0, 0.32, 0.07, false); souffle(s, 0, 0.3, 0.025, 1);
+        garder("fusee", s);
         for (int f : new int[] { 440, 660 }) { s = new double[FREQUENCE / 10]; ton(s, f, f, 0, 0.08, 0.04, true); garder("ton" + f, s); }
+    }
+    /** Le feu d'artifice de Kasane Teto : le claquement, juste après l'explosion, puis plein de petits plus aigus qui s'éteignent. */
+    private static void bouquet() {
+        Bruitage b = BRUITAGES.get("artifice");
+        if (b == null) return;
+        double[] s = new double[FREQUENCE * 2];
+        copier(s, b, 0.1, 1, 0.85, 1.6);
+        for (int k = 0; k < 34; k++) {
+            double t = 0.24 + 1.3 * Math.pow(Math.random(), 1.3);
+            copier(s, b, t, Monde.hasard(1.5, 2.8), Monde.hasard(0.12, 0.42) * (1.75 - t) / 1.5, 0.12);
+        }
+        garder("artifice", s);
+    }
+    /** Recopie un bruitage dans un autre (son début est muet : les petits claquements le sautent). */
+    private static void copier(double[] s, Bruitage b, double debut, double vitesse, double volume, double duree) {
+        double pas = b.frequence / FREQUENCE * vitesse, depart = vitesse > 1 ? 0.045 * b.frequence : 0;
+        for (int i = 0, n = (int) (duree * FREQUENCE), d = (int) (debut * FREQUENCE); i < n && d + i < s.length; i++) {
+            int k = (int) (depart + i * pas) * b.canaux;
+            if (k >= b.donnees.length) return;
+            s[d + i] += volume * b.donnees[k] / 32768 * Math.min(1, 4 * (1 - (double) i / n));
+        }
     }
     private static void ton(double[] s, double f1, double f2, double debut, double duree, double volume, boolean carre) {
         double phase = 0;

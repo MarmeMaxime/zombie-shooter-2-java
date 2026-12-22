@@ -93,6 +93,10 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
     }
 
     /* ---------- Ses effets ---------- */
+    /** Kasane Teto à l'arrêt : elle respire, ses anglaises se balancent, et elle cligne des yeux. */
+    static BufferedImage repos(double t) {
+        return Images.une("tenues/mira/teto/" + (t % 3.4 < 0.13 ? "cligne" : "repos" + ((int) (t * 2.4) % 4 + 1)));
+    }
     /** Kasane Teto pendant son pouvoir : le buste aux anglaises qui forent, sur les jambes du moment. */
     static BufferedImage foreuse(BufferedImage jambes, boolean tire, double t) {
         BufferedImage buste = Images.une("tenues/mira/teto/foreuse" + (tire ? "-tir" : "") + ((int) (t * 24) % 4 + 1));
