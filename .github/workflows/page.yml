@@ -1,0 +1,26 @@
+# Met le lien de téléchargement en haut de la page de la dernière version, quand telecharger.md change (ne publie rien aux joueurs).
+name: Lien de téléchargement
+on:
+  push:
+    branches: [main]
+    paths: ['.github/telecharger.md']
+permissions:
+  contents: write
+concurrency: publier
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Écrire la page
+        run: |
+          set -euo pipefail
+          etiquette=$(gh release view --json tagName --jq .tagName)
+          # sous la ligne de séparation : les notes de la version, qu'on garde
+          gh release view "$etiquette" --json body --jq .body | tr -d '\r' > ancienne.md
+          if grep -qx -- '---' ancienne.md; then sed '1,/^---$/d' ancienne.md > notes.md; else cp ancienne.md notes.md; fi
+          { cat .github/telecharger.md; printf '\n---\n'; cat notes.md; } > page.md
+          gh release edit "$etiquette" --notes-file page.md

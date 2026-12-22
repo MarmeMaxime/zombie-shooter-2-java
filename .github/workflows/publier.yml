@@ -34,5 +34,10 @@ jobs:
       - name: Publier
         shell: powershell
         run: |
-          gh release create $env:ETIQUETTE (Get-ChildItem code\publication | ForEach-Object { $_.FullName }) --verify-tag --latest --title "Version $($env:ETIQUETTE.Substring(1))" --generate-notes
+          # La page : le lien de téléchargement, une ligne, puis la liste des changements faite par GitHub
+          $notes = gh api "repos/$env:GITHUB_REPOSITORY/releases/generate-notes" -f "tag_name=$env:ETIQUETTE" --jq .body
+          if ($LASTEXITCODE -ne 0) { throw 'notes illisibles' }
+          $lien = [IO.File]::ReadAllText("$PWD\.github\telecharger.md")
+          [IO.File]::WriteAllText("$PWD\page.md", "$lien`n---`n" + ($notes -join "`n"))
+          gh release create $env:ETIQUETTE (Get-ChildItem code\publication | ForEach-Object { $_.FullName }) --verify-tag --latest --title "Version $($env:ETIQUETTE.Substring(1))" --notes-file page.md
           if ($LASTEXITCODE -ne 0) { throw 'publication impossible' }

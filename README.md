@@ -1,10 +1,12 @@
 # Zombie Shooter 2, version Java
 
+## ⬇️ [TÉLÉCHARGER LE JEU](https://github.com/MarmeMaxime/zombie-shooter-2-java/releases/latest/download/Zombie-Shooter-2.zip)
+
+Pour Windows. Clic droit sur le zip, « Extraire tout », puis ouvrir le dossier `Zombie Shooter 2`. (Le bouton vert « Code » ne donne pas le jeu, seulement son code.)
+Ensuite, le jeu se met à jour tout seul : il télécharge la nouveauté pendant qu'on joue et l'installe au lancement suivant (réglable dans les options).
+
 Pour jouer : double-clic sur `Zombie Shooter 2.exe`. Java n'a pas besoin d'être installé.
 Les dossiers `app` et `runtime` doivent rester à côté du `.exe` : il en a besoin pour démarrer.
-
-**[Télécharger la dernière version](https://github.com/MarmeMaxime/zombie-shooter-2-java/releases/latest/download/Zombie-Shooter-2.zip)** (Windows), puis extraire le zip dans un dossier à soi.
-Ensuite le jeu se met à jour tout seul : il télécharge la nouveauté pendant qu'on joue et l'installe au lancement suivant (réglable dans les options).
 
 L'appli fabriquée n'est pas dans le dépôt (trop lourde). Pour la fabriquer depuis le code, sous Windows, avec un JDK 25 ou plus :
 
