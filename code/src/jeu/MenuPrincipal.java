@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Path2D;
 
 class MenuPrincipal extends Menu {
     MenuPrincipal(Fenetre f) { super(f); }
@@ -20,6 +21,7 @@ class MenuPrincipal extends Menu {
         neon(ui, nom, debut + titre / 2, y - 118, 48, 0, false);
         texte(g, MiseAJour.VERSION, debut + titre + 28, y - 134, petite, "#aaaaaa", -1, "#3a0000");
 
+        habitants(ui);
         ui.parDefaut();
         jouer(ui, x - 101, y - 57.5, 202, 71.6);
         Donnees suite = Campagne.prochaine();
@@ -49,6 +51,41 @@ class MenuPrincipal extends Menu {
         ui.rond("?", 20, 20, 40, 19, new Color(0, 0, 0, 102), Color.WHITE, () -> f.montrer(new EcranBriefing(f)));
         ui.rond("u1f4be", 70, 20, 40, 17.6, new Color(0, 0, 0, 102), Color.WHITE, () -> f.montrer(new EcranSauvegarde(f)));
         ui.engrenage(() -> f.montrer(new Options(f, this)));
+    }
+
+    /** Ceux qui se promènent dans le camp, derrière : un clic, et ils répondent. */
+    private void habitants(Ui ui) {
+        Habitants h = f.fond.habitants;
+        double k = ui.l / Monde.largeur;                       // du décor à l'écran
+        for (Habitants.Habitant r : h.tous()) {
+            double x = r.x * k, bas = ui.cy() + (r.y - Monde.HAUTEUR / 2) * k;
+            if (ui.zone(x - 15 * k, bas - 60 * k, 30 * k, 60 * k, true, () -> h.parler(r)) && h.parle != r) etiquette(ui, r, x, bas - 66 * k);
+        }
+        Habitants.Habitant q = h.parle;                        // la bulle en dernier, par-dessus les noms
+        if (q != null) { double bas = ui.cy() + (q.y - Monde.HAUTEUR / 2) * k; bulle(ui, q, h.bulle, q.x * k, bas - 60 * k, bas); }
+    }
+    private void etiquette(Ui ui, Habitants.Habitant q, double x, double y) {
+        double l = largeur(ui.g, q.nom(), police(12.8, true, 0)) + 16, x0 = Math.max(6, x - l / 2);
+        teinte(ui.g, 0, 0.75);
+        rect(ui.g, x0, y - 14, l, 20);
+        ui.texte(q.nom(), x0 + l / 2, y + 0.5, 12.8, true, q.couleur());
+    }
+    /** Sa réplique, au-dessus de lui ou à ses pieds : elle reste dans le camp, sans cacher ni le titre ni les boutons (quatre lignes au plus). */
+    private void bulle(Ui ui, Habitants.Habitant q, String texte, double x, double tete, double pieds) {
+        Graphics2D g = ui.g;
+        Font police = police(12, true, 0);
+        double l = 214, h = 25 + 15 * lignes(g, texte, l - 18, police), x0 = Monde.borner(x - 60, 8, ui.cx() - 123 - l), haut = ui.cy() - 141;
+        boolean dessous = tete - h - 8 < haut && pieds + 10 + h < ui.cy() + 95;
+        double y0 = dessous ? pieds + 10 : Math.max(haut, tete - h - 8), p = Monde.borner(x, x0 + 14, x0 + l - 14), base = dessous ? y0 + 1 : y0 + h - 1;
+        couleur(g, "#000000");
+        Path2D.Double pointe = new Path2D.Double();
+        pointe.moveTo(p - 8, base); pointe.lineTo(p + 8, base); pointe.lineTo(p, base + (dessous ? -9 : 9)); pointe.closePath();
+        g.fill(pointe);
+        rect(g, x0, y0, l, h);
+        rect(g, x0 + 2, y0 + 2, l - 4, h - 4, "#f4efe0");
+        rect(g, x0 + 2, y0 + 2, l - 4, 16, "#2a2a2a");
+        ui.gauche(q.nom(), x0 + 9, y0 + 14, 11.2, true, q.couleur());
+        paragraphe(g, texte, x0 + 9, y0 + 31, l - 18, 15, police, "#1a1a1a", -1);
     }
 
     /** Sous café, plus de difficulté à choisir : le chemin vers l'antidote. */

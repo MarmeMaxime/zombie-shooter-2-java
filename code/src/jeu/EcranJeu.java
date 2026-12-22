@@ -36,7 +36,7 @@ final class EcranJeu implements Ecran {
         Son.ambiance(scenario != null ? scenario.musique() : p.hardcore ? "hardcore" : "normal");
         if (scenario == null) return;
         scenario.dialogue = dialogue;
-        scenario.fin = mission != null ? this::bilan : this::quitter;
+        scenario.fin = scenario instanceof Entrainement ? this::quitter : this::bilan;
         if (mission != null) mission.fenetre = f;
         scenario.demarrer();
     }
@@ -64,7 +64,7 @@ final class EcranJeu implements Ecran {
         p.dessiner(g);
     }
 
-    /** La mission est finie, et tout a été raconté : son bilan. */
+    /** C'est fini, et tout a été raconté : le bilan. */
     private void bilan() { p.enCours = false; if (f.ecran() != this) f.montrer(this); finir(); }
     private void finir() {
         if (etat == Etat.FIN) return;
@@ -73,11 +73,11 @@ final class EcranJeu implements Ecran {
         if (mission != null && mission.victoire) {
             Campagne.debloquerPersos(true);
             if (!mission.battus.isEmpty()) record = "Record de la mission : " + String.join(" et ", mission.battus) + " !";
-        }
-        p.suivi.finPartie(); cranes = p.score / 10; Progres.plus("cranes", cranes); Progres.verifierSucces(); Sauvegarde.point("Fin de partie (" + p.joueur.perso.nom + ", score " + p.score + ")"); changer(Etat.FIN); Son.ambiance(""); }
+        } else if (mission == null && scenario != null) record = scenario.record();
+        p.suivi.finPartie(); cranes = sansRecompense() ? 0 : p.score / 10; Progres.plus("cranes", cranes); Progres.verifierSucces(); Sauvegarde.point("Fin de partie (" + p.joueur.perso.nom + ", score " + p.score + ")"); changer(Etat.FIN); Son.ambiance(""); }
 
     private void enregistrer() {
-        if (!p.suivi.actif || mission != null) return;   // (partie trichée ; une mission a ses propres records)
+        if (!p.suivi.actif || scenario != null) return;   // (partie trichée ; une mission ou les boss à la chaîne ont leurs propres records)
         boolean avait = Sauvegarde.nombre(cle("score"), 0) > 0;
         List<String> battus = new ArrayList<>();
         if (Sauvegarde.record(cle("score"), p.gagnes)) battus.add("score");
@@ -95,7 +95,8 @@ final class EcranJeu implements Ecran {
     /** Une mission déjà gagnée garde son bilan, même si on n'écoute pas la fin. */
     private void abandonner() { if (mission != null && mission.termine()) { dialogue.fermer(); Son.pause(false); bilan(); } else quitter(); }
     /** Rien à perdre : un seul clic suffit. */
-    private boolean sansRisque() { return scenario != null && (mission == null || mission.termine()); }
+    private boolean sansRisque() { return scenario != null && (scenario.termine() || scenario instanceof Entrainement || sansRecompense()); }
+    private boolean sansRecompense() { return scenario != null && scenario.sansRecompense(); }
     private void recommencer() { enregistrer(); rejouer(); }
 
     /* ---------- Commandes ---------- */
@@ -256,7 +257,7 @@ final class EcranJeu implements Ecran {
 
     /** Au milieu : la vague, l'objectif de la mission, ou le temps. */
     private void avancement(Ui ui, double debut, double fin) {
-        String temps = (int) p.temps / 60 + ":" + String.format("%02d", (int) p.temps % 60);
+        String temps = Campagne.duree((int) (scenario != null ? scenario.chrono() : p.temps));
         boolean alerte = false;
         String[] m = { temps, Ui.BLANC };
         if (modeVagues) {
@@ -265,11 +266,11 @@ final class EcranJeu implements Ecran {
             if (!reserve.isEmpty()) v.addAll(List.of(" ", Ui.BLANC));
             for (String icone : reserve) v.addAll(List.of(icone, ""));
             m = v.toArray(String[]::new);
-        } else if (mission != null && !mission.hud().isEmpty()) {
+        } else if (scenario != null && !scenario.hud().isEmpty()) {
             alerte = p.regle().alerte() && p.horloge % 0.6 < 0.3;
             String couleur = alerte ? ALERTE : Ui.OR;
-            m = new String[] { mission.hud(), couleur, " · " + temps, Ui.BLANC };
-            if (large(ui, TAILLE, m) + 16 > fin - debut) m = new String[] { mission.hud(), couleur };   // l'objectif d'abord
+            m = new String[] { scenario.hud(), couleur, " · " + temps, Ui.BLANC };
+            if (large(ui, TAILLE, m) + 16 > fin - debut) m = new String[] { scenario.hud(), couleur };   // l'objectif d'abord
         }
         double place = fin - debut - 16, l = large(ui, TAILLE, m), taille = l > place ? Math.floor(TAILLE * place / l * 4) / 4 : TAILLE;   // (trop de choses à dire : on écrit plus petit)
         l = large(ui, taille, m) + 16;
@@ -286,7 +287,7 @@ final class EcranJeu implements Ecran {
 
     /** Les infos de la console, dans le coin. */
     private void infos(Ui ui) {
-        String[] l = { Math.round(images) + " images/s", (modeVagues ? "vague " + p.vagues.numero : mission != null ? mission.id() : "classique") + " (" + p.regles() + ")", p.monstres.size() + " monstres",
+        String[] l = { Math.round(images) + " images/s", (modeVagues ? "vague " + p.vagues.numero : mission != null ? mission.id() : scenario != null ? scenario.getClass().getSimpleName() : "classique") + " (" + p.regles() + ")", p.monstres.size() + " monstres",
             String.format("%.1f s", p.temps), "perso : y " + Math.round(p.joueur.y), "vitesse " + Triche.fois() };
         Font police = new Font("Consolas", Font.PLAIN, 10);
         double large = 0;
@@ -300,9 +301,8 @@ final class EcranJeu implements Ecran {
         double t = p.ageBandeau / 2.4, a = t < 0.15 ? t / 0.15 : t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
         String[] lignes = Langue.traduire(p.bandeau).split("\n");
         for (int i = 0; i < lignes.length; i++) lignes[i] = Langue.fixe(lignes[i]);
-        double taille = mission != null ? 24 : 38.4, l = 0;
-        for (String s : lignes) l = Math.max(l, largeur(ui.g, s, police(taille, true, 6)));
-        if (l > ui.l - 40) taille = Math.floor(taille * (ui.l - 40) / l);
+        double taille = mission != null ? 24 : 38.4;
+        for (String s : lignes) while (taille > 12 && largeur(ui.g, s, police(taille, true, 6)) > ui.l - 40) taille = Math.ceil(taille) - 1;   // (l'espace entre les lettres, lui, ne rétrécit pas)
         AffineTransform avant = ui.g.getTransform();
         ui.grossir(0, ui.h * 0.38, ui.l, 44, t < 0.15 ? 1.6 - 0.6 * t / 0.15 : 1);
         alpha(ui.g, a);
@@ -383,13 +383,13 @@ final class EcranJeu implements Ecran {
     private void fin(Ui ui) {
         Graphics2D g = ui.g;
         ui.voile(50, 0, 0, 0.9);
-        boolean gagne = mission != null && mission.victoire, secrete = mission != null && mission.finSecrete;
-        Donnees suivante = gagne ? Campagne.suivante(mission.d) : null;
-        double y = ui.carte(740, suivante != null ? 364 : 312, mission != null ? mission.titreFin() : "VOUS ÊTES MORT", 34, 20.8, secrete ? "#b04aff" : gagne ? "#3ac060" : "#555555", secrete ? "#d08aff" : gagne ? "#7dff9a" : Ui.BLANC, Ui.BLANC);
+        boolean gagne = mission != null ? mission.victoire : scenario != null && scenario.victoire(), secrete = mission != null && mission.finSecrete;
+        Donnees suivante = gagne && mission != null ? Campagne.suivante(mission.d) : null;
+        double y = ui.carte(740, suivante != null ? 364 : 312, mission != null ? mission.titreFin() : scenario != null ? scenario.titreFin() : "VOUS ÊTES MORT", 34, 20.8, secrete ? "#b04aff" : gagne ? "#3ac060" : "#555555", secrete ? "#d08aff" : gagne ? "#7dff9a" : Ui.BLANC, Ui.BLANC);
         double x = ui.cx() - 348, m = x + 170;
-        if (mission != null) {
-            int n = lignes(g, mission.texteFin(), 340, police(13.6, false, 0));
-            paragraphe(g, mission.texteFin(), m, y + (n > 3 ? 60 : n > 2 ? 64 : 71), 340, n > 3 ? 14 : 17, police(n > 3 ? 12 : 13.6, false, 0), Ui.BLANC, 0);
+        if (scenario != null) {
+            int n = lignes(g, scenario.texteFin(), 340, police(13.6, false, 0));
+            paragraphe(g, scenario.texteFin(), m, y + (n > 3 ? 60 : n > 2 ? 64 : 71), 340, n > 3 ? 14 : 17, police(n > 3 ? 12 : 13.6, false, 0), Ui.BLANC, 0);
         } else {
             ui.texte("Les zombies ont envahi la zone.", m, y + 70, 15.2, false, Ui.BLANC);
             ui.texte("Votre mission s'arrête ici, soldat.", m, y + 90.5, 15.2, false, Ui.BLANC);
@@ -397,9 +397,10 @@ final class EcranJeu implements Ecran {
         double h = 85 + (modeVagues ? 24 : 0) + (record.isEmpty() ? 0 : 38), ligne = y + 159.5;
         arrondi(g, x, y + 108, 340, h, 8, "#666666");
         arrondi(g, x + 1, y + 109, 338, h - 2, 7, "#333333");
-        ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, "" + (int) p.temps, Ui.BLANC, " secondes", Ui.ROUGE);
+        if (scenario instanceof BossALaChaine b) ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, BossALaChaine.duree((int) Math.round(b.chrono() * 10)), Ui.BLANC);
+        else ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, "" + (int) p.temps, Ui.BLANC, " secondes", Ui.ROUGE);
         ui.morceaux(m, ligne, 16, false, "SCORE : ", "#aaaaaa", "" + p.score, Ui.BLANC);
-        ui.texte("CRÂNES GAGNÉS : +" + cranes + " 💀", m, ligne += 21, 14.4, true, "#ffb04a");
+        if (!sansRecompense()) ui.texte("CRÂNES GAGNÉS : +" + cranes + " 💀", m, ligne += 21, 14.4, true, "#ffb04a");
         if (modeVagues) {
             ui.emoji("vague", m - 100, (ligne += 24) - 4.5, 14.4);
             ui.texte("Vague atteinte : " + p.vagues.numero, m + 10, ligne, 14.4, true, "#8fc0ff");

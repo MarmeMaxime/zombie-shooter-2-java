@@ -291,6 +291,13 @@ final class Son {
         s = new double[FREQUENCE * 35 / 100];   // Kasane Teto : la fusée monte au lancer (le claquement est un fichier)
         ton(s, 900, 2600, 0, 0.32, 0.07, false); souffle(s, 0, 0.3, 0.025, 1);
         garder("fusee", s);
+        s = new double[FREQUENCE * 19 / 10];   // le train fantôme : deux coups de klaxon, puis son passage
+        for (double[] coup : new double[][] { { 0, 0.5 }, { 0.65, 1.1 } }) for (int f : new int[] { 311, 370, 466, 554 }) { ton(s, f, f * 0.985, coup[0], coup[1], 0.045, true); ton(s, f, f * 0.985, coup[0], coup[1], 0.05, false); }
+        garder("klaxonTrain", s);
+        s = new double[FREQUENCE * 22 / 10];
+        souffle(s, 0, 2.1, 0.5, 0.12);
+        for (int k = 0; k < 14; k++) for (double d : new double[] { 0, 0.055 }) { souffle(s, k * 0.14 + d, 0.05, 0.28, 0.5); ton(s, 92, 60, k * 0.14 + d, 0.07, 0.16, false); }
+        garder("train", s);
         for (int f : new int[] { 440, 660 }) { s = new double[FREQUENCE / 10]; ton(s, f, f, 0, 0.08, 0.04, true); garder("ton" + f, s); }
     }
     /** Le feu d'artifice de Kasane Teto : le claquement, juste après l'explosion, puis plein de petits plus aigus qui s'éteignent. */

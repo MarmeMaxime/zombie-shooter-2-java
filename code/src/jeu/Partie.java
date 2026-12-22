@@ -252,31 +252,42 @@ final class Partie {
         if (enMission()) scenario.dessinerSol(g);
         for (Cadavre c : cadavres) c.dessiner(g);
         if (scenario != null && !enMission()) scenario.dessinerSol(g);
-        for (Monstre z : monstres) {
-            if (z instanceof MagicalGirl m) m.dessinerAnnonce(g);
-            var droit = g.getTransform();
-            if (z.aLEnvers()) { g.translate(2 * z.x + z.taille, 0); g.scale(-1, 1); }
-            z.dessiner(g);
-            g.setTransform(droit);
-            if (z == boss || z.sousTerre()) continue;
-            if (z.pv < z.pvMax) { rect(g, z.x + 8, z.y - 6, z.taille - 16, 4, "#440000"); rect(g, z.x + 8, z.y - 6, (z.taille - 16) * z.pv / z.pvMax, 4, "#ff3333"); }
-            if (z.acclame > 0) confettis(g, z);
+        Surprises surprises = vagues == null ? null : vagues.surprises;
+        boolean derriere = surprises != null && surprises.derriere(joueur);   // (un train passe devant lui)
+        if (surprises != null) {
+            for (Monstre z : monstres) if (surprises.derriere(z)) dessiner(g, z);
+            if (derriere) joueur.dessiner(g, horloge);
+            surprises.dessinerTrain(g);
+            surprises.dessinerCaisse(g);
         }
+        for (Monstre z : monstres) if (surprises == null || !surprises.derriere(z)) dessiner(g, z);
         effets.dessiner(g);
         piste.dessiner(g);
         pluie.dessiner(g);
-        boolean enfume = fumee.surJoueur(joueur);
-        if (enfume) joueur.dessiner(g, horloge);
+        boolean enfume = derriere || fumee.surJoueur(joueur);
+        if (enfume && !derriere) joueur.dessiner(g, horloge);
         fumee.dessiner(g);
         if (vagues != null) vagues.dessinerBarricade(g);
         for (Boss.Attaque a : attaques) a.dessiner(g);
         tirs.dessiner(g);
         pouvoir.dessiner(g);
         if (!enfume) joueur.dessiner(g, horloge);
+        if (surprises != null) surprises.dessinerBrouillard(g);
         nuit.dessiner(g);
+        if (surprises != null) surprises.dessinerAlerte(g);
         if (scenario != null) scenario.dessinerDessus(g);
         pouvoir.dessinerFlash(g);
         if (Triche.contacts) Triche.dessinerContacts(g, this);
+    }
+    private void dessiner(Graphics2D g, Monstre z) {
+        if (z instanceof MagicalGirl m) m.dessinerAnnonce(g);
+        var droit = g.getTransform();
+        if (z.aLEnvers()) { g.translate(2 * z.x + z.taille, 0); g.scale(-1, 1); }
+        z.dessiner(g);
+        g.setTransform(droit);
+        if (z == boss || z.sousTerre()) return;
+        if (z.pv < z.pvMax) { rect(g, z.x + 8, z.y - 6, z.taille - 16, 4, "#440000"); rect(g, z.x + 8, z.y - 6, (z.taille - 16) * z.pv / z.pvMax, 4, "#ff3333"); }
+        if (z.acclame > 0) confettis(g, z);
     }
     private static void confettis(Graphics2D g, Monstre z) {
         String[] couleurs = { "#ffe060", "#e84a7a", "#5ac8e0", "#f4f0e0" };

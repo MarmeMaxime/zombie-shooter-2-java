@@ -64,7 +64,8 @@ class Options extends EcranListe {
         bascule(ui, "Secousses et flashs : ", Confort.reduit, "réduits", "normaux", x, y += 34, l, () -> { Confort.reduit = !Confort.reduit; Sauvegarde.ecrire("confort", Confort.reduit); });
         bascule(ui, "Mises à jour automatiques : ", MiseAJour.actives, "activées", "coupées", x, y += 34, l, MiseAJour::basculer);
         ui.texte(MiseAJour.etat(), ui.cx(), y += 43, 11.2, false, "#888888");
-        ui.bouton("Quoi de neuf ?", x + 16, y += 12, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new QuoiDeNeuf(f, this)));
+        MiseAJour.barre(ui, x + 16, y + 5, l - 32, 4);
+        ui.bouton("Quoi de neuf ?", x + 16, y += 16, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new QuoiDeNeuf(f, this)));
         ui.bouton("Signaler un problème", x + 22 + (l - 38) / 2, y, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
 
         sousTitre(ui, "TOUCHES", y += 54);

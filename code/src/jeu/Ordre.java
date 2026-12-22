@@ -199,6 +199,13 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
             if (p.vagues == null) throw non("Seulement en mode Vagues.");
             p.vagues.toutDonner();
             return "Gilet, trousse, munitions et barricade."; }),
+        triche("surprise", "[nom]", "Un événement surprise du mode Vagues : train, caisse, brouillard", (c, a) -> {
+            Surprises.Sorte s = Arrays.stream(Surprises.Sorte.values()).filter(x -> x.name().equalsIgnoreCase(mot(a))).findFirst().orElseThrow(() -> non("Au choix : train, caisse, brouillard."));
+            Partie p = partie(c);
+            if (p.vagues == null) throw non("Seulement en mode Vagues.");
+            if (!p.vagues.surprises.lancer(s)) throw non("Pas de voie libre ici : il faut des rails, sans barricade dessus.");
+            c.jeu().repartir();
+            return ""; }),
         triche("espece", "[monstre]", "Une seule espèce de monstre vient (sans nom : tout le monde). Par exemple : espece tank", (c, a) -> {
             Triche.seul = a.length == 0 ? null : monstre(a[0], false);
             return Triche.seul == null ? "Tout le monde revient." : "Seulement : " + Triche.seul.id() + "."; }),
@@ -213,6 +220,8 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
             pasSousCafe();
             c.f.difficulte(a.length > 0 ? a[0].equals("hardcore") : !c.f.hardcore);
             if (c.jeu() != null && c.jeu().partie().scenario instanceof Mission m) c.partir(() -> Campagne.lancer(c.f, m.id(), m.perso));
+            else if (c.jeu() != null && c.jeu().partie().scenario instanceof BossALaChaine) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new BossALaChaine(c.f.perso, c.f.hardcore, false))));
+            else if (c.jeu() != null && c.jeu().partie().scenario instanceof SurMesure) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new SurMesure(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null) c.lancer(c.jeu().partie().vagues != null);
             return "Difficulté : " + c.f.regles() + "."; }),
         triche("vitesse", "[nombre]", "Accélérer ou ralentir le jeu, de 0.1 à 10 (1 ou rien : normal)", (c, a) -> {

@@ -75,10 +75,12 @@ final class Vagues {
     private double chrono, ralenti = 1;
     private boolean enRepit;
     private Theme dernierTheme;
+    final Surprises surprises;
     private double murX, murHaut, murBas, murPv;
 
     Vagues(Partie p) {
         this.p = p;
+        surprises = new Surprises(p);
         elan = new Amelioration("elan", "Élan", "Chaque vague commence avec 20\u00a0% de jauge ★ en plus.", 60, 1.6, 3, 0.2, e -> { });
         ameliorations = List.of(
             new Amelioration("cadence", "Cadence de tir", "Tu tires plus souvent (+11\u00a0%).", 80, 1.7, 5, 0.9, e -> p.joueur.cadence *= e),
@@ -167,6 +169,7 @@ final class Vagues {
         p.nuit.regler(plan.nuit, decor().equals("metro"));
         p.joueur.incendiaire = false;
         sortirObjets();
+        surprises.preparer(numero, plan.boss, plan.nuit);
         if (elan.niveau > 0) p.pouvoir.remplir((int) Math.round(p.pouvoir.requis() * 0.2 * elan.niveau));
         String lieu = numero > 1 && numero % 5 == 1 ? switch (decor()) { case "ville" -> " · LA VILLE"; case "metro" -> " · LE MÉTRO"; default -> " · LE DÉSERT"; } : "";
         p.bandeau("VAGUE " + numero + lieu + (plan.annonce().isEmpty() ? "" : " · " + plan.annonce()));
@@ -205,7 +208,8 @@ final class Vagues {
             else { groupes.poll(); chrono = -Math.max(1, 1.8 - 0.05 * numero); enRepit = true; }
         }
         cogner(dt);
-        if (groupes.isEmpty() && p.monstres.isEmpty() && p.enCours) terminer();
+        surprises.maj(dt);
+        if (groupes.isEmpty() && p.monstres.isEmpty() && p.enCours && !surprises.trainLa()) terminer();
     }
 
     boolean battu;   // le record de vague est tombé pendant cette partie
@@ -213,6 +217,8 @@ final class Vagues {
         boutique = true;
         p.joueur.incendiaire = false;
         p.joueur.relacher();
+        surprises.ramasser();
+        surprises.arreter();
         Son.effet("succes");
         battu |= numero > Progres.compte(Sauvegarde.cle(p.joueur.perso, p.regles(), true, "vague"));
         p.suivi.vagueTerminee(numero);
@@ -274,6 +280,8 @@ final class Vagues {
         murPv -= coups * dt;
         if (murPv <= 0) { murPv = 0; Son.effet("explosion"); }
     }
+    /** Une barricade tient-elle debout là, entre ces deux hauteurs de pieds ? */
+    boolean barre(double haut, double bas) { return murPv > 0 && murHaut + 30 < bas && murBas + 30 > haut; }
     void dessinerBarricade(Graphics2D g) {
         if (murPv <= 0) return;
         double y0 = murHaut + 26, y1 = murBas + 40, usure = 1 - murPv / 25;

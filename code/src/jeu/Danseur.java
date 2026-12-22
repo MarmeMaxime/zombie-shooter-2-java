@@ -21,7 +21,7 @@ class Danseur extends Monstre {
     @Override void apparait() { Son.effet("danseur"); }
     @Override void maj(double dt) {
         reste -= dt;
-        if (reste <= 0 && (etat != Etat.GLISSE || x < Monde.largeur - taille * 1.5)) {   // il attend d'être bien en vue
+        if (reste <= 0 && (etat != Etat.GLISSE || x < Monde.largeur * 0.55)) {   // il attend d'être à portée de tous les fusils
             etat = switch (etat) { case GLISSE -> Etat.TOUR; case TOUR -> Etat.POSE; case POSE -> Etat.GLISSE; };
             reste = switch (etat) { case GLISSE -> GLISSE; case TOUR -> TOUR; case POSE -> POSE; };
             if (etat == Etat.POSE) Son.effet("pose");

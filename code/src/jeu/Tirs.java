@@ -81,6 +81,10 @@ final class Tirs {
             double mur = p.regle().obstacle(trajet);
             if (!Double.isNaN(mur) && (cible == null || cible.x > mur)) { t.x = mur - t.l; exploser(t.x + 5, t.y + 5, t.degats, t.tir); return false; }
         }
+        if (p.vagues != null && p.vagues.surprises.tiree(trajet, cible)) {   // la caisse larguée
+            if (t.sorte == Sorte.GRENADE) exploser(t.x + 5, t.y + 5, t.degats, t.tir);
+            return false;
+        }
         if (cible != null) {
             switch (t.sorte) {
                 case GRENADE -> exploser(t.x + 5, t.y + 5, t.degats, t.tir);
@@ -102,6 +106,7 @@ final class Tirs {
     void exploser(double x, double y, double degats, int tir, boolean duCiel) {
         double rayon = RAYON * p.regle().souffle();
         p.regle().explosion(x, y, rayon, duCiel);
+        if (p.vagues != null) p.vagues.surprises.souffle(x, y, rayon);
         for (Monstre z : List.copyOf(p.monstres)) {
             if (!duCiel && p.regle().protege(x, y, z)) continue;
             Boite b = z.boite();

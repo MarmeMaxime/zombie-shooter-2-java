@@ -4,6 +4,6 @@ package jeu;
 class Pompe implements Arme {
     @Override public void tirer(Tirs tirs, Joueur j) {
         Son.effet("pompe");
-        for (int i = -2; i <= 2; i++) tirs.creer(j, Tirs.Sorte.PLOMB, 900, Math.toRadians(i * 5), 7, 4, 1).portee = 460;
+        for (int i = -2; i <= 2; i++) tirs.creer(j, Tirs.Sorte.PLOMB, 900, Math.toRadians(i * 5), 7, 4, 1).portee = 420;
     }
 }

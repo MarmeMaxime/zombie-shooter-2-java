@@ -1,4 +1,11 @@
 [
+  { "version": "1.1.2", "textes": [
+    "Deux nouveaux modes : les quatre boss à la chaîne, contre la montre, et la partie sur mesure, avec les monstres de ton choix.",
+    "Des surprises en mode Vagues : un train fantôme qui écrase tout sur les rails (toi aussi), des caisses larguées et du brouillard.",
+    "Le camp du menu est vivant : tes personnages débloqués s'y promènent. Clique dessus, ils ont des choses à dire.",
+    "Quand une nouvelle version arrive, le menu montre maintenant son téléchargement.",
+    "Brutus a perdu un peu de muscle : son fusil à pompe tire moins loin."
+  ] },
   { "version": "1.1.1", "textes": [
     "Nouvelle barre du haut : tes vies en cœurs, une vraie jauge pour le pouvoir, et l'objectif lisible sur tous les décors.",
     "Mira et Lassie sont redessinées, et la tenue Teto de Mira est toute neuve, avec son propre pouvoir animé.",

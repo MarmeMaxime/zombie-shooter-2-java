@@ -1,0 +1,41 @@
+{
+  "sergent": [
+    { "dit": "Repos, Soldat. Enfin, pas trop longtemps." },
+    { "dit": "Touche à tout ce que tu veux. Sauf à ma cafetière." },
+    { "dit": "J'ai demandé des renforts. On m'a envoyé un formulaire." },
+    { "dit": "Ce mur tient depuis six mois. Ne t'appuie pas dessus." },
+    { "dit": "Ce cigare ? C'est le même depuis le début. Je l'économise." },
+    { "apres": "c4m5", "dit": "On a de la lumière, maintenant. Je vois enfin ce que je mange. Je regrette." }
+  ],
+  "soldat": [
+    { "dit": "…" },
+    { "dit": "… (hoche la tête)" },
+    { "dit": "… (recompte ses balles)" },
+    { "dit": "… (regarde le mur)" },
+    { "dit": "… (te tend une boîte de conserve)" }
+  ],
+  "brutus": [
+    { "dit": "Mon fusil à pompe ? Une balle par seconde. Le reste du temps, je souris." },
+    { "dit": "J'étais déménageur. Rien de cassé. Presque rien. Bon, un piano." },
+    { "dit": "J'ai voulu aider à ranger le camp. On m'a demandé d'arrêter." },
+    { "dit": "Chef Cigare dit que je parle trop. Il ne m'a jamais entendu au petit-déjeuner." },
+    { "dit": "Si tu as un meuble à descendre, je suis ton homme. Évite les étages." },
+    { "apres": "c2m5", "dit": "Gégé me doit une revanche. Ou c'est moi. On ne sait plus." }
+  ],
+  "mira": [
+    { "dit": "Ne marche pas là. Ni là. Là, ça va." },
+    { "dit": "Le Sergent a caché mes allumettes. Il est mignon." },
+    { "dit": "Je suis très calme. C'est la mèche qui est courte." },
+    { "dit": "Ma tente est à l'écart. Ce n'est pas moi qui ai choisi." },
+    { "dit": "J'ai compté mes bombes ce matin. Il en manque une. Ne panique pas." },
+    { "apres": "c4m5", "dit": "Lassie fait la foudre, moi le tonnerre. On devrait monter un groupe." }
+  ],
+  "lassie": [
+    { "dit": "Non, je ne recharge pas les téléphones. … Bon, donne." },
+    { "dit": "Ne me caresse pas. C'est pour toi que je dis ça." },
+    { "dit": "Le premier qui me lance un bâton prend dix mille volts." },
+    { "dit": "J'ai dormi près du générateur. On s'est très bien entendus." },
+    { "dit": "L'humidité, c'est l'enfer. Je double de volume." },
+    { "apres": "c4m5", "dit": "Odette m'a prêtée. Personne n'a parlé de me rendre." }
+  ]
+}

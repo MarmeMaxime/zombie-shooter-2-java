@@ -64,6 +64,8 @@ final class Nuit {
             if (z instanceof Infirmier i && i.soin > 0) eclairer(g, z.cx(), z.cy(), 90, 0.7);
             if (z instanceof Mineur m && m.marche()) eclairer(g, z.x + m.lampe()[0], z.y + m.lampe()[1], 34, 0.6);
         }
+        double[] phare = p.vagues == null ? null : p.vagues.surprises.phare();
+        if (phare != null) eclairer(g, phare[0], phare[1], 150, 0.9);
         g.dispose();
         image(ecran, voile, 0, 0, Monde.largeur, Monde.HAUTEUR);
         alpha(ecran, niveau);

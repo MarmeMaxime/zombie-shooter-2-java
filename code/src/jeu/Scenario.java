@@ -32,6 +32,16 @@ abstract class Scenario {
     boolean finale() { return false; }
     /** Un coup reçu ne coûte pas de vie. */
     boolean sansDanger() { return false; }
+    /** Il est allé au bout : son écran de fin est une victoire. */
+    boolean victoire() { return false; }
+    /** Une partie pour s'amuser : ni crânes, ni records. */
+    boolean sansRecompense() { return false; }
+    /** Le temps à montrer. */
+    double chrono() { return p.temps; }
+    String titreFin() { return "VOUS ÊTES MORT"; }
+    String texteFin() { return ""; }
+    /** Le record battu, à annoncer à la fin (vide : aucun). */
+    String record() { return ""; }
     /** Dans la barre du haut. */
     String hud() { return ""; }
 

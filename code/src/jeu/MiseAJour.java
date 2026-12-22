@@ -1,5 +1,6 @@
 package jeu;
 
+import static jeu.Dessin.*;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,14 @@ final class MiseAJour {
     private static final Pattern NUMERO = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){1,3}"), NOM = Pattern.compile("[a-z0-9-]+\\.jar"), EMPREINTE = Pattern.compile("[0-9a-f]{64}");
     private static final long TAILLE_MAX = 500_000_000;
 
+    /** Une nouvelle version est là : ce qui en est arrivé (en %), et si elle attend le prochain lancement. */
+    record Avancee(String version, int pour, boolean prete) { }
+
     static boolean actives = true;
+    static volatile Avancee avancee;             // null : rien de neuf
+    private static String annoncee = "";          // ce que le bandeau doré a déjà dit
+    private static double vu;                    // la barre avance doucement vers le vrai pourcentage, sans jamais le dépasser
+    private static long derniere;
     private static volatile String etat = "";
     private static boolean demarre;
     private static Thread fil;
@@ -56,11 +64,44 @@ final class MiseAJour {
         if (fil != null && fil.isAlive()) return;
         fil = new Thread(() -> {
             try { etat = comparer(); }
-            catch (IOException | RuntimeException e) { System.err.println("Mise à jour : " + e); etat = " · recherche impossible pour l'instant"; }
+            catch (IOException | RuntimeException e) { avancee = null; System.err.println("Mise à jour : " + e); etat = " · recherche impossible pour l'instant"; }
         }, "mise à jour");
         fil.setDaemon(true);
         fil.setPriority(Thread.MIN_PRIORITY);
         fil.start();
+    }
+
+    /* ---------- Ce que le joueur en voit ---------- */
+    /** À chaque image : prévient quand elle arrive, puis quand elle est prête ; dans le menu, un panneau montre où elle en est. */
+    static void dessiner(Ui ui, boolean menu) {
+        Avancee a = avancee;
+        long t = System.nanoTime();
+        double dt = Math.min(0.05, (t - derniere) / 1e9);
+        derniere = t;
+        if (a == null) { vu = 0; return; }
+        vu = Math.min(a.pour, vu + 60 * dt);
+        boolean prete = a.prete && vu >= 100;
+        String dire = a.version + (prete ? " prête" : " arrive");
+        if (!annoncee.equals(dire)) {
+            annoncee = dire;
+            Progres.annoncer(prete ? "✅ Mise à jour " + a.version + " prête : relance le jeu pour l'installer" : "⬇ Mise à jour " + a.version + " : elle se télécharge pendant que tu joues");
+        }
+        if (!menu) return;
+        double x = 12, y = ui.h - 54, l = 188;
+        teinte(ui.g, 0x0C0A0E, 0.8);
+        rect(ui.g, x, y, l, 42);
+        ui.cadre(x, y, l, 42, 1.5, prete ? "#7dff6a" : Ui.OR);
+        ui.gauche("Mise à jour " + a.version, x + 9, y + 15, 11.5, true, prete ? "#7dff6a" : Ui.OR);
+        if (!prete) ui.droite((int) vu + " %", x + l - 9, y + 15, 11.5, true, Ui.BLANC);
+        barre(ui, x + 9, y + 20, l - 18, 7);
+        ui.gauche(prete ? "Prête : relance le jeu" : "Téléchargement en cours…", x + 9, y + 37, 9.5, false, "#cccccc");
+    }
+    /** La barre de chargement (rien, si aucune version n'arrive). */
+    static void barre(Ui ui, double x, double y, double l, double h) {
+        Avancee a = avancee;
+        if (a == null) return;
+        rect(ui.g, x, y, l, h, "#3a3640");
+        rect(ui.g, x, y, l * vu / 100, h, a.prete && vu >= 100 ? "#4fbf3f" : Ui.OR);
     }
 
     private static String comparer() throws IOException {
@@ -83,6 +124,7 @@ final class MiseAJour {
         ranger(d, ici, neuve);
         paquets.removeIf(p -> p.present(range));
         long total = paquets.stream().mapToLong(Paquet::taille).sum(), fait = 0;
+        avancee = new Avancee(v, 0, false);
         for (Paquet p : paquets) { telecharger(p, range, v, fait, total); fait += p.taille; }
 
         // Tout est là et vérifié. Dans cet ordre, une coupure ne casse rien : le lanceur lit version.properties en dernier
@@ -101,7 +143,7 @@ final class MiseAJour {
             for (Path f : fichiers) if (!utiles.contains(f.getFileName().toString().replace(".part", ""))) Files.deleteIfExists(f);
         }
     }
-    private static String attend(String v) { return " · la " + v + " s'installera au prochain lancement"; }
+    private static String attend(String v) { avancee = new Avancee(v, 100, true); return " · la " + v + " s'installera au prochain lancement"; }
     private static void ecrire(Path fichier, Properties p) throws IOException {
         Path neuf = fichier.resolveSibling(fichier.getFileName() + ".tmp");
         Sauvegarde.ecrireDans(neuf, p);
@@ -155,7 +197,9 @@ final class MiseAJour {
                     if (!actives) throw new IOException("mises à jour coupées");
                     if ((recu += n) > p.taille) break;
                     f.write(bloc, 0, n);
-                    etat = " · la " + v + " arrive : " + (avant + recu) * 100 / Math.max(1, total) + " %";
+                    int pour = (int) ((avant + recu) * 100 / Math.max(1, total));
+                    etat = " · la " + v + " arrive : " + pour + " %";
+                    avancee = new Avancee(v, pour, false);
                 }
             }
             if (recu < p.taille) throw new IOException("téléchargement coupé");

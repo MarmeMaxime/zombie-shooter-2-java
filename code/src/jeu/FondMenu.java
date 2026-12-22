@@ -7,7 +7,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Derrière les menus : le camp, le Sergent, le feu, et le perso choisi qui abat les zombies qui arrivent. */
+/** Derrière les menus : le camp et ses habitants, le feu, et le perso choisi qui abat les zombies qui arrivent. */
 final class FondMenu {
     private static final Espece[] ARRIVANTS = { Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.TANK, Espece.JOGGEUR, Espece.EMEUTE, Espece.PONDEUSE, Espece.INFIRMIER };
 
@@ -15,6 +15,7 @@ final class FondMenu {
 
     private final List<Passant> passants = new ArrayList<>();
     private final List<double[]> balles = new ArrayList<>();
+    final Habitants habitants = new Habitants();
     private double t, arrivee, y = 200, recharge = 1, tir;
 
     FondMenu() { for (int i = 0; i < 3; i++) { arriver(); passants.get(i).x = Monde.largeur * (0.5 + i * 0.2); } }
@@ -48,11 +49,12 @@ final class FondMenu {
             return b[0] > Monde.largeur;
         });
 
+        habitants.maj(dt, perso);
         AffineTransform avant = g.getTransform();
         Decors.camp(g, Monde.largeur, Campagne.etape());
         Decors.feu(g, t);
+        habitants.dessiner(g, t);
         Decors.poser(g, Decors.JEEP, Decors.JEEP_X, Decors.JEEP_Y);
-        Decors.sergent(g, 150, 120, t, false, false);
         g.setTransform(avant);
         for (Passant z : passants) {
             BufferedImage img = z.e.marche[(int) (z.temps / z.e.dureeImage) % z.e.marche.length];
