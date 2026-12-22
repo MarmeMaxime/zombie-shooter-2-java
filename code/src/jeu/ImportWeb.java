@@ -20,7 +20,7 @@ final class ImportWeb {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> objet(Object o) { return o instanceof Map<?, ?> m ? (Map<String, Object>) m : Map.of(); }
     private static List<String> textes(Object o) { return o instanceof List<?> l ? l.stream().filter(x -> x instanceof String s && !s.contains(",")).map(String::valueOf).toList() : List.of(); }
-    private void nombre(String cle, Object v) { if (v instanceof Double d && d >= 0 && d < 1e9) p.setProperty(cle, "" + (int) (double) d); }
+    private void nombre(String cle, Object v) { if (v instanceof Double d && d >= 0) p.setProperty(cle, "" + (int) (double) d); }
     private void vrai(String cle, Object v) { if (v instanceof Boolean b ? b : v instanceof Double d && d > 0) p.setProperty(cle, v instanceof Double d ? "" + (int) (double) d : "1"); }
     private void liste(String cle, List<String> l) { if (!l.isEmpty()) p.setProperty(cle, String.join(",", new LinkedHashSet<>(l))); }
     private static String espece(String type) { return type.equals("boss") ? "mastodonte" : type; }

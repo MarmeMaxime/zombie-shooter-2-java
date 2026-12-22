@@ -15,7 +15,10 @@ class EcranSauvegarde extends EcranListe {
 
     private static String resume(Properties d) {
         String tenues = d.getProperty("tenues", "");
-        return d.getProperty("cranes", "0") + " 💀 · " + (tenues.isEmpty() ? 0 : tenues.split(",").length) + " skin(s) · " + d.getProperty("ouvertes", "0") + " caisse(s) ouverte(s)";
+        return nombre(d, "cranes") + " 💀 · " + (tenues.isEmpty() ? 0 : tenues.split(",").length) + " skin(s) · " + nombre(d, "ouvertes") + " caisse(s) ouverte(s)";
+    }
+    private static String nombre(Properties d, String cle) {
+        try { return EcranStats.nombre(Integer.parseInt(d.getProperty(cle, "0"))); } catch (NumberFormatException e) { return "0"; }
     }
     private void dire(String t, boolean bien) { message = t; couleur = bien ? "#3cff7a" : Ui.ROUGE; }
     private void demander(String q, Runnable r) { question = q; oui = r; f.ui.changerEcran(); }
@@ -58,7 +61,8 @@ class EcranSauvegarde extends EcranListe {
             return;
         }
         double y = ui.carte(640, 385, "SAUVEGARDE", 41);
-        ui.texte("Actuellement : " + resume(Sauvegarde.copie()), ui.cx(), y + 70, 14.4, true, "#ffb04a");
+        String etat = "Actuellement : " + resume(Sauvegarde.copie());
+        ui.texte(etat, ui.cx(), y + 70, Math.min(14.4, 14.4 * 600 / largeur(ui.g, etat, police(14.4, true, 0))), true, "#ffb04a");
         ui.bouton("TÉLÉCHARGER", x, y + 84.7, 296, 40, 14.4, Ui.Style.CONTOUR, this::telecharger);
         ui.bouton("IMPORTER", x + 304, y + 84.7, 296, 40, 14.4, Ui.Style.CONTOUR, this::importer);
         ui.texte(message, ui.cx(), y + 142, 11.5, false, couleur);

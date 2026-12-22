@@ -56,6 +56,6 @@ class Fossoyeur extends Boss {
     @Override double vitesseDuMoment() { return avanceJusquaSaPlace(45, 28); }
     @Override BufferedImage[] images() { return lancer > 0 ? LANCER : espece.marche; }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 50, "#5a4026", "#2f2b38", "#9aa6a0"); }
-    @Override int[][] yeux() { return lancer > 0 && etape == 1 ? new int[0][] : oeil(55, 29 + (lancer > 0 || etape % 4 < 2 ? 0 : 2)); }
+    @Override int[][] yeux() { return oeil(55, 29 + (lancer > 0 || etape % 4 < 2 ? 0 : 2)); }
     @Override void dessiner(Graphics2D g) { if (age >= 45) rougeoyer(g, "#ff3a3a"); super.dessiner(g); }
 }

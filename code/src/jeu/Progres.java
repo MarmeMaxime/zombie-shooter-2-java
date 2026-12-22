@@ -12,7 +12,7 @@ final class Progres {
     static String cle(Perso p, String quoi) { return "perso." + p.name().toLowerCase() + "." + quoi; }
     static int compte(String quoi) { return Sauvegarde.nombre(quoi, 0); }
     static int compte(Perso p, String quoi) { return compte(cle(p, quoi)); }
-    static void plus(String quoi, int combien) { Sauvegarde.poser(quoi, Math.max(0, compte(quoi) + combien)); }
+    static void plus(String quoi, int combien) { Sauvegarde.poser(quoi, (int) Monde.borner((double) compte(quoi) + combien, 0, Integer.MAX_VALUE)); }   // (un trop grand nombre ne repart pas de zéro)
     static void auMoins(String quoi, int valeur) { if (valeur > compte(quoi)) Sauvegarde.poser(quoi, valeur); }
     static int meilleur(String quoi) { return Math.max(compte(quoi + ".normal"), compte(quoi + ".hardcore")); }
     static int meilleur(Perso p, String quoi) { return meilleur(cle(p, quoi)); }

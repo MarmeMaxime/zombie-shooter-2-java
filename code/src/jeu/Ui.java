@@ -27,6 +27,8 @@ final class Ui {
     private boolean clavier;          // le focus ne se voit que si on navigue au clavier
     private Boite masque;             // la partie visible de la liste en cours (null hors des listes)
     private int debutListe;
+    private Boite barre, curseur;     // la barre de défilement de la liste, et ce qu'on y attrape (null : rien à faire défiler)
+    private double prise = -1;        // où la souris tient le curseur ; négatif : elle ne le tient pas
     private boolean suivre;           // on vient de bouger au clavier : la liste doit montrer le bouton choisi
 
     void commencer(Graphics2D g, int largeurEcran, int hauteurEcran) {
@@ -35,12 +37,12 @@ final class Ui {
         l = largeurEcran / echelle;
         h = hauteurEcran / echelle;
         reduction = 1;
-        masque = null;
+        masque = barre = null;
         g.scale(echelle, echelle);
         origine = g.getTransform();
         boutons = new ArrayList<>();
     }
-    void changerEcran() { focus = -1; parDefaut = 0; glisse = -1; suivre = false; boutons = new ArrayList<>(); }
+    void changerEcran() { focus = -1; parDefaut = 0; glisse = -1; prise = -1; barre = null; suivre = false; boutons = new ArrayList<>(); }
     double cx() { return l / 2; }
     double cy() { return h / 2; }
 
@@ -49,6 +51,10 @@ final class Ui {
     /** Rend false si le clic est tombé à côté de tous les boutons. */
     boolean clic(int x, int y) {
         souris(x, y);
+        if (barre != null && sous(barre)) {   // à côté du curseur, il vient sous la souris
+            prise = sous(new Boite(barre.x(), curseur.y(), barre.l(), curseur.h())) ? sourisY - curseur.y() : curseur.h() / 2;
+            return true;
+        }
         int i = vise();
         if (i < 0) return false;
         focus = i;
@@ -80,6 +86,9 @@ final class Ui {
         sourisY = sy;
         return new int[] { vus, rates };
     }
+    /** La barre de défilement affichée et son curseur (pour les essais). */
+    Boite barre() { return barre; }
+    Boite curseur() { return curseur; }
     void dehors(Ecran e) { e.clic(sourisX, sourisY); }
     void glisser(int x, int y) {
         souris(x, y);
@@ -87,7 +96,7 @@ final class Ui {
         Bouton b = boutons.get(glisse);
         regler(b, (sourisX - b.zone.x()) / b.zone.l());
     }
-    void lacher() { glisse = -1; }
+    void lacher() { glisse = -1; prise = -1; }
     private static void regler(Bouton b, double v) { b.reglage.accept(Math.round(Monde.borner(v, 0, 1) * 20) / 20.0); }
     private boolean sous(Boite b, Boite masque) { return sous(b) && (masque == null || sous(masque)); }
     private boolean sous(Boite b) { return sourisX >= b.x() && sourisX < b.x() + b.l() && sourisY >= b.y() && sourisY < b.y() + b.h(); }
@@ -204,14 +213,18 @@ final class Ui {
             else if (b.y() + b.h() > masque.y() + masque.h()) defile += (b.y() + b.h() - masque.y() - masque.h()) / reduction;
         }
         suivre = false;
-        defile = Monde.borner(defile, 0, Math.max(0, contenu - hauteur));
+        double h = Math.max(20, hauteur * hauteur / contenu), trop = contenu - hauteur;
+        if (prise >= 0 && trop > 0) defile = ((sourisY - prise - masque.y()) / reduction) / (hauteur - h) * trop;
+        defile = Monde.borner(defile, 0, Math.max(0, trop));
         g.setClip(decoupe);
-        masque = null;
-        if (contenu > hauteur) {
-            double h = Math.max(20, hauteur * hauteur / contenu);
+        if (trop > 0) {
+            double haut = (hauteur - h) * defile / trop;
+            barre = new Boite(masque.x() + masque.l() - 8 * reduction, masque.y(), 12 * reduction, masque.h());   // un peu plus large que le dessin : plus facile à attraper
+            curseur = new Boite(barre.x(), masque.y() + haut * reduction, barre.l(), h * reduction);
             rect(g, droite - 6, y, 6, hauteur, "#2a2a2a");
-            arrondi(g, droite - 6, y + (hauteur - h) * defile / (contenu - hauteur), 6, h, 3, "#999999");
+            arrondi(g, droite - 6, y + haut, 6, h, 3, prise >= 0 ? "#ffffff" : !clavier && sous(curseur) ? "#cccccc" : "#999999");
         }
+        masque = null;
         return defile;
     }
     /** Le point rouge des nouveautés, sur le coin d'un bouton. */

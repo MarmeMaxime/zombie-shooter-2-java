@@ -157,14 +157,16 @@ class EcranCaisses extends Menu {
         boolean reserve = Caisse.cafeOuvert() || Vertige.sousCafe();   // (l'antidote reste toujours à portée)
         languette(ui, "Caisse douteuse", "caisse", x, y + 33, 158.9, !cafe, reserve, () -> onglet(false));
         if (reserve) languette(ui, "Réserve du torréfacteur", "sac", x + 165, y + 33, 215, cafe, true, () -> onglet(true));
-        double droite = x + 598;
+        // Les soldes, à droite des onglets : écrits plus petit si leurs nombres sont trop longs
+        double droite = x + 598, place = droite - (reserve ? x + 390 : x + 170) - (reserve ? 40 : 0);
+        String solde = EcranStats.nombre(cranes) + " 💀", grains = reserve ? EcranStats.nombre(Progres.compte("grains")) : "";
+        double t = Math.min(16, 16 * place / (largeur(g, solde, police(16, true, 0)) + largeur(g, grains, police(16, true, 0))));
         if (reserve) {
             image(g, Images.une("boutique/grain"), droite - 18, y + 41, 17.5, 16);
-            String grains = EcranStats.nombre(Progres.compte("grains"));
-            ui.droite(grains, droite - 23, y + 55, 16, true, "#ffb04a");
-            droite -= 40 + largeur(g, grains, police(16, true, 0));
+            ui.droite(grains, droite - 23, y + 55, t, true, "#ffb04a");
+            droite -= 40 + largeur(g, grains, police(t, true, 0));
         }
-        ui.droite(EcranStats.nombre(cranes) + " 💀", droite, y + 55, 16, true, "#ffb04a");
+        ui.droite(solde, droite, y + 55, t, true, "#ffb04a");
         if (cafe) reserve(ui, x, y, cranes); else caisse(ui, x, y, cranes);
 
         double q = tourne || meilleur == null ? 1 : age / new double[] { 0.5, 0.7, 0.9, 1.4, 1.8, 1.8 }[niveau];
