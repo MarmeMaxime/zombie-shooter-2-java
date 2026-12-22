@@ -46,6 +46,6 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
 - `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
 - `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).
-- `Son`, `DecodeurMp3` : le mélangeur, et les MP3 décodés par Windows (le jeu ne marche donc que sous Windows).
-- `code/outils` (pas dans le dépôt) : tire l'histoire et les traductions de la version navigateur, si elles changent là-bas.
+- `Son`, `DecodeurMp3` : le mélangeur, et notre propre décodeur MP3 (tout en Java, sans rien demander à Windows).
+- `code/outils` (pas dans le dépôt) : fabrique les images du jeu (sprites, tenues, décors, émojis) à partir de leur dessin en code.
 - `code/tests/jeu` (pas dans le dépôt) : des robots qui jouent des parties et toute la campagne, et des essais de chaque écran.

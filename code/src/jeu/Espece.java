@@ -2,7 +2,7 @@ package jeu;
 
 import java.awt.image.BufferedImage;
 
-/** Toutes les espèces de monstres et leurs réglages (mêmes nombres que fichierJs/donnees/config.js).
+/** Toutes les espèces de monstres et leurs réglages.
  *  Vitesses en pixels par seconde, durées en secondes ; n = normal, h = hardcore. */
 enum Espece {
     //          nom                  dossier  images taille pts pv  vitesse n/h  hasard image  intervalle   première    remplace
