@@ -66,6 +66,7 @@ final class Pouvoir {
                     o.chrono = 0.7 + k * 0.12;
                     obus.add(o);
                 }
+                p.joueur.forer(1.4);
                 Son.effet("sifflement");
             }
             case LASSIE -> {

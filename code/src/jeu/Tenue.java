@@ -65,7 +65,7 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
             "Toutes les couleurs, une par une, sans jamais choisir. Performances inchangées.")
     );
     private static final Map<String, Sprites> SPRITES = new HashMap<>();
-    private static final Map<String, BufferedImage> FILTREES = new HashMap<>(), HALOS = new HashMap<>();
+    private static final Map<String, BufferedImage> FILTREES = new HashMap<>(), HALOS = new HashMap<>(), FOREUSES = new HashMap<>();
     private static final Map<BufferedImage, List<int[]>> PELAGES = new HashMap<>();
     private static final Set<Integer> ETOILEES = Set.of(0x2A3272, 0x1A1E4A, 0x3A44A0, 0x202662, 0x6A7AD8);   // les couleurs du pelage céleste
 
@@ -93,6 +93,18 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
     }
 
     /* ---------- Ses effets ---------- */
+    /** Kasane Teto pendant son pouvoir : le buste aux anglaises qui forent, sur les jambes du moment. */
+    static BufferedImage foreuse(BufferedImage jambes, boolean tire, double t) {
+        BufferedImage buste = Images.une("tenues/mira/teto/foreuse" + (tire ? "-tir" : "") + ((int) (t * 24) % 4 + 1));
+        return FOREUSES.computeIfAbsent(System.identityHashCode(buste) + "+" + System.identityHashCode(jambes), c -> {
+            BufferedImage r = Images.vide(64, 64);
+            Graphics2D g = r.createGraphics();
+            g.drawImage(buste.getSubimage(0, 0, 64, 40), 0, 0, null);
+            g.drawImage(jambes.getSubimage(0, 40, 64, 24), 0, 40, null);
+            g.dispose();
+            return r;
+        });
+    }
     /** L'image avec le filtre de la tenue, préparée une fois (t en secondes, pour l'arc-en-ciel). */
     static BufferedImage filtrer(Tenue tenue, BufferedImage img, double t) {
         if (tenue == null || tenue.perso != null) return img;

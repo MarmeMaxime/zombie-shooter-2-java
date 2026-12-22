@@ -13,6 +13,7 @@ final class Joueur {
     Tenue tenue;
     private Tenue.Sprites sprites;
     double y = 200, vitesse, cadence = 1, critique, recharge, animTir;
+    private double foreuse;               // Kasane Teto : ses anglaises tournent encore, en secondes
     boolean incendiaire;
     // Les commandes du moment
     boolean haut, bas, tir, tirManette;   // (à la manette, tenir le bouton suffit)
@@ -29,6 +30,8 @@ final class Joueur {
     void changer(Perso p) { vitesse *= p.vitesse / perso.vitesse; perso = p; tenue = Tenue.portee(p); sprites = Tenue.sprites(p, tenue); etape = 0; }
     void relacher() { haut = bas = tir = tirManette = avancer = avancerManette = avance = false; axe = 0; gachetteRelachee = true; }
     void touche() { touche = 0.5; }
+    /** Son pouvoir part : les anglaises de Teto se mettent à forer (rien que pour les yeux). */
+    void forer(double duree) { if (tenue != null && tenue.id().equals("mira_teto")) foreuse = duree; }
     double cx() { return X + TAILLE / 2; }
     double cy() { return y + TAILLE / 2; }
     Boite boite() { return Boite.sprite(X, y, TAILLE); }
@@ -40,6 +43,7 @@ final class Joueur {
         recharge = Math.max(0, recharge - dt);
         animTir = Math.max(0, animTir - dt);
         touche = Math.max(0, touche - dt);
+        foreuse = Math.max(0, foreuse - dt);
         // Un tir par appui, limité par la cadence de l'arme
         if (!tir) gachetteRelachee = true;
         if ((tir && gachetteRelachee || tirManette) && recharge == 0) { gachetteRelachee = false; tirer(p, perso.delaiTir * cadence); }
@@ -55,6 +59,8 @@ final class Joueur {
 
     void dessiner(Graphics2D g, double horloge) {
         BufferedImage img = animTir > 0 ? sprites.tir() : bouge ? sprites.marche()[etape] : sprites.arret();
+        boolean fore = foreuse > 0 && tenue != null && tenue.id().equals("mira_teto");
+        if (fore) img = Tenue.foreuse(img, animTir > 0, horloge);
         double dx = 0, buste;
         if (animTir > 0) {   // recul de l'arme
             double r = animTir / ANIM_TIR;
@@ -66,5 +72,11 @@ final class Joueur {
         boolean rouge = touche > 0 && (int) (touche * 16) % 2 == 0;
         if (rouge) img = Images.filtree(img, Images.Filtre.ROUGE);
         Tenue.dessiner(g, rouge ? null : tenue, img, X + dx, y, TAILLE, buste, horloge);
+        if (fore) for (int k = 0; k < 6; k++) {   // des étincelles giclent des deux pointes
+            double q = (horloge * 5 + k / 6.0) % 1, sens = k % 2 == 0 ? 1 : -1, bout = sens > 0 ? 54 : 1;
+            alpha(g, 1 - q);
+            rect(g, X + dx + bout - sens * q * 9, y + 12 + (k - 2.5) * 5 * q, 2, 2, k % 3 == 0 ? "#ffffff" : "#ffe14d");
+        }
+        alpha(g, 1);
     }
 }

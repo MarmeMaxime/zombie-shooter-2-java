@@ -17,7 +17,7 @@ final class Tirs {
         boolean feu;
         int tir;           // les plombs d'une même salve partagent ce numéro
     }
-    private static final class Explosion { double x, y, age, duree = 0.4, rayon = RAYON; List<Paillette> paillettes = List.of(); }
+    private static final class Explosion { double x, y, age, duree = 0.4, rayon = RAYON; List<Paillette> paillettes = List.of(), notes = List.of(); }
     private record Paillette(double vx, double vy, double phase, String couleur) { }
     private static final String[] PAILLETTES = { "#ff6ec7", "#ff2e4d", "#ffffff", "#ffe14d", "#ff9ad5" };
     private static final class Arc { double[][] points; double age; }
@@ -107,13 +107,15 @@ final class Tirs {
         }
         Explosion e = new Explosion();
         e.x = x; e.y = y; e.rayon = rayon;
-        if (p.joueur.tenue != null && p.joueur.tenue.id().equals("mira_teto")) {   // Kasane Teto : des paillettes à la place du feu
-            e.duree = 0.8;
+        if (p.joueur.tenue != null && p.joueur.tenue.id().equals("mira_teto")) {   // Kasane Teto : des paillettes et des notes de musique à la place du feu
+            e.duree = 1.1;
             e.paillettes = new ArrayList<>();
             for (int i = 0; i < 26; i++) {
                 double angle = Math.random() * Math.PI * 2, v = rayon * (0.6 + Math.random() * 1.4);
                 e.paillettes.add(new Paillette(Math.cos(angle) * v, Math.sin(angle) * v - rayon * 0.4, Math.random() * 6, PAILLETTES[i % 5]));
             }
+            e.notes = new ArrayList<>();
+            for (int i = 0; i < 5; i++) e.notes.add(new Paillette((i - 2) * rayon * 0.42 + (Math.random() - 0.5) * 12, -rayon * (0.7 + Math.random() * 0.6), Math.random() * 6, PAILLETTES[i]));
         }
         explosions.add(e);
         Son.effet("explosion");
@@ -187,11 +189,26 @@ final class Tirs {
             alpha(g, 0.6 * (1 - q / 0.4));
             couleur(g, "#ff9ad5"); ovale(g, e.x, e.y, e.rayon * (0.5 + q), e.rayon * (0.5 + q));
         }
-        alpha(g, Math.max(0, 1 - q * q));
+        double eclat = Math.min(1, t / 0.8);   // elles s'éteignent avant les notes
+        alpha(g, 1 - eclat * eclat);
         for (Paillette s : e.paillettes) {
             double x = e.x + s.vx * t, y = e.y + s.vy * t + e.rayon * 1.2 * t * t, r = taille * (0.5 + 0.5 * Math.abs(Math.sin(t * 18 + s.phase)));
             rect(g, x - r, y - taille / 4, r * 2, taille / 2, s.couleur);
             rect(g, x - taille / 4, y - r, taille / 2, r * 2);
+        }
+        // Les notes montent en se dandinant
+        alpha(g, Math.min(1, 2.5 * (1 - q)));
+        double n = Math.max(1, e.rayon / 38);
+        for (Paillette s : e.notes) note(g, e.x + s.vx * Math.min(1, t * 2.5) + Math.sin(t * 9 + s.phase) * 4, e.y + s.vy * t, n, s.couleur);
+    }
+    private static void note(Graphics2D g, double x, double y, double n, String couleur) {
+        for (int k = 0; k < 2; k++) {   // le contour, puis la couleur
+            double b = k == 0 ? n : 0;
+            String c = k == 0 ? "#33101c" : couleur;
+            rect(g, x - 3 * n - b, y - b, 4 * n + 2 * b, 3 * n + 2 * b, c);
+            rect(g, x - b, y - 8 * n - b, n + 2 * b, 9 * n + 2 * b, c);
+            rect(g, x + n - b, y - 8 * n - b, 2 * n + 2 * b, 2 * n + 2 * b, c);
+            rect(g, x + 2 * n - b, y - 6 * n - b, n + 2 * b, 2 * n + 2 * b, c);
         }
     }
 
