@@ -3,6 +3,8 @@
 /runtime/
 /Zombie Shooter 2.exe
 /code/construction/
+/code/publication/
+/code/avant.properties
 
 # Réglages des éditeurs
 .idea/

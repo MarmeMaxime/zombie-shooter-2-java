@@ -16,9 +16,9 @@ class MenuPrincipal extends Menu {
         // Le titre et sa version, centrés ensemble
         Font petite = police(21.6, true, 0);
         String nom = Langue.fixe("ZOMBIE SHOOTER 2");
-        double titre = largeur(g, nom, police(48, true, 0)), version = largeur(g, "1.0", petite), debut = x - (titre + 28 + version) / 2;
+        double titre = largeur(g, nom, police(48, true, 0)), version = largeur(g, MiseAJour.VERSION, petite), debut = x - (titre + 28 + version) / 2;
         neon(ui, nom, debut + titre / 2, y - 118, 48, 0, false);
-        texte(g, "1.0", debut + titre + 28, y - 134, petite, "#aaaaaa", -1, "#3a0000");
+        texte(g, MiseAJour.VERSION, debut + titre + 28, y - 134, petite, "#aaaaaa", -1, "#3a0000");
 
         ui.parDefaut();
         jouer(ui, x - 101, y - 57.5, 202, 71.6);

@@ -11,7 +11,7 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
 /** La fenêtre de l'appli et la boucle de jeu : lire les commandes, avancer, dessiner, recommencer. */
-final class Fenetre {
+public final class Fenetre {
     final Ui ui = new Ui();
     final FondMenu fond;
     Perso perso;
@@ -50,6 +50,7 @@ final class Fenetre {
         Son.volumeEffets = Sauvegarde.nombre("volume.effets", 80) / 100.0;
         Manette.vibrations = Boolean.parseBoolean(Sauvegarde.lire("vibrations", "true"));
         Conseils.actifs = Boolean.parseBoolean(Sauvegarde.lire("conseils", "true"));
+        MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
     }
     /** Ouvre la fenêtre « Enregistrer sous » ou « Ouvrir » de Windows ; la suite est appelée avec le fichier choisi. */
     void choisirFichier(boolean ouvrir, String nom, java.util.function.Consumer<java.nio.file.Path> suite) {
@@ -164,6 +165,7 @@ final class Fenetre {
                 dernier = maintenant;
                 image(dt);
                 rates = 0;
+                if (images >= 120) MiseAJour.demarrer();
             } catch (RuntimeException | StackOverflowError e) {   // plutôt que de figer la fenêtre : on le note, et on revient au menu
                 Sauvegarde.noter(e);
                 if (++rates > 5) break;

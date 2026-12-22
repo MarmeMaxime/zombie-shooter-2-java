@@ -12,7 +12,7 @@ final class ImportWeb {
         if (!"zombie-shooter-2".equals(racine.get("format")) || objet(racine.get("donnees")).isEmpty()) throw new IllegalArgumentException("Ce fichier n'est pas une sauvegarde de Zombie Shooter 2.");
         ImportWeb i = new ImportWeb();
         // Le son et l'écran restent réglés comme ici
-        for (String cle : new String[] { "son", "volume.musique", "volume.effets", "pleinEcran" }) if (!Sauvegarde.lire(cle, "").isEmpty()) i.p.setProperty(cle, Sauvegarde.lire(cle, ""));
+        for (String cle : new String[] { "son", "volume.musique", "volume.effets", "pleinEcran", "maj", "versionVue" }) if (!Sauvegarde.lire(cle, "").isEmpty()) i.p.setProperty(cle, Sauvegarde.lire(cle, ""));
         i.tout(objet(racine.get("donnees")));
         return i.p;
     }

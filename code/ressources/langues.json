@@ -1775,5 +1775,15 @@
 "Impossible d'écrire ce fichier.":["This file could not be written.","No se ha podido escribir este archivo."],
 "Sauvegarde importée.":["Save imported.","Partida importada."],
 "Revenir à ce point ({date}) ? L'état actuel sera lui-même gardé dans l'historique.":["Go back to this point ({date})? The current state will itself be kept in the history.","¿Volver a este punto ({date})? El estado actual también se guardará en el historial."],
-"C'est fait : retour au {date}.":["Done: back to {date}.","Hecho: de vuelta al {date}."]
+"C'est fait : retour au {date}.":["Done: back to {date}.","Hecho: de vuelta al {date}."],
+"Mises à jour automatiques : activées":["Automatic updates: on","Actualizaciones automáticas: activadas"],
+"Mises à jour automatiques : coupées":["Automatic updates: off","Actualizaciones automáticas: desactivadas"],
+"Le jeu est passé à la version {n}":["The game is now version {n}","El juego ha pasado a la versión {n}"],
+"Version {n} · à jour":["Version {n} · up to date","Versión {n} · al día"],
+"Version {n} · recherche…":["Version {n} · checking…","Versión {n} · buscando…"],
+"Version {n} · recherche impossible pour l'instant":["Version {n} · can't check right now","Versión {n} · no se puede buscar por ahora"],
+"Version {n} · la {m} arrive : {s} %":["Version {n} · {m} is on its way: {s}%","Versión {n} · la {m} está llegando: {s} %"],
+"Version {n} · la {m} s'installera au prochain lancement":["Version {n} · {m} will install next time you start the game","Versión {n} · la {m} se instalará la próxima vez que abras el juego"],
+"Version {n} · la {m} est à retélécharger en entier, sur GitHub":["Version {n} · {m} must be downloaded again in full, on GitHub","Versión {n} · la {m} hay que volver a descargarla entera, en GitHub"],
+"Version {n}":["Version {n}","Versión {n}"]
 }

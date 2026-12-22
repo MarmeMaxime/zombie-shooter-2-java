@@ -1,31 +1,83 @@
 # Fabrique l'appli : Zombie Shooter 2.exe, dans le dossier du dessus (fermer le jeu avant)
 # Il faut un JDK (25 ou plus) : celui de JAVA_HOME, sinon le plus recent du dossier .jdks d'IntelliJ.
+# -Publication : prepare plutot les fichiers d'une version pour les joueurs, dans code\publication (c'est GitHub qui s'en sert).
+param([switch]$Publication)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $jeu = Split-Path $PSScriptRoot
+$version = (Get-Content version.txt -Raw).Trim()
+if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw "version.txt : '$version' n'est pas un numero de version" }
 function Test-JeuOuvert { [bool](Get-Process 'Zombie Shooter 2' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$jeu\Zombie Shooter 2.exe" }) }
-if (Test-JeuOuvert) { throw 'Le jeu est ouvert : ferme-le, puis relance ce script. Rien n''a ete modifie.' }
+if (-not $Publication -and (Test-JeuOuvert)) { throw 'Le jeu est ouvert : ferme-le, puis relance ce script. Rien n''a ete modifie.' }
 $jdk = $env:JAVA_HOME
 if (-not $jdk) { $jdk = (Get-ChildItem "$HOME\.jdks" -Directory | Sort-Object LastWriteTime | Select-Object -Last 1).FullName }
 function Invoke-Outil($nom, $arguments) {
     & "$jdk\bin\$nom.exe" @arguments
     if ($LASTEXITCODE -ne 0) { throw "$nom a echoue" }
 }
-if (Test-Path construction) { Remove-Item -Recurse -Force construction }
-New-Item -ItemType Directory construction\classes, construction\jar | Out-Null
+function Write-Texte($fichier, $lignes) { [IO.File]::WriteAllText("$PSScriptRoot\$fichier", ($lignes -join "`n") + "`n", (New-Object Text.UTF8Encoding $false)) }
 
-Invoke-Outil javac (@('-encoding', 'UTF-8', '-d', 'construction\classes') + (Get-ChildItem src\jeu\*.java | ForEach-Object { $_.FullName }))
-Invoke-Outil jar @('--create', '--file', 'construction\jar\zombie-shooter-2.jar', '--main-class', 'jeu.Fenetre', '-C', 'construction\classes', '.', '-C', 'ressources', '.')
-Invoke-Outil jpackage @('--type', 'app-image', '--name', 'Zombie Shooter 2', '--app-version', '1.0', '--icon', 'icone.ico',
-    '--input', 'construction\jar', '--main-jar', 'zombie-shooter-2.jar', '--dest', 'construction\appli',
+# Un paquet : une archive nommee d'apres son contenu. Meme contenu = meme fichier, au bit pres (ordre et date fixes),
+# pour que les joueurs ne retelechargent que ce qui a change.
+function New-Paquet($nom, $fichiers, $options) {
+    $liste = [string[]]@($fichiers)
+    [Array]::Sort($liste, [StringComparer]::Ordinal)
+    Write-Texte "construction\$nom.txt" ($liste | ForEach-Object { $d, $f = $_ -split '\|'; "-C $d `"$f`"" })
+    Invoke-Outil jar (@('--create', '--file', 'construction\paquet.jar', '--no-manifest', '--date=2026-01-01T00:00:00Z') + $options + "@construction\$nom.txt")
+    $empreinte = (Get-FileHash construction\paquet.jar -Algorithm SHA256).Hash.ToLower()
+    $fichier = "$nom-$($empreinte.Substring(0, 12)).jar"
+    Move-Item construction\paquet.jar "construction\paquets\$fichier"
+    "paquet.$nom=$fichier $empreinte $((Get-Item "construction\paquets\$fichier").Length) v$version"
+}
+function Get-Fichiers($dossier) {
+    $racine = (Resolve-Path $dossier).Path
+    Get-ChildItem $dossier -Recurse -File | ForEach-Object { ($dossier -replace '\\', '/') + '|' + $_.FullName.Substring($racine.Length + 1).Replace('\', '/') }
+}
+
+if (Test-Path construction) { Remove-Item -Recurse -Force construction }
+New-Item -ItemType Directory construction\classes, construction\lanceur, construction\jar, construction\paquets | Out-Null
+$java = @('--release', '25', '-encoding', 'UTF-8', '-d')
+Invoke-Outil javac ($java + 'construction\classes' + (Get-ChildItem src\jeu\*.java | ForEach-Object { $_.FullName }))
+Invoke-Outil javac ($java + 'construction\lanceur' + 'src\lanceur\Lanceur.java')
+Copy-Item version.txt construction\classes
+$ressources = Get-Fichiers 'ressources'
+$manifeste = @("version=$version", 'lanceur=1',
+    (New-Paquet 'jeu' (@(Get-Fichiers 'construction\classes') + ($ressources | Where-Object { $_ -notmatch '\|(decors|son)/' })) @()),
+    (New-Paquet 'decors' ($ressources | Where-Object { $_ -match '\|decors/' }) @('--no-compress')),
+    (New-Paquet 'sons' ($ressources | Where-Object { $_ -match '\|son/' }) @('--no-compress')))
+Write-Texte 'construction\version.properties' $manifeste
+
+Invoke-Outil jar @('--create', '--file', 'construction\jar\lanceur.jar', '--main-class', 'lanceur.Lanceur', '-C', 'construction\lanceur', '.')
+Invoke-Outil jpackage @('--type', 'app-image', '--name', 'Zombie Shooter 2', '--app-version', $version, '--icon', 'icone.ico',
+    '--input', 'construction\jar', '--main-jar', 'lanceur.jar', '--dest', 'construction\appli',
     '--add-modules', 'java.desktop', '--java-options', '--enable-native-access=ALL-UNNAMED', '--java-options', '-Xmx1g')
+$appli = 'construction\appli\Zombie Shooter 2'
+Copy-Item -Recurse construction\paquets, construction\version.properties "$appli\app"
+
+if ($Publication) {
+    # Ce que les joueurs ont deja garde l'etiquette de la version ou il est range : inutile de le renvoyer
+    if (Test-Path publication) { Remove-Item -Recurse -Force publication }
+    New-Item -ItemType Directory publication | Out-Null
+    $avant = if (Test-Path avant.properties) { Get-Content avant.properties } else { @() }
+    $final = foreach ($l in $manifeste) {
+        $m = $l -split '[= ]'
+        $deja = if ($l -like 'paquet.*') { $avant | Where-Object { ($_ -split '[= ]')[2] -eq $m[2] } | Select-Object -First 1 }
+        if ($deja) { $deja } else { if ($l -like 'paquet.*') { Copy-Item "construction\paquets\$($m[1])" publication }; $l }
+    }
+    Write-Texte 'publication\version.properties' $final
+    & "$env:SystemRoot\System32\tar.exe" -a -c -f publication\Zombie-Shooter-2.zip -C construction\appli 'Zombie Shooter 2'
+    if ($LASTEXITCODE -ne 0) { throw 'Le zip a echoue' }
+    Remove-Item -Recurse -Force construction
+    Get-ChildItem publication | ForEach-Object { Write-Host ('{0}  {1:n1} Mo' -f $_.Name, ($_.Length / 1MB)) }
+    return
+}
 
 # L'appli va tout en haut du dossier du jeu : le .exe, et les deux dossiers dont il a besoin
 # (il a pu etre ouvert pendant la construction : on ne touche a rien dans ce cas)
 if (Test-JeuOuvert) { throw 'Le jeu vient d''etre ouvert : ferme-le, puis relance ce script. Rien n''a ete modifie.' }
 foreach ($n in 'app', 'runtime', 'Zombie Shooter 2.exe') {
     if (Test-Path "$jeu\$n") { Remove-Item -Recurse -Force "$jeu\$n" }
-    Move-Item "construction\appli\Zombie Shooter 2\$n" $jeu
+    Move-Item "$appli\$n" $jeu
 }
 Remove-Item -Recurse -Force construction
-Write-Host "Appli prete : $jeu\Zombie Shooter 2.exe"
+Write-Host "Appli prete : $jeu\Zombie Shooter 2.exe (version $version)"

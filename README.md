@@ -3,7 +3,10 @@
 Pour jouer : double-clic sur `Zombie Shooter 2.exe`. Java n'a pas besoin d'être installé.
 Les dossiers `app` et `runtime` doivent rester à côté du `.exe` : il en a besoin pour démarrer.
 
-L'appli fabriquée n'est pas dans le dépôt (trop lourde pour GitHub). Pour l'obtenir depuis le code, sous Windows, avec un JDK 25 ou plus :
+**[Télécharger la dernière version](https://github.com/MarmeMaxime/zombie-shooter-2-java/releases/latest/download/Zombie-Shooter-2.zip)** (Windows), puis extraire le zip dans un dossier à soi.
+Ensuite le jeu se met à jour tout seul : il télécharge la nouveauté pendant qu'on joue et l'installe au lancement suivant (réglable dans les options).
+
+L'appli fabriquée n'est pas dans le dépôt (trop lourde). Pour la fabriquer depuis le code, sous Windows, avec un JDK 25 ou plus :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File code\construire.ps1
@@ -16,11 +19,23 @@ Elles se changent dans les options (⚙), avec le son et la langue. Une manette 
 La progression est dans `.zombie-shooter-2` (dossier de l'utilisateur). Le bouton 💾 du menu la copie dans un fichier,
 et sait aussi lire une sauvegarde téléchargée depuis la version navigateur.
 
+## Publier une version pour les joueurs
+
+Committer et pousser ne change rien pour eux. Quand une version est prête, et seulement là :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File code\publier.ps1 1.2
+```
+
+GitHub fabrique alors le jeu et le publie dans les « releases », quelques minutes plus tard. Les jeux déjà installés n'y prennent que les paquets
+qui ont changé (`jeu`, `decors`, `sons`). Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
+
 ## Le code
 
 Java pur, sans bibliothèque. Tout est dans le dossier `code`, inutile pour jouer.
 Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/construire.ps1` pour refaire l'appli.
 
+- `lanceur.Lanceur` : ce que le `.exe` ouvre ; il démarre le jeu, et revient à la version d'avant si une mise à jour ne marche pas. `MiseAJour` : cherche et télécharge la suivante.
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
 - `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
 - `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues.

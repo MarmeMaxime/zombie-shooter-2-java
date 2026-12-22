@@ -56,7 +56,10 @@ class Options extends EcranListe {
         bascule(ui, "Plein écran : ", f.pleinEcran, "activé (F11)", "désactivé (F11)", x, y += 10, l, f::basculerPleinEcran);
         bascule(ui, "Conseils du sergent : ", Conseils.actifs, "activés", "coupés", x, y += 34, l, () -> { Conseils.actifs = !Conseils.actifs; Sauvegarde.ecrire("conseils", Conseils.actifs); });
 
-        sousTitre(ui, "TOUCHES", y += 52);
+        bascule(ui, "Mises à jour automatiques : ", MiseAJour.actives, "activées", "coupées", x, y += 34, l, MiseAJour::basculer);
+        ui.texte(MiseAJour.etat(), ui.cx(), y += 43, 11.2, false, "#888888");
+
+        sousTitre(ui, "TOUCHES", y += 27);
         ui.texte("Clique sur une action, puis appuie sur la nouvelle touche.", ui.cx(), y += 19, 11.2, false, "#888888");
         y += 10;
         for (Commande c : Commande.values()) { ligne(ui, c, x, y, l); y += 36; }

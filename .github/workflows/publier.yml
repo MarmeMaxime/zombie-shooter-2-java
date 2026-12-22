@@ -1,0 +1,38 @@
+# Fabrique et publie une version pour les joueurs, seulement quand code/publier.ps1 pose une étiquette (v1.2).
+name: Publier une version
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency: publier
+jobs:
+  publier:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ETIQUETTE: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Vérifier le numéro
+        shell: powershell
+        run: if ("v$((Get-Content code\version.txt -Raw).Trim())" -ne $env:ETIQUETTE) { throw "version.txt ne correspond pas a $env:ETIQUETTE" }
+      - name: Retrouver la version précédente
+        shell: powershell
+        run: |
+          $n = gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw 'liste des versions illisible' }
+          if ($n) { gh release download $n --pattern version.properties --output code\avant.properties; if ($LASTEXITCODE -ne 0) { throw 'version precedente illisible' } }
+      - name: Fabriquer
+        shell: powershell
+        run: .\code\construire.ps1 -Publication
+      - name: Publier
+        shell: powershell
+        run: |
+          gh release create $env:ETIQUETTE (Get-ChildItem code\publication | ForEach-Object { $_.FullName }) --verify-tag --latest --title "Version $($env:ETIQUETTE.Substring(1))" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'publication impossible' }
