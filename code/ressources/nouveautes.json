@@ -1,4 +1,8 @@
 [
+  { "version": "1.1.5.2", "textes": [
+    "Le succès « Recruteur » se débloque enfin quand toute l'équipe est là. Si tu as déjà tout le monde, il arrive tout seul.",
+    "Dans la mission « Averse », la pluie ne couvre plus la musique ni les voix."
+  ] },
   { "version": "1.1.5.1", "textes": [
     "La souris marche aussi quand tu joues seul : clic gauche pour tirer, clic droit pour le pouvoir, clic molette pour acheter une vie. Le clavier ne change pas, et tout se règle dans les options."
   ] },

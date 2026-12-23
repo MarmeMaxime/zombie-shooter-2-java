@@ -66,7 +66,7 @@ record Succes(String id, String nom, String description, String titre, String co
         new Succes("torero", "Torero", "Esquiver 10 charges de Joggeur", "Torero",
             "Olé.", 150, 10, "", false, () -> Progres.compte("esquives")),
         new Succes("recruteur", "Recruteur", "Débloquer tous les personnages", "Chef d'escouade",
-            "Le camp a enfin une vraie équipe.", 300, 4, "", false, () -> Progres.liste("persosDebloques").size()),
+            "Le camp a enfin une vraie équipe.", 300, 4, "", false, () -> (int) java.util.Arrays.stream(Perso.values()).filter(Campagne::debloque).count()),   // (le Soldat, débloqué d'office, n'est pas dans la liste)
         new Succes("machine", "Machine de guerre", "Gagner 5 000 points en une partie", "Machine de guerre",
             "Les points ne font pas le bonheur. Mais presque.", 200, 5000, "", false, () -> Progres.meilleur("score")),
         new Succes("chasseur_mg", "Désenchanteur", "Tuer 10 magical girls", "Chasseur de magical girls",

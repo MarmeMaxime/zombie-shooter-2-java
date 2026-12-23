@@ -58,7 +58,7 @@ final class Son {
     static Voix boucle(String nom, double force) {
         Bruitage b = BRUITAGES.get(nom);
         if (b == null || muet) return null;
-        Voix v = new Voix(nom, b, 1, 1);
+        Voix v = new Voix(nom, b, 1, nom.equals("pluie") ? 0.4 : 1);   // (la pluie couvrait la musique et les voix)
         v.boucle = true;
         v.force = force;
         synchronized (VOIX) { VOIX.add(v); }
