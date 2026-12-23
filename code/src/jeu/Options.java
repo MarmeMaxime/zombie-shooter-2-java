@@ -33,7 +33,7 @@ class Options extends EcranListe {
         attente = null;
         return true;
     }
-    /** Les touches du mode à deux et de la boxe peuvent être des boutons de la souris. */
+    /** Une action peut aussi se faire avec un bouton de la souris. */
     @Override public boolean souris(int bouton, boolean appui) {
         if (attente == null || !attente.souris() || !appui || bouton >= 0) return false;
         attente.changer(bouton);
@@ -79,7 +79,7 @@ class Options extends EcranListe {
         ui.bouton("Signaler un problème", x + 22 + (l - 38) / 2, y, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
 
         sousTitre(ui, "TOUCHES", y += 54);
-        ui.texte("Clique sur une action, puis appuie sur la nouvelle touche.", ui.cx(), y += 19, 11.2, false, "#888888");
+        ui.texte("Clique sur une action, puis appuie sur la touche ou le bouton de la souris.", ui.cx(), y += 19, 11.2, false, "#888888");
         y += 10;
         for (Commande c : Commande.values()) { ligne(ui, c, x, y, l); y += 36; }
         ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Commande.toutParDefaut(); });

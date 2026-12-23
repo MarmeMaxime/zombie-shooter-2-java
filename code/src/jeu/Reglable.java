@@ -18,10 +18,12 @@ interface Reglable {
     Reglable[] famille();
     /** Accepte-t-elle un bouton de la souris ? */
     default boolean souris() { return false; }
+    /** Garde-t-elle à la fois ses touches et son bouton de souris ? Changer l'un ne touche alors pas à l'autre. */
+    default boolean lesDeux() { return false; }
 
     private List<Integer> choix() { return Progres.liste(cle()).stream().map(Integer::valueOf).toList(); }
     private void choisir(List<Integer> l) { Sauvegarde.poser(cle(), l.stream().map(String::valueOf).collect(Collectors.joining(","))); }
-    private boolean priseAilleurs(int code) { return Arrays.stream(famille()).anyMatch(c -> c != this && c.choix().contains(code)); }
+    default boolean priseAilleurs(int code) { return Arrays.stream(famille()).anyMatch(c -> c != this && c.choix().contains(code)); }
 
     /** Sans choix : les touches par défaut, moins celles qu'une autre action a prises. */
     default List<Integer> touches() {
@@ -30,16 +32,22 @@ interface Reglable {
     }
     /** Donne une autre touche à cette action. Une touche ne fait jamais deux choses, et aucune action ne reste sans touche. */
     default void changer(int code) {
-        List<Integer> anciennes = touches().stream().filter(c -> c != code).toList();
+        java.util.function.Predicate<Integer> pareille = c -> !lesDeux() || c < 0 == code < 0;   // une touche remplace une touche, un clic remplace un clic
+        List<Integer> anciennes = touches().stream().filter(c -> c != code && pareille.test(c)).toList(), gardees = touches().stream().filter(c -> !pareille.test(c)).toList();
+        Map<Reglable, List<Integer>> avant = new LinkedHashMap<>();
+        for (Reglable c : famille()) avant.put(c, c.touches());
+        choisir(ranger(gardees, List.of(code)));                 // d'abord : une touche libérée en route irait à une autre action
         for (Reglable autre : famille()) {
-            if (autre == this || !autre.touches().contains(code)) continue;
-            List<Integer> reste = autre.touches().stream().filter(c -> c != code).toList();
-            autre.choisir(!reste.isEmpty() ? reste : !anciennes.isEmpty() ? List.of(anciennes.getFirst())
-                : autre.parDefaut().stream().filter(c -> c != code && !autre.priseAilleurs(c)).toList());
+            if (autre == this || !avant.get(autre).contains(code)) continue;
+            List<Integer> reste = avant.get(autre).stream().filter(c -> c != code).toList();
+            List<Integer> echange = reste.stream().anyMatch(pareille) ? List.of() : !anciennes.isEmpty() ? List.of(anciennes.getFirst())
+                : autre.parDefaut().stream().filter(c -> c != code && pareille.test(c) && !autre.priseAilleurs(c)).toList();
+            autre.choisir(ranger(reste, echange));
         }
-        choisir(List.of(code));
         Sauvegarde.sauver();
     }
+    /** Le clavier d'abord : c'est la première touche qu'on montre partout. */
+    private static List<Integer> ranger(List<Integer> a, List<Integer> b) { return java.util.stream.Stream.concat(a.stream(), b.stream()).sorted(Comparator.comparing(c -> c < 0)).toList(); }
     static void toutParDefaut(Reglable[] famille) { for (Reglable c : famille) c.choisir(List.of()); Sauvegarde.sauver(); }
 
     /** Sa première touche, pour la barre du haut et les textes. */

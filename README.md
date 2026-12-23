@@ -16,6 +16,7 @@ powershell -ExecutionPolicy Bypass -File code\construire.ps1
 
 Touches : ↑ ↓ (ou Z / W et S) pour bouger, Espace pour tirer, E ou Maj pour le pouvoir, V pour acheter une vie,
 → ou D pour avancer (dans certaines missions), Échap ou P pour la pause, F11 pour le plein écran.
+La souris marche aussi : clic gauche pour tirer, clic droit pour le pouvoir, clic molette pour acheter une vie.
 Elles se changent dans les options (⚙), avec le son et la langue. Une manette Xbox marche aussi.
 
 À deux sur le même ordinateur (mode « À deux », en équipe ou en duel, avec ses propres touches) : le premier joue avec Z, S, Espace, E pour le pouvoir et A pour acheter une vie ;

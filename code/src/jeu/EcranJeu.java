@@ -132,11 +132,23 @@ final class EcranJeu implements Ecran {
     private void reprendreLesGestes() { for (Geste c : tenues) if (c.action() == Commande.BAS || c.action() == Commande.HAUT && !p.regle().toutSeule()) agir(p.joueurs.get(c.joueur()), c.action(), true); }
     /** En pleine partie, un clic est un tir : il ne presse aucun bouton. */
     @Override public boolean souris(int bouton, boolean appui) {
-        if (duo == null || lecon() && CommandeBoxe.de(true, bouton) == null) return false;   // (la leçon a des boutons à l'écran)
+        if (duo == null) return seul(bouton, appui);
+        if (lecon() && CommandeBoxe.de(true, bouton) == null) return false;   // (la leçon a des boutons à l'écran)
         if (!appui) { aDeux(bouton, false); return false; }
         if (etat == Etat.PAUSE) return ageFin < ATTENTE_PAUSE;
         if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
         aDeux(bouton, true);
+        return true;
+    }
+    /** Seul, un clic tire, sauf sur un bouton de l'écran. On mitraillait encore quand un menu s'ouvre : il attend un peu. */
+    private boolean seul(int bouton, boolean appui) {
+        if (!appui) { touche(bouton, false); return false; }
+        Commande c = Commande.de(bouton);
+        if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
+        if (etat == Etat.BOUTIQUE) return !boutiquePrete();
+        if (dialogue.ouvert()) return dialogue.recente();
+        if (c == null || etat != Etat.JEU && c != Commande.PAUSE || bouton == Reglable.CLIC_GAUCHE && f.ui.surBouton()) return false;
+        touche(bouton, true);
         return true;
     }
     private static final double ATTENTE_DUO = 1.2;     // on mitraillait encore : l'écran de fin attend un peu

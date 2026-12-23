@@ -32,7 +32,8 @@ final class EcranBriefing extends EcranListe {
         ui.bouton("À L'ATTAQUE !", x + 10, y + 108, l - 20, 40, 17.6, Ui.Style.PLEIN, this::retour);
         return y + 156 - haut;
     }
-    private static Stream<String> noms(Commande c) { return c.touches().stream().map(Reglable::nomTouche).distinct().limit(2); }
+    /** Deux touches au plus, puis son clic. */
+    private static Stream<String> noms(Commande c) { return Stream.concat(c.touches().stream().filter(t -> t >= 0).limit(2), c.touches().stream().filter(t -> t < 0)).map(Reglable::nomTouche).distinct(); }
     private double ligne(Ui ui, double x, double y, double l, String action, String note, List<String> touches) {
         Graphics2D g = ui.g;
         double h = note.isEmpty() ? 49 : 52.5, tx = x + 15;

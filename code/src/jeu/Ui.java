@@ -48,6 +48,8 @@ final class Ui {
 
     /* ---------- Souris et clavier ---------- */
     void souris(int x, int y) { sourisX = x / echelle; sourisY = y / echelle; clavier = false; }
+    /** La souris est-elle sur un vrai bouton ? */
+    boolean surBouton() { int i = vise(); return i >= 0 && boutons.get(i).action != null; }
     /** Rend false si le clic est tombé à côté de tous les boutons. */
     boolean clic(int x, int y) {
         souris(x, y);

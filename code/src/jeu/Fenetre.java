@@ -112,7 +112,7 @@ public final class Fenetre {
             @Override public void mouseReleased(MouseEvent e) { int b = -e.getButton(); evenements.add(() -> { ecran.souris(b, false); ui.lacher(); }); }
             @Override public void mousePressed(MouseEvent e) {
                 int b = -e.getButton();
-                evenements.add(() -> { if (ecran.souris(b, true) || b != Reglable.CLIC_GAUCHE) return; if (ecran instanceof EcranTitre t) t.touche(0, true); else if (!ui.clic(e.getX(), e.getY())) ui.dehors(ecran); });
+                evenements.add(() -> { ui.souris(e.getX(), e.getY()); if (ecran.souris(b, true) || b != Reglable.CLIC_GAUCHE) return; if (ecran instanceof EcranTitre t) t.touche(0, true); else if (!ui.clic(e.getX(), e.getY())) ui.dehors(ecran); });
             }
         };
         toile.addMouseListener(souris);

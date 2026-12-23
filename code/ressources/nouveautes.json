@@ -1,4 +1,7 @@
 [
+  { "version": "1.1.5.1", "textes": [
+    "La souris marche aussi quand tu joues seul : clic gauche pour tirer, clic droit pour le pouvoir, clic molette pour acheter une vie. Le clavier ne change pas, et tout se règle dans les options."
+  ] },
   { "version": "1.1.5", "textes": [
     "La boxe se débloque maintenant dans la campagne. Si tu ne l'as plus, avance dans l'histoire : tes réglages t'attendent.",
     "En boxe, chaque geste se reconnaît d'un coup d'œil : la garde, l'esquive, l'élan du coup lourd et celui de l'uppercut ont leur propre pose, et les coups sont mieux animés.",

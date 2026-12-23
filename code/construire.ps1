@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $jeu = Split-Path $PSScriptRoot
 $version = (Get-Content version.txt -Raw).Trim()
-if ($version -notmatch '^\d+\.\d+(\.\d+)?$') { throw "version.txt : '$version' n'est pas un numero de version" }
+if ($version -notmatch '^\d+\.\d+(\.\d+){0,2}$') { throw "version.txt : '$version' n'est pas un numero de version" }
 function Test-JeuOuvert { [bool](Get-Process 'Zombie Shooter 2' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$jeu\Zombie Shooter 2.exe" }) }
 if (-not $Publication -and (Test-JeuOuvert)) { throw 'Le jeu est ouvert : ferme-le, puis relance ce script. Rien n''a ete modifie.' }
 $jdk = $env:JAVA_HOME

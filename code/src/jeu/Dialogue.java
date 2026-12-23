@@ -25,6 +25,8 @@ final class Dialogue {
     private double age, bloque, parole, syllabe;
 
     boolean ouvert() { return qui != null; }
+    /** Elle vient d'apparaître : on tirait peut-être encore. */
+    boolean recente() { return qui != null && age < 0.6; }
     /** Il bouge encore les lèvres. */
     boolean parle(Orateur o) { return qui == o && age < parole; }
     boolean bouche(Orateur o) { return qui == o && bouche; }

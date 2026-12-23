@@ -5,7 +5,7 @@ param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 function Invoke-Git { & git @args; if ($LASTEXITCODE -ne 0) { throw "git $($args[0]) a echoue" } }
-if ($Version -notmatch '^\d+\.\d+(\.\d+)?$') { throw "'$Version' n'est pas un numero de version (exemple : 1.2)" }
+if ($Version -notmatch '^\d+\.\d+(\.\d+){0,2}$') { throw "'$Version' n'est pas un numero de version (exemple : 1.2)" }
 if ((& git branch --show-current) -ne 'main') { throw 'Il faut etre sur la branche main.' }
 if (& git status --porcelain) { throw 'Il reste des changements a committer : la version ne les contiendrait pas.' }
 if (& git ls-remote --tags origin "refs/tags/v$Version") { throw "La version $Version a deja ete publiee." }
