@@ -21,7 +21,7 @@ class Joggeur extends Monstre {
         switch (etat) {
             case MARCHE -> {
                 boolean loin = x - (Joueur.X + Joueur.TAILLE) > 140 * Monde.echelleX;
-                if (Math.abs(y - p.joueur.y) < 16 && loin && recharge == 0 && x < Monde.largeur - 20) { etat = Etat.CRI; chrono = 0.5; Son.effet("cri"); }
+                if (Math.abs(cy() - p.vise(cy()).cy()) < 16 && loin && recharge == 0 && x < Monde.largeur - 20) { etat = Etat.CRI; chrono = 0.5; Son.effet("cri"); }
             }
             case CRI -> { if (chrono <= 0) { etat = Etat.COURSE; depart = x; comptee = false; } }
             case COURSE -> { if (!p.hardcore && depart - x >= 0.5 * Monde.largeur) { etat = Etat.ESSOUFFLE; chrono = 1.6; esquivee(); } }

@@ -40,12 +40,35 @@ abstract class Scenario {
     boolean victoire() { return false; }
     /** Une partie pour s'amuser : ni crânes, ni records. */
     boolean sansRecompense() { return false; }
+    /** Elle compte, mais ne rapporte pas de crânes. */
+    boolean sansCranes() { return false; }
     /** Un boss qui passe ne coûte qu'une vie, pas trois. */
     boolean unSeulCoup() { return false; }
     /** Les vies ne s'achètent pas. */
     boolean sansAchat() { return false; }
-    /** On y joue à plusieurs, l'un après l'autre : le temps et le score ne sont ceux de personne. */
+    /** On y joue à plusieurs, ensemble ou l'un après l'autre : le temps et le score ne sont ceux de personne. */
     boolean collectif() { return false; }
+    /** Combien de fois plus de zombies normaux, et de vie pour les boss. */
+    double renfort() { return 1; }
+    /** Combien de monstres spéciaux à la fois, au plus. */
+    int places() { return p.hardcore ? 4 : 3; }
+    /** Le train fantôme y passe-t-il de temps en temps ? */
+    boolean train() { return false; }
+    /** Les règles bizarres de cette partie. */
+    java.util.Set<Bizarrerie> bizarreries() { return java.util.Set.of(); }
+    /** À chaque pas, même quand les monstres sont figés. */
+    void toujours(double dt) { }
+    /** Une commande de l'un des deux ; rend true si la partie s'en est servie. */
+    boolean commande(Joueur j, Commande c, boolean appui) { return false; }
+    /* Au duel, chacun joue pour soi. */
+    /** Ce coup-là, chacun de ceux qu'il atteint le paie. */
+    boolean chacunPourSoi() { return false; }
+    /** Il est touché ; rend true si ça ne coûte pas de vie. */
+    boolean perd(Joueur j) { return false; }
+    /** Un monstre a touché quelqu'un, ou passé la ligne ; rend true si la partie s'en est chargée. */
+    boolean arrive(Monstre z) { return false; }
+    /** Les points d'un monstre abattu. */
+    void marquer(Monstre z, Joueur auteur, int points) { }
     /** Rien ne peut toucher le joueur pour l'instant. */
     boolean intouchable() { return false; }
     /** La dernière vie est perdue ; rend true si quelqu'un d'autre prend la suite. */

@@ -18,6 +18,12 @@ Touches : ↑ ↓ (ou Z / W et S) pour bouger, Espace pour tirer, E ou Maj pour 
 → ou D pour avancer (dans certaines missions), Échap ou P pour la pause, F11 pour le plein écran.
 Elles se changent dans les options (⚙), avec le son et la langue. Une manette Xbox marche aussi.
 
+À deux sur le même ordinateur (mode « À deux », en équipe ou en duel, avec ses propres touches) : le premier joue avec Z, S, Espace, E pour le pouvoir et A pour acheter une vie ;
+le second avec ↑ ↓ et la souris (clic gauche pour tirer, clic droit pour le pouvoir, clic molette pour acheter une vie). Tout se change dans les options, et une manette peut remplacer l'un des deux.
+
+La boxe (seul contre un bot, en normal ou en hardcore, ou à deux) a ses propres touches : Espace pour le coup rapide, D pour le coup lourd, Z pour esquiver, S pour se garder, E pour l'uppercut ;
+à deux, le second frappe à la souris (clic gauche, clic droit pour le coup lourd, clic molette pour l'uppercut), esquive avec ↑ et se garde avec ↓. Une garde trop longue finit par casser, et se garder au début d'un coup lourd l'annule : c'est la feinte.
+
 La progression est dans `.zombie-shooter-2` (dossier de l'utilisateur). Le bouton 💾 du menu la copie dans un fichier,
 et sait aussi lire une sauvegarde téléchargée depuis la version navigateur.
 
@@ -41,10 +47,11 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
 - `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
 - `Habitants` : les persos débloqués qui se promènent dans le camp du menu, et leurs répliques (`code/ressources/camp.json` ; « apres » : seulement une fois cette mission réussie).
-- `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard). `BossALaChaine`, `SurMesure` (réglée dans `EcranSurMesure`) et `Relais` (toute l'équipe à la suite, son ordre choisi dans `EcranRelais`, ce que chacun dit en entrant dans `code/ressources/relais.json`) sont des `Scenario`, comme les missions.
+- `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard) ; le train passe aussi en Classique et à deux. `BossALaChaine`, `SurMesure` (réglée dans `EcranSurMesure`, avec les règles de `Bizarrerie` cochées dans `EcranBizarre`) et `Relais` (toute l'équipe à la suite, son ordre choisi dans `EcranRelais`, ce que chacun dit en entrant dans `code/ressources/relais.json`) `Duo` (deux joueurs en équipe, préparé dans `EcranDuo`) et `Duel` (les mêmes, chacun ses points), et `BoxeADeux` (le ring, à deux ou contre un `Bot` choisi dans `EcranBoxe` ; ses règles sont dans `Combat`, son décor dans `Ring`) sont des `Scenario`, comme les missions.
 - `Tenue` : les habits. Trois tenues uniques ont leurs propres animations : `Veteran`, `Prototype`, `Celeste`.
 - `Monstre` (abstraite) : une classe par espèce. `Boss` (abstraite), avec l'interface `Attaque`.
 - `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.
+- `Reglable` (interface) : une action dont on choisit la touche ou le bouton de souris, `Commande` pour le jeu, `CommandeDuo` pour le mode à deux et `CommandeBoxe` pour la boxe.
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
 - `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
 - `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).

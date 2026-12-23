@@ -39,7 +39,7 @@ class Candidat extends Boss {
         if (salle == null && (venue -= dt) <= 0) { venue = 3.4; faireVenir(2); }
         if (pv <= pvMax * 0.2 && (enfume -= dt) <= 0) { enfume = 8; p.fumee.noyer(); dire("enfume"); }
         if (acte != null) { if ((reste -= dt) <= 0) finir(); return; }
-        suivreJoueur(p.joueur.cy() - GOULOT_Y, mode(34, 44), dt);
+        suivreJoueur(p.vise(y + GOULOT_Y).cy() - GOULOT_Y, mode(34, 44), dt);
         if (x > place() + 30) return;
         repos -= dt;
         bouchon -= dt;
@@ -93,7 +93,7 @@ class Candidat extends Boss {
             @Override public boolean maj(double dt) {
                 t += dt;
                 bx -= mode(330, 380) * Monde.echelleX * dt;
-                if (p.joueur.boite().touche(new Boite(bx - 6, by - 5, 14, 10))) { p.perdreVie(); return false; }
+                if (p.frapper(new Boite(bx - 6, by - 5, 14, 10))) return false;
                 return bx > -20;
             }
             @Override public void dessiner(Graphics2D g) {

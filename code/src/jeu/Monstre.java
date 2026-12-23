@@ -12,6 +12,8 @@ abstract class Monstre {
     double acclame;            // le Candidat les a galvanisés : ils courent encore ce temps-là
     double danse;              // le Danseur le fait danser sur place
     int etape;                 // l'image de marche en cours
+    double levain;             // Levure : depuis combien de temps il gonfle
+    boolean popcorn;           // sorti d'un autre : il n'en fera pas sortir
     boolean foudroye, retirer, vu;
 
     Monstre(Partie p, Espece espece) {
@@ -31,7 +33,7 @@ abstract class Monstre {
     double rythme() { return 1; }                           // vitesse de l'animation de marche
     BufferedImage[] images() { return espece.marche; }
     /** Dessiné retourné : le moonwalk de la console, ou un zombie que le Danseur fait danser (il se tourne en rythme). */
-    final boolean aLEnvers() { return espece != Espece.CANDIDAT && Triche.moonwalk != (danse > 0 && (int) (p.temps * 3) % 2 == 1); }
+    final boolean aLEnvers() { return espece != Espece.CANDIDAT && (Triche.moonwalk || p.a(Bizarrerie.MOONWALK)) != (danse > 0 && (int) (p.temps * 3) % 2 == 1); }
     /** Plus grand ou plus petit que d'habitude, les pieds sur la même ligne. */
     final void tailler(double facteur) { double t = espece.taille * facteur; y += taille - t; taille = t; }
     double degats(double d, int tir) { return d; }          // dégâts vraiment reçus ; négatif : tir sans effet

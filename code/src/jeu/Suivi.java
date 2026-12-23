@@ -20,6 +20,8 @@ final class Suivi {
     Suivi(Partie p) { this.p = p; perso = p.joueur.perso; joueurs.add(perso); mode = p.hardcore ? ".hardcore" : ".normal"; }
 
     void releve(Perso suivant) { perso = suivant; joueurs.add(suivant); }
+    /** À deux : il joue aussi. */
+    void rejoint(Perso autre) { joueurs.add(autre); }
     private boolean collectif() { return p.scenario != null && p.scenario.collectif(); }
 
     void rencontre(Espece e) { if (!actif) return; Fiche.rencontre(e); Conseils.monstre(p, e); }
@@ -32,7 +34,7 @@ final class Suivi {
 
     void victime(Espece e, int tir) {
         if (!actif) return;
-        Perso perso = collectif() ? p.tirs.auteur(tir) : this.perso;
+        Perso perso = collectif() ? p.tirs.auteur(tir).perso() : this.perso;
         Progres.plus("tues." + e.id(), 1);
         Progres.plus(Progres.cle(perso, "tues." + e.id()), 1);
         Progres.plus(Progres.cle(perso, "total"), 1);
@@ -46,7 +48,7 @@ final class Suivi {
         Progres.plus(quoi, combien);
         succes.addAll(Progres.verifierSucces());
     }
-    void pouvoir() {
+    void pouvoir(Perso perso) {
         if (!actif) return;
         Progres.plus(Progres.cle(perso, "pouvoirs"), 1);
         compter("pouvoirs", 1);
@@ -63,7 +65,7 @@ final class Suivi {
         if ((int) p.temps != (int) (p.temps - dt)) seconde();
     }
     private void seconde() {
-        if (!collectif()) {   // (au relais, tenir longtemps à quatre n'est l'exploit de personne en particulier)
+        if (!collectif()) {   // (au relais ou à deux, tenir longtemps n'est l'exploit de personne en particulier)
             for (String debut : new String[] { "", Progres.cle(perso, "") }) {
                 Progres.auMoins(debut + "temps" + mode, (int) p.temps);
                 Progres.auMoins(debut + "score" + mode, p.gagnes);
@@ -89,7 +91,7 @@ final class Suivi {
         seconde();
         Sauvegarde.sauver();
     }
-    void verifier() { verifier(perso); }
+    void verifier() { if (collectif()) joueurs.forEach(this::verifier); else verifier(perso); }
     private void verifier(Perso perso) {
         defis.addAll(Progres.verifierDefis(perso));
         succes.addAll(Progres.verifierSucces());

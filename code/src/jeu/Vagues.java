@@ -80,7 +80,7 @@ final class Vagues {
 
     Vagues(Partie p) {
         this.p = p;
-        surprises = new Surprises(p);
+        surprises = p.surprises;
         elan = new Amelioration("elan", "Élan", "Chaque vague commence avec 20\u00a0% de jauge ★ en plus.", 60, 1.6, 3, 0.2, e -> { });
         ameliorations = List.of(
             new Amelioration("cadence", "Cadence de tir", "Tu tires plus souvent (+11\u00a0%).", 80, 1.7, 5, 0.9, e -> p.joueur.cadence *= e),

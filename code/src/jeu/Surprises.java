@@ -8,7 +8,8 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.*;
 
-/** Les événements surprises du mode Vagues : le train fantôme (là où il y a des rails), la caisse larguée et le brouillard. */
+/** Les événements surprises du mode Vagues : le train fantôme (là où il y a des rails), la caisse larguée et le brouillard.
+ *  Ailleurs (en Classique, à deux, et avec la règle « Heure de pointe »), seul le train passe, de temps en temps. */
 final class Surprises {
     enum Sorte { TRAIN, CAISSE, BROUILLARD }
     private static final double CHANCE = 0.4, ALERTE = 2.6, VITESSE = 950, DUREE_BROUILLARD = 20;
@@ -21,7 +22,9 @@ final class Surprises {
     private double quand, chrono;
     // Le train
     private double voie = -1, alerte, avant;                   // avant : le nez du train
-    private boolean versGauche, metro, bossTouche, joueurTouche;
+    private boolean versGauche, metro, bossTouche;
+    private final Set<Joueur> touches = new HashSet<>();
+    private double attente;                                    // hors des Vagues : avant le prochain
     private Son.Voix bruit;
     // La caisse, sous son parachute puis au sol
     private boolean caisse;
@@ -29,7 +32,8 @@ final class Surprises {
     // Le brouillard
     private double reste, epaisseur;
 
-    Surprises(Partie p) { this.p = p; }
+    Surprises(Partie p) { this.p = p; attente = p.a(Bizarrerie.TRAIN) ? 3 : 120; }
+    static boolean rails(String decor) { return VOIES.containsKey(decor); }
 
     /* ---------- Quand ---------- */
     /** Une vague commence : lui réserve-t-on quelque chose ? */
@@ -53,8 +57,8 @@ final class Surprises {
         bruit = null;
     }
     /** Le décor qu'on voit vraiment (la console peut en changer). */
-    private String decor() { return Triche.decor != null ? Triche.decor : p.vagues.decor(); }
-    private double[] voies() { return Arrays.stream(VOIES.getOrDefault(decor(), new double[0])).filter(v -> !p.vagues.barre(v - DERRIERE, v + DEVANT)).toArray(); }
+    private String decor() { return p.decor(); }
+    private double[] voies() { return Arrays.stream(VOIES.getOrDefault(decor(), new double[0])).filter(v -> p.vagues == null || !p.vagues.barre(v - DERRIERE, v + DEVANT)).toArray(); }
 
     /** Rend false si ce n'est pas possible ici : pas de rails, ou une barricade dessus. */
     boolean lancer(Sorte s) {
@@ -66,7 +70,8 @@ final class Surprises {
                 metro = decor().equals("metro");
                 versGauche = Math.random() < 0.5;
                 alerte = ALERTE;
-                bossTouche = joueurTouche = false;
+                bossTouche = false;
+                touches.clear();
                 avant = versGauche ? Monde.largeur + 30 : -30;
                 p.bandeau("LE TRAIN ARRIVE : ÉCARTE-TOI !");
                 Son.effet("klaxonTrain");
@@ -88,6 +93,7 @@ final class Surprises {
 
     void maj(double dt) {
         chrono += dt;
+        if (p.vagues == null) passerParfois(dt);
         if (prevue != null && chrono >= quand) {
             if (!lancer(prevue)) lancer(Sorte.CAISSE);
             prevue = null;
@@ -102,12 +108,20 @@ final class Surprises {
     }
 
     /* ---------- Le train fantôme ---------- */
+    /** Hors des Vagues : jamais au moment où un boss s'annonce, ni par-dessus une autre annonce. */
+    private void passerParfois(double dt) {
+        if (trainLa() || (attente -= dt) > 0) return;
+        boolean pointe = p.a(Bizarrerie.TRAIN);
+        if (!pointe && (p.bossArrive() || p.ageBandeau < 2.5)) return;
+        lancer(Sorte.TRAIN);
+        attente = pointe ? Monde.hasard(1.5, 4) : Monde.hasard(75, 135);
+    }
     boolean trainLa() { return voie >= 0; }
     private double longueur() { return metro ? 3 * 158 : 132 + 3 * 124; }
     private double gauche() { return versGauche ? avant : avant - longueur(); }
     private boolean surLaVoie(double pieds) { return pieds > voie - DERRIERE && pieds < voie + DEVANT; }
     private static double pieds(Monstre z) { return z.y + z.taille * 0.95; }
-    private double piedsJoueur() { return p.joueur.y + Joueur.TAILLE * 0.95; }
+    private static double pieds(Joueur j) { return j.y + Joueur.TAILLE * 0.95; }
 
     private void rouler(double dt) {
         if ((alerte -= dt) > 0) return;
@@ -115,10 +129,10 @@ final class Surprises {
         avant += (versGauche ? -1 : 1) * VITESSE * Monde.echelleX * dt;
         double x0 = gauche(), x1 = x0 + longueur();
         // Resté sur les rails : une vie en moins, une seule par train, et il est jeté sur le côté
-        if (x0 < Joueur.X + 46 && x1 > Joueur.X + 18) {
-            double pieds = piedsJoueur();
-            if (!joueurTouche && pieds > voie - 20 && pieds < voie + 24) { joueurTouche = true; p.secouer(3); p.perdreVie(); }
-            if (surLaVoie(pieds)) p.joueur.y = Monde.borner(p.joueur.y + (pieds < voie + 2 ? -420 : 420) * dt, Monde.Y_MIN, Monde.Y_MAX);
+        if (x0 < Joueur.X + 46 && x1 > Joueur.X + 18) for (Joueur j : p.joueurs) {
+            double pieds = pieds(j);
+            if (pieds > voie - 20 && pieds < voie + 24 && touches.add(j)) { p.secouer(3); p.perdreVie(j); }
+            if (surLaVoie(pieds)) j.y = Monde.borner(j.y + (pieds < voie + 2 ? -420 : 420) * dt, Monde.Y_MIN, Monde.Y_MAX);
         }
         for (Monstre z : List.copyOf(p.monstres)) {
             if (z.sousTerre() || z.cx() < x0 || z.cx() > x1 || !surLaVoie(pieds(z))) continue;
@@ -139,7 +153,7 @@ final class Surprises {
     double voieDuTrain() { return voie; }
     /** Ce qui est derrière le train : ses pieds sont plus haut que la voie. */
     boolean derriere(Monstre z) { return enGare() && pieds(z) < voie + 2; }
-    boolean derriere(Joueur j) { return enGare() && piedsJoueur() < voie + 2; }
+    boolean derriere(Joueur j) { return enGare() && pieds(j) < voie + 2; }
     private boolean enGare() { return trainLa() && alerte <= 0; }
     /** Où il éclaire la nuit : le bout de ses phares (ou null). */
     double[] phare() { return enGare() ? new double[] { avant + (versGauche ? -50 : 50), voie } : null; }

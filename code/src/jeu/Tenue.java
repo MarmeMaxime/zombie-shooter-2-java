@@ -188,7 +188,7 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
         return o;
     }
     /** La Renarde céleste : six étoiles à la fois scintillent dans le pelage. */
-    private static void etoiles(Graphics2D g, BufferedImage img, double x, double y, double taille, double buste, double t) {
+    static void etoiles(Graphics2D g, BufferedImage img, double x, double y, double taille, double buste, double t) {
         List<int[]> pelage = PELAGES.computeIfAbsent(img, c -> {
             List<int[]> l = new ArrayList<>();
             for (int b = 0; b < img.getHeight(); b++) for (int a = 0; a < img.getWidth(); a++) if (img.getRGB(a, b) >>> 24 > 200 && ETOILEES.contains(img.getRGB(a, b) & 0xffffff)) l.add(new int[] { a, b });

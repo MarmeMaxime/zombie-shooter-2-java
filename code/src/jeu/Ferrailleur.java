@@ -38,12 +38,12 @@ class Ferrailleur extends Boss {
             if (creuse <= 0) { creuse = 0; plaques = 6; ferraille = mode(2.1, 1.65); etape = 0; Son.effet("armure"); p.secouer(1); }
             return;
         }
-        suivreJoueur(p.joueur.cy() - taille / 2, mode(40, 50), dt);
+        suivreJoueur(p.vise(cy()).cy() - taille / 2, mode(40, 50), dt);
         if ((ferraille -= dt) > 0) return;
         ferraille = mode(2.1, 1.65);
         int cote = Math.random() < 0.5 ? -1 : 1;
         for (int k = 0; k < (p.hardcore ? 3 : 2); k++) {   // sur la ligne du joueur, et sur les voisines
-            double ligne = p.joueur.cy() + (k == 0 ? 0 : k == 1 ? cote : -cote) * 48;
+            double ligne = p.vise(cy()).cy() + (k == 0 ? 0 : k == 1 ? cote : -cote) * 48;
             rouler(x + 10 + k * 34, Monde.borner(ligne, Monde.Y_MIN + 32, Monde.Y_MAX + 32));
         }
         Son.effet("roulement");
@@ -57,7 +57,7 @@ class Ferrailleur extends Boss {
                 double v = mode(270, 310) * Monde.echelleX;
                 mx -= v * dt;
                 rotation -= v * dt / R;
-                if (p.joueur.boite().touche(new Boite(mx - R + 4, my - R + 4, R * 2 - 8, R * 2 - 8))) { p.perdreVie(); Son.effet("clang"); return false; }
+                if (p.frapper(new Boite(mx - R + 4, my - R + 4, R * 2 - 8, R * 2 - 8))) { Son.effet("clang"); return false; }
                 return mx + R > 0;
             }
             @Override public void dessiner(Graphics2D g) {

@@ -21,7 +21,7 @@ final class Nuit {
     void maj(double dt) {
         if (p.enMission()) { niveau = p.scenario.nuit(); return; }
         if (p.vagues == null && (p.scenario == null || p.scenario.collectif())) {   // Classique et relais : elle vient et repart toute seule, jamais pendant un boss
-            if (!cible) { if ((prochaine -= dt) <= 0 && p.boss == null) { restant = 40; p.bandeau("LA NUIT TOMBE"); changer(true); } }
+            if (!cible) { if ((prochaine -= dt) <= 0 && p.boss == null && p.ageBandeau > 2.5) { restant = 40; p.bandeau("LA NUIT TOMBE"); changer(true); } }
             else if ((restant -= dt) <= 0 || p.boss != null) { prochaine = Monde.hasard(150, 240); p.bandeau("LE JOUR SE LÈVE"); changer(false); }
         }
         niveau = Monde.borner(niveau + (cible ? dt : -dt) / 3, 0, 1);
@@ -48,13 +48,15 @@ final class Nuit {
         g.setColor(new Color(6, 10, 28, (int) (255 * 0.985 * niveau)));
         g.fillRect(0, 0, l, h);
         g.setComposite(AlphaComposite.DstOut);
-        double x = Joueur.X + Joueur.CANON_X, y = p.joueur.y + Joueur.CANON_Y, portee = Monde.largeur * 0.62, ouverture = Math.tan(0.34) * portee;
-        Path2D cone = new Path2D.Double();
-        cone.moveTo(x, y); cone.lineTo(x + portee, y - ouverture); cone.lineTo(x + portee, y + ouverture); cone.closePath();
-        g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85));
-        g.fill(cone);
-        eclairer(g, p.joueur.cx(), p.joueur.y + 34, 70, 0.85);
-        if (p.joueur.animTir > 0) eclairer(g, x + 30, y, 260, Confort.doux(0.55));
+        for (Joueur j : p.joueurs) {   // chacun a sa lampe
+            double x = Joueur.X + Joueur.CANON_X, y = j.y + Joueur.CANON_Y, portee = Monde.largeur * 0.62, ouverture = Math.tan(0.34) * portee;
+            Path2D cone = new Path2D.Double();
+            cone.moveTo(x, y); cone.lineTo(x + portee, y - ouverture); cone.lineTo(x + portee, y + ouverture); cone.closePath();
+            g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85));
+            g.fill(cone);
+            eclairer(g, j.cx(), j.y + 34, 70, 0.85);
+            if (j.animTir > 0) eclairer(g, x + 30, y, 260, Confort.doux(0.55));
+        }
         double[][] lumieres = p.enMission() ? p.scenario.neons() : neons ? NEONS_METRO : null;   // part de la largeur, y, et parfois rayon et force
         if (lumieres != null) for (int i = 0; i < lumieres.length; i++) {
             double[] n = lumieres[i];
@@ -64,7 +66,7 @@ final class Nuit {
             if (z instanceof Infirmier i && i.soin > 0) eclairer(g, z.cx(), z.cy(), 90, 0.7);
             if (z instanceof Mineur m && m.marche()) eclairer(g, z.x + m.lampe()[0], z.y + m.lampe()[1], 34, 0.6);
         }
-        double[] phare = p.vagues == null ? null : p.vagues.surprises.phare();
+        double[] phare = p.surprises == null ? null : p.surprises.phare();
         if (phare != null) eclairer(g, phare[0], phare[1], 150, 0.9);
         g.dispose();
         image(ecran, voile, 0, 0, Monde.largeur, Monde.HAUTEUR);

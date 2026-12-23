@@ -76,7 +76,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
     /** Géants, minis, ou de nouveau normaux si on redemande la même taille (aussi pour ceux déjà là). */
     private static String tailler(Console c, double facteur, String message) {
         Triche.taille = Triche.taille == facteur ? 1 : facteur;
-        if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(Triche.taille);
+        if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(c.jeu().partie().facteur(z));
         return Triche.taille == 1 ? "Taille normale." : message;
     }
     private static boolean fini(Partie p) { return p.scenario != null && p.scenario.termine(); }
@@ -186,6 +186,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
             Perso q = perso(mot(a));
             Partie p = horsCampagne(c);
             if (p.scenario instanceof Relais) throw non("Pas pendant un relais : l'équipe est déjà choisie.");
+            if (p.scenario instanceof Duo) throw non("Pas à deux : choisissez vos persos avant la partie.");
             p.joueur.changer(q);
             p.pouvoir.vider();
             return "Perso : " + q.nom + "."; }),
@@ -203,8 +204,8 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
         triche("surprise", "[nom]", "Un événement surprise du mode Vagues : train, caisse, brouillard", (c, a) -> {
             Surprises.Sorte s = Arrays.stream(Surprises.Sorte.values()).filter(x -> x.name().equalsIgnoreCase(mot(a))).findFirst().orElseThrow(() -> non("Au choix : train, caisse, brouillard."));
             Partie p = partie(c);
-            if (p.vagues == null) throw non("Seulement en mode Vagues.");
-            if (!p.vagues.surprises.lancer(s)) throw non("Pas de voie libre ici : il faut des rails, sans barricade dessus.");
+            if (p.surprises == null || p.vagues == null && s != Surprises.Sorte.TRAIN) throw non("Seulement en mode Vagues.");
+            if (!p.surprises.lancer(s)) throw non("Pas de voie libre ici : il faut des rails, sans barricade dessus.");
             c.jeu().repartir();
             return ""; }),
         triche("espece", "[monstre]", "Une seule espèce de monstre vient (sans nom : tout le monde). Par exemple : espece tank", (c, a) -> {
@@ -213,8 +214,8 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
 
         titre("Régler le jeu"),
         libre("stop", "", "Arrêter d'un coup toutes les commandes qui durent", (c, a) -> {
-            if (Triche.taille != 1 && c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(1);
             Triche.toutArreter();
+            if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(c.jeu().partie().facteur(z));
             return Vertige.sousCafe() ? "Tout est redevenu normal, sauf le café : seul Monsieur Andrée a l'antidote." : "Tout est redevenu normal."; }),
         libre("difficulte", "[normal ou hardcore]", "Changer de difficulté ; la partie en cours recommence dedans", (c, a) -> {
             if (a.length > 0 && !List.of("normal", "hardcore").contains(a[0])) throw non("Au choix : normal, hardcore.");
@@ -223,6 +224,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
             if (c.jeu() != null && c.jeu().partie().scenario instanceof Mission m) c.partir(() -> Campagne.lancer(c.f, m.id(), m.perso));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof BossALaChaine) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new BossALaChaine(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof Relais r) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new Relais(r.equipe(), c.f.hardcore, false))));
+            else if (c.jeu() != null && c.jeu().partie().scenario instanceof Duo d) c.partir(() -> c.f.montrer(new EcranJeu(c.f, d.avec(c.f.hardcore))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof SurMesure) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new SurMesure(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null) c.lancer(c.jeu().partie().vagues != null);
             return "Difficulté : " + c.f.regles() + "."; }),

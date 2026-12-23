@@ -9,7 +9,7 @@ import java.util.List;
 
 /** La boutique de Monsieur Andrée : la roulette, le résultat, et les effets qui vont avec. */
 class EcranCaisses extends Menu {
-    private static final double DUREE = 4.2, CASE = 72;
+    private static final double DUREE = 4.2, CASE = 72, RETOUR = 8;   // RETOUR : quand le comptoir revient, après un résultat
     private static final int GAGNANT = 34;
     private record Confetti(double x, double derive, double duree, double retard, String couleur) { }
 
@@ -18,6 +18,7 @@ class EcranCaisses extends Menu {
     private List<Caisse.Objet> bande = List.of(), lot = List.of();
     private Caisse.Objet meilleur;
     private final SceneCafe scene = new SceneCafe();
+    private final SceneCaisse comptoir = new SceneCaisse();
     private boolean tourne, cafe;   // cafe : on est à la réserve du torréfacteur
     private double age, decalage, dt, tremble, dureeTremble = 1, forceTremble;
     private int derniereCase, bavardages, niveau, repliques;
@@ -60,6 +61,7 @@ class EcranCaisses extends Menu {
         confettis.clear();
         scene.moudre(o);
         andree.parler("attenteCafe");
+        andree.portrait().humeur(PortraitAndree.Humeur.ATTENTE);
         Son.effet("caisse-ouverture");
         Son.ambiance("suspense");
     }
@@ -94,6 +96,8 @@ class EcranCaisses extends Menu {
         derniereCase = 0;
         confettis.clear();
         andree.parler("attenteCaisse");
+        andree.portrait().humeur(PortraitAndree.Humeur.ATTENTE);
+        comptoir.secouer();
         Son.effet("caisse-ouverture");
         Son.ambiance("suspense");
         trembler(1);
@@ -117,10 +121,17 @@ class EcranCaisses extends Menu {
         if (niveau >= 3) lancerConfettis(niveau >= 5 ? 140 : niveau == 4 ? 90 : 50, r.couleur, "#ffe14d", "#ffffff", "#ff6ec7", "#3cf0ff");
         Progres.verifierSucces();
     }
+    /** Un légendaire, ou mieux, juste à côté de la case gagnante. */
+    private boolean rate(int i) { return Math.abs(i - GAGNANT) == 1 && i < bande.size() && bande.get(i).rarete().ordinal() >= 3 && bande.get(i).rarete().ordinal() > meilleur.rarete().ordinal(); }
+    private PortraitAndree.Humeur humeur() {
+        if (niveau >= 3) return PortraitAndree.Humeur.MONOCLE;
+        if (age < 1.6 && (rate(GAGNANT - 1) || rate(GAGNANT + 1))) return PortraitAndree.Humeur.PRESQUE;   // si près…
+        return meilleur.dechet() != null ? PortraitAndree.Humeur.SOURCIL : meilleur.doublon() ? PortraitAndree.Humeur.DOUBLON : PortraitAndree.Humeur.CALME;
+    }
     private void lancerConfettis(int n, String... couleurs) {
         for (int i = 0; i < n; i++) confettis.add(new Confetti(Math.random(), (Math.random() - 0.5) * 160, 1.2 + Math.random() * 1.3, age + Math.random() * 0.4, couleurs[i % couleurs.length]));
     }
-    private void bavarder() { if (!tourne) { lot = List.of(); andree.parler(++bavardages % 3 != 0 ? cafe ? "cafe" : "caisse" : "protips"); } }
+    private void bavarder() { if (!tourne) { lot = List.of(); if (!cafe) meilleur = null; andree.parler(++bavardages % 3 != 0 ? cafe ? "cafe" : "caisse" : "protips"); } }
 
     /** La courbe du ralentissement : cubic-bezier(0.08, 0.6, 0.12, 1). */
     private static double freiner(double p) {
@@ -200,15 +211,20 @@ class EcranCaisses extends Menu {
     }
     private void parole(Ui ui, double x, double y, double h) {
         if (andree.parle()) { ui.zone(x, y, 600, h, !tourne, this::bavarder); andree.dessiner(ui, x, y, h, dt); }
-        else if (lot.size() == 1) resultat(ui, x, y + (h - 90) / 2 - (cafe ? 9 : 0));
-        else if (!lot.isEmpty()) lot(ui, x, y);
+        else if (cafe && !lot.isEmpty()) resultat(ui, ui.cx(), 590, y + (h - 90) / 2 - 9);
+        else if (!lot.isEmpty()) {   // son portrait réagit, à gauche du résultat
+            andree.portrait().humeur(humeur());
+            ui.zone(x, y + 11, 68, 68, !tourne, this::bavarder);
+            andree.portrait(ui, x, y + 11, 68, dt);
+            if (lot.size() == 1) resultat(ui, x + 339, 518, y); else lot(ui, x + 339, 518, y);
+        }
     }
 
     /* ---------- L'onglet de la réserve ---------- */
     private void reserve(Ui ui, double x, double y, int cranes) {
         Graphics2D g = ui.g;
         arrondi(g, x, y + 71.7, 600, 96, 6, "#8a5a2c");
-        ui.zone(x, y + 71.7, 600, 96, !tourne, this::bavarder);
+        if (!tourne) choses(ui, scene, x + 2, y + 73.7, 92, y + 73.7, y + 165.7);
         image(g, scene.image(dt, andree.parole()), x + 2, y + 73.7, 596, 92);
         var chances = Caisse.chancesCafe();
         double cx = 8;
@@ -266,9 +282,26 @@ class EcranCaisses extends Menu {
     /* ---------- L'onglet de la caisse ---------- */
     private void caisse(Ui ui, double x, double y, int cranes) {
         Graphics2D g = ui.g;
-        roulette(ui, x, y + 71.7);
-
-        parole(ui, x, y + 163.7, 90);
+        boolean attend = !tourne && meilleur == null;   // rien ne s'ouvre : on voit le comptoir en entier
+        if (tourne) andree.portrait().tendre(Math.min(1, Math.max(0, (age - 1.6) / 2)));
+        if (attend) {
+            choses(ui, comptoir, x + 2, y + 73.7, 107, y + 73.7, y + 180.7);
+            comptoir(g, x, y + 71.7, 111, "#5a4630");
+        } else {
+            // La roulette descend devant le comptoir ; bien après le résultat, elle remonte
+            double devant = tourne ? adoucir((age - 0.3) / 0.3) : 1 - adoucir((age - RETOUR) / 0.4);
+            if (devant == 0 && !tourne) choses(ui, comptoir, x + 2, y + 61.7, 107, y + 73.7, y + 153.7);
+            if (devant < 1) comptoir(g, x, y + 71.7, 84, tourne ? "#5a4630" : meilleur.rarete().couleur);
+            if (devant > 0) {
+                Shape avant = g.getClip();
+                if (devant < 1) g.clip(new java.awt.geom.Rectangle2D.Double(x, y + 71.7, 600, 84));
+                roulette(ui, x, y + 71.7 - 84 * (1 - devant));
+                g.setClip(avant);
+            } else if (!tourne) {   // (surtout pas avant : on verrait le lot pendant que la caisse tremble)
+                case_(ui, meilleur, x + 238, y + 77, 46);   // ce qu'on a gagné, posé sur la caisse
+            }
+        }
+        parole(ui, x, y + (attend ? 188.7 : 163.7), attend ? 62 : 90);
         ui.parDefaut();
         acheter(ui, "OUVRIR (100 💀)", 1, x, y + 257.7, 192, 17.6, Ui.Style.PLEIN, cranes);
         acheter(ui, "×5 (500 💀)", 5, x + 200, y + 257.7, 196, 14.4, Ui.Style.CONTOUR, cranes);
@@ -283,6 +316,25 @@ class EcranCaisses extends Menu {
         ui.texte(taux.toString(), ui.cx(), y + 378, 8.8, false, "#666666");
     }
 
+    /** Tout ce qu'on peut toucher dans une scène dessinée en (x, y) sur 596 de large ; haut et bas : ce qu'on en voit. Aux flèches, il n'y a que les vrais boutons. */
+    private void choses(Ui ui, SceneAndree s, double x, double y, double h, double haut, double bas) {
+        if (ui.auClavier()) return;
+        double k = 596.0 / SceneAndree.L, v = h / (s == comptoir ? SceneCaisse.H : SceneCafe.H);
+        for (SceneAndree.Chose c : s.choses()) {
+            double x0 = Math.max(x, x + c.x() * k), x1 = Math.min(x + 596, x + (c.x() + c.l()) * k), y0 = Math.max(haut, y + c.y() * v), y1 = Math.min(bas, y + (c.y() + c.h()) * v);
+            if (x1 - x0 < 4 || y1 - y0 < 4) continue;
+            ui.zone(x0, y0, x1 - x0, y1 - y0, true, c.nom().isEmpty() ? this::bavarder : () -> s.toucher(c, ui.dans(x0, x1 - x0)));
+        }
+    }
+    private static double adoucir(double v) { v = Monde.borner(v, 0, 1); return v * v * (3 - 2 * v); }
+    /** Le comptoir ; dans le petit cadre, on rogne un peu du plafond et un peu du bois. */
+    private void comptoir(Graphics2D g, double x, double y, double h, String bord) {
+        arrondi(g, x, y, 600, h, 6, bord);
+        Shape avant = g.getClip();
+        g.clip(new java.awt.geom.Rectangle2D.Double(x + 2, y + 2, 596, h - 4));
+        image(g, comptoir.image(dt, andree.parole()), x + 2, y + 2 - (h < 109 ? 12 : 0), 596, 107);
+        g.setClip(avant);
+    }
     private void acheter(Ui ui, String t, int n, double x, double y, double l, double taille, Ui.Style style, int cranes) {
         boolean possible = !tourne && cranes >= Caisse.PRIX * n;
         alpha(ui.g, possible ? 1 : 0.5);
@@ -305,7 +357,6 @@ class EcranCaisses extends Menu {
         arrondi(g, x + 2, y + 2, 596, 80, 4, "#0d0d0d");
         Shape avant = g.getClip();
         g.clip(new java.awt.geom.Rectangle2D.Double(x + 2, y + 2, 596, 80));
-        if (bande.isEmpty()) for (int i = 0; i < 3; i++) image(g, Images.une("boutique/caisse"), x + 67 + i * 200, y + 14, 69, 56);
         double dx = x + 6 - glissement();
         for (int i = 0; i < bande.size(); i++) {
             double cx = dx + i * CASE;
@@ -313,6 +364,11 @@ class EcranCaisses extends Menu {
             boolean gagnante = revelee && i == GAGNANT;
             AffineTransform t = g.getTransform();
             if (gagnante) ui.grossir(cx, y + 10, 64, 64, 1.12 + (age < 1.8 ? 0.1 * Math.abs(Math.sin(age / 0.6 * Math.PI)) : 0));
+            // Ce qui vaut cher luit en passant près du trait, et celui qu'on a raté d'une case bat encore un moment
+            int rang = bande.get(i).rarete().ordinal();
+            double luit = rang < 3 ? 0 : tourne ? Monde.borner((age - 1.8) / 1.2, 0, 1) * Math.max(0, 1 - Math.abs(cx + 32 - ui.cx()) / 150) : rate(i) ? Math.min(1, Math.max(0, (RETOUR - age) / 1.5)) * (0.55 + 0.45 * Math.cos(age * 7)) : 0;
+            if (luit > 0) for (int k = 4; k > 0; k--) { alpha(g, 0.22 * luit); arrondi(g, cx - k * 2, y + 10 - k * 2, 64 + k * 4, 64 + k * 4, 6 + k, bande.get(i).rarete().couleur); }
+            alpha(g, 1);
             case_(ui, bande.get(i), cx, y + 10, 64);
             g.setTransform(t);
         }
@@ -344,29 +400,33 @@ class EcranCaisses extends Menu {
         Progres.retirer("nouveautes", o.tenue().cle(o.perso()));
         Sauvegarde.sauver();
     }
-    private void resultat(Ui ui, double x, double y) {
+    private static double tailleQuiTient(Graphics2D g, String t, double voulue, boolean gras, double place) { return Math.min(voulue, voulue * place / largeur(g, t, police(voulue, gras, 0))); }
+    /** m : le milieu ; place : la largeur disponible. */
+    private void resultat(Ui ui, double m, double place, double y) {
         Caisse.Objet o = meilleur;
         String c = o.rarete().couleur, titre = o.rarete().nom.toUpperCase() + " : " + o.nom() + (cafe ? " · " + o.perso().nom : "");
-        double l = largeur(ui.g, titre, police(16, true, 0)), lb = o.nouveau() ? 92 : 0, tx = ui.cx() - (l + lb) / 2;
-        ui.gauche(titre, tx, y + 42, 16, true, c);
+        double lb = o.nouveau() ? 92 : 0, taille = tailleQuiTient(ui.g, titre, 16, true, place - lb), l = largeur(ui.g, titre, police(taille, true, 0)), tx = m - (l + lb) / 2;
+        ui.gauche(titre, tx, y + 42, taille, true, c);
         if (o.nouveau()) {
             boolean portee = Tenue.portee(o.perso()) == o.tenue(), survol = ui.zone(tx + l + 10, y + 27, 82, 20, !portee, () -> porter(o));
             if (survol && !portee) rect(ui.g, tx + l + 10, y + 27, 82, 20, Ui.BLANC); else ui.cadre(tx + l + 10, y + 27, 82, 20, 1, c);
             ui.texte(portee ? "✓ ÉQUIPÉ" : "ÉQUIPER", tx + l + 51, y + 41, 11.2, false, survol && !portee ? "#000000" : c);
         }
         paragraphe(ui.g, o.dechet() != null ? o.dechet().texte : cafe ? o.doublon() ? "Vous aviez déjà tout. Beau joueur, Monsieur Andrée rend " + Caisse.GRAINS_RENDUS + " grains." : o.tenue().texte() : o.doublon() ? "Skin pour " + o.perso().nom + "… que vous aviez déjà. Compensation : " + Caisse.DOUBLON + " 💀. Quelle générosité." : "Nouveau skin pour " + o.perso().nom + " !",
-            ui.cx(), y + 62, 590, 17, police(13.6, false, 0), c, 0);
+            m, y + 62, place, 17, police(13.6, false, 0), c, 0);
     }
-    private void lot(Ui ui, double x, double y) {
+    private void lot(Ui ui, double m, double place, double y) {
         String c = meilleur.rarete().couleur;
         List<String> rangs = new ArrayList<>();
         for (int i = Rarete.values().length - 1; i >= 0; i--) { Rarete r = Rarete.values()[i]; long n = lot.stream().filter(o -> o.rarete() == r).count(); if (n > 0) rangs.add(r.nom + " ×" + n); }
-        ui.texte(String.join(" · ", rangs), ui.cx(), y + 14, 16, true, c);
+        String gagnes = String.join(" · ", rangs);
+        ui.texte(gagnes, m, y + 14, tailleQuiTient(ui.g, gagnes, 16, true, place), true, c);
         long nouveaux = lot.stream().filter(Caisse.Objet::nouveau).count(), doublons = lot.stream().filter(Caisse.Objet::doublon).count();
-        ui.texte((nouveaux > 0 ? nouveaux + " nouveau(x) : clique pour équiper · " : "0 nouveau skin · ") + doublons + " doublon(s) : +" + doublons * Caisse.DOUBLON + " 💀", ui.cx(), y + 31, 13, false, c);
+        String bilan = (nouveaux > 0 ? nouveaux + " nouveau(x) : clique pour équiper · " : "0 nouveau skin · ") + doublons + " doublon(s) : +" + doublons * Caisse.DOUBLON + " 💀";
+        ui.texte(bilan, m, y + 31, tailleQuiTient(ui.g, bilan, 13, false, place), false, c);
         List<Caisse.Objet> tries = new ArrayList<>(lot);
         tries.sort(Comparator.comparing(Caisse.Objet::rarete).reversed());
-        double cote = 46, cx = ui.cx() - (tries.size() * (cote + 6) - 6) / 2;
+        double cote = 46, cx = m - (tries.size() * (cote + 6) - 6) / 2;
         for (Caisse.Objet o : tries) {
             boolean survol = ui.zone(cx, y + 40, cote, cote, o.nouveau(), () -> porter(o));
             AffineTransform t = ui.g.getTransform();

@@ -18,6 +18,7 @@ final class Andree {
     private static final Map<String, Integer> TAILLES = new HashMap<>();
     private static String derniere = "";
 
+    private final PortraitAndree portrait = new PortraitAndree();
     private String phrase = "";
     private boolean protip;
     private double age;
@@ -47,18 +48,22 @@ final class Andree {
     }
 
     void parler(String liste) { if (liste.equals("cafe") && Vertige.sousCafe()) liste = "sousCafe"; dire(piocher(liste)); protip = liste.equals("protips"); }
-    void dire(String t) { phrase = t; protip = false; age = 0; dites = 0; syllabes = Math.min(14, (t.length() + 4) / 5); }
+    void dire(String t) { phrase = t; protip = false; portrait.humeur(PortraitAndree.Humeur.CALME); age = 0; dites = 0; syllabes = Math.min(14, (t.length() + 4) / 5); }
     void taire() { phrase = ""; }
     boolean parle() { return !phrase.isEmpty(); }
 
     boolean parole() { return parle() && age < syllabes * 0.15; }
+    PortraitAndree portrait() { return portrait; }
+    void portrait(Ui ui, double x, double y, double cote, double dt) {
+        arrondi(ui.g, x, y, cote, cote, 6, "#8a5a2c");
+        image(ui.g, portrait.image(dt, parole() && age % 0.15 < 0.075), x + 2, y + 2, cote - 4, cote - 4);
+    }
     void dessiner(Ui ui, double x, double y, double h, double dt) { dessiner(ui, x, y, h, 515, dt); }
     void dessiner(Ui ui, double x, double y, double h, double l, double dt) {
         age += dt;
         if (dites < syllabes && age >= dites * 0.15) { dites++; Son.effet("voix"); }
         double cote = Math.min(h, 72), haut = y + (h - cote) / 2;
-        arrondi(ui.g, x, haut, cote, cote, 6, "#8a5a2c");
-        image(ui.g, Images.une(age < syllabes * 0.15 && age % 0.15 < 0.075 ? "boutique/andree-parle" : "boutique/andree-repos"), x + 2, haut + 2, cote - 4, cote - 4);
+        portrait(ui, x, haut, cote, dt);
         double tx = x + cote + 12;
         int n = lignes(ui.g, phrase, l, police(13.6, false, 0));
         double ty = y + h / 2 - (n + 1) * 8.5 + 12;

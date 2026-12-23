@@ -18,7 +18,8 @@ final class Cadavre {
         GLISSADE  (2.6, 0,    0,    0.05, 0.05, 0.28, -1, 0,  0.6,  70, 0),
         ELECTRO   (2.6, 0,    0.6,  0.78, 0.78, 1.08, -1, 0,  0.6,  0,  0.6),
         COLOSSE   (3.8, 0.8,  0.8,  1.3,  1.3,  1.9,  -1, 0,  0.66, 0,  0),
-        PAILLETTES(1.5, 0,    0,    0,    0,    0,    1,  0,  0,    0,  0);
+        PAILLETTES(1.5, 0,    0,    0,    0,    0,    1,  0,  0,    0,  0),
+        BALLON    (3,   0,    0,    0,    0,    0,    1,  0,  0,    0,  0);
         final double duree, titube, genoux0, genoux1, chute0, chute1, recul, hanche, glisse, electro;
         final int sens;
         Style(double duree, double titube, double genoux0, double genoux1, double chute0, double chute1, int sens, double recul, double hanche, double glisse, double electro) {
@@ -52,7 +53,7 @@ final class Cadavre {
 
     Cadavre(Partie p, Monstre z) {
         this.p = p;
-        Mort m = z.mort();
+        Mort m = p.a(Bizarrerie.BALLONS) ? new Mort(Style.BALLON, 0) : z.mort();
         s = m.style;
         images = z.images();
         etape = z.etape % images.length;
@@ -81,6 +82,7 @@ final class Cadavre {
         for (Grain g : grains) { g.x += g.vx * dt; g.y += g.vy * dt; g.vy += 420 * dt; }
         for (Poussiere d : poussiere) { d.age += dt; d.x += d.vx * dt; d.y -= 8 * dt; }
         poussiere.removeIf(d -> d.age >= 0.7);
+        if (s == Style.BALLON) return;
         if (s == Style.PAILLETTES) {
             if (age > 0.5 && age < 1.3 && Math.random() < 0.7)
                 grain(x + 16 + Math.random() * 32, y + taille * entre(age, 0.5, 1.3), (Math.random() - 0.5) * 40, -40 - Math.random() * 60, 2 + Math.random() * 2, new String[] { "#ff6ec7", "#ffe14d", "#ffffff" }[(int) (Math.random() * 3)]);
@@ -102,7 +104,7 @@ final class Cadavre {
 
     void dessiner(Graphics2D g) {
         double a = age < s.duree - 0.5 ? 1 : 1 - entre(age, s.duree - 0.5, s.duree);
-        if (s == Style.PAILLETTES) dissoudre(g); else dessinerCorps(g, a);
+        if (s == Style.PAILLETTES) dissoudre(g); else if (s == Style.BALLON) envoler(g); else dessinerCorps(g, a);
         couleur(g, "#c8a878");
         for (Poussiere d : poussiere) { alpha(g, 0.5 * (1 - d.age / 0.7)); ovale(g, d.x, d.y, d.r * (1 + d.age * 2), d.r * (1 + d.age * 2)); }
         alpha(g, 1 - age * 0.9);
@@ -123,6 +125,21 @@ final class Cadavre {
         }
         g.setTransform(avant);
         g.setClip(cadre);
+    }
+
+    // Ballons : il gonfle, ses pieds quittent le sol, et il s'en va en se balançant
+    private void envoler(Graphics2D g) {
+        AffineTransform avant = g.getTransform();
+        double gonfle = lisse(entre(age, 0, 0.45)), vol = Math.max(0, age - 0.35), haut = 60 * vol + 45 * vol * vol;
+        alpha(g, 0.3 * Math.max(0, 1 - haut / 150));
+        couleur(g, "#000000");
+        ovale(g, x + taille / 2, y + taille - 2, taille * 0.32, 4);
+        alpha(g, 1);
+        g.translate(x + taille / 2 + Math.sin(vol * 3) * 9, y + taille / 2 - haut);
+        g.rotate(Math.sin(vol * 2.4) * 0.22);
+        g.scale(1 + 0.75 * gonfle + 0.05 * Math.sin(age * 9), 1 + 0.25 * gonfle);
+        image(g, Images.filtree(images[etape], age < 0.08 ? Images.Filtre.BLANC : null), -taille / 2, -taille / 2, taille, taille);
+        g.setTransform(avant);
     }
 
     private void dessinerCorps(Graphics2D g, double visible) {

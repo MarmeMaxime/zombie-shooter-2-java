@@ -285,6 +285,13 @@ final class Son {
         s = new double[FREQUENCE / 10];   // une syllabe de Monsieur Andrée : basse, ronde et posée
         ton(s, 135, 116, 0, 0.09, 0.12, false); ton(s, 270, 270, 0, 0.06, 0.03, false);
         garder("voix", s);
+        s = new double[FREQUENCE];               // le piano invendu : un do, un peu faux (les autres notes en viennent)
+        for (int k = 1; k < 6; k++) ton(s, 261.6 * k, 261.2 * k, 0, 1 - k * 0.13, 0.16 / (k * k * 0.7), false);
+        ton(s, 264.5, 264.5, 0, 0.7, 0.05, false); souffle(s, 0, 0.02, 0.1, 0.4);
+        garder("piano", s);
+        s = new double[FREQUENCE * 13 / 10];     // le chat ronronne
+        for (int k = 0; k < 28; k++) souffle(s, k * 0.045, 0.035, 0.35 * Math.sin(Math.PI * (k + 1) / 29), 0.12);
+        garder("ronron", s);
         s = new double[FREQUENCE * 18 / 10];
         souffle(s, 0.15, 1.6, 0.09, 0.35);
         garder("fumigene", s);

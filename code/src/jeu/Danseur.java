@@ -69,7 +69,7 @@ class Danseur extends Monstre {
                 if (c.y < c.sol) { c.vy += 420 * dt; c.y = Math.min(c.sol, c.y + c.vy * dt); }
             }
             chapeaux.removeIf(c -> c.age >= 12);
-            if (Vertige.disco(p) == 0 || p.boss != null || (attente -= dt) > 0) return;
+            if (!p.cafe && Vertige.disco == 0 || p.boss != null || (attente -= dt) > 0) return;
             attente = 35 * Monde.hasard(0.8, 1.2);
             if (p.monstres.stream().noneMatch(z -> z instanceof Danseur)) p.ajouter(Espece.DANSEUR);
         }

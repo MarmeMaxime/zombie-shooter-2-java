@@ -3,15 +3,12 @@ package jeu;
 import static jeu.Dessin.*;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.List;
 
 /** « Le Ring » : Brutus contre Gégé, à mains nues. On frappe, on esquive au « ! », on contre ; la rage donne l'uppercut. */
 class Boxe extends Regle {
     private enum Coup { GARDE, JAB, DIRECT, UPPERCUT, ESQUIVE, SONNE, KO, VICTOIRE }
     private enum Geste { ATTENTE, GARDE, ARMER, FRAPPE, RECUP, OUVERT, RUGIR, KO }
-    private static final double ECH = 2.25, SOL = 334, HAUT = 222, BAS = 350;
-    private static final String[] CORDES = { "#c83030", "#ece6da", "#2a4e9a" };
+    private static final double ECH = 2.25, SOL = Ring.SOL;
 
     /** Un des deux boxeurs : ce qu'il fait, et depuis quand. */
     private static class Boxeur<E> {
@@ -22,18 +19,13 @@ class Boxe extends Regle {
         double part() { return Math.max(0, pv / max); }
         double avance() { return duree > 0 ? age / duree : 0; }
     }
-    private record Spectateur(double x, double y, double ech, BufferedImage bas, BufferedImage haut, double phase) { }
-    private static final class Mot { String t, c; double x, y, taille, duree, age; }
-    private static final class Eclat { double x, y, age; boolean gros; }
 
     private Donnees r;
     private Boxeur<Coup> b;
     private Boxeur<Geste> g;
-    private final List<Mot> mots = new ArrayList<>();
-    private final List<Eclat> eclats = new ArrayList<>();
-    private final List<Spectateur> foule = new ArrayList<>(), dos = new ArrayList<>();
+    private Ring ring;
     private boolean lance, frappe, direct, avantTir, avantEsquive, rate, parfait, feinte, premier, rugira, issue;
-    private double t, debut, fin, repos, rage, esquive = -9, flash, ageCri, ferveur = 0.3;
+    private double t, debut, fin, repos, rage, esquive = -9, flash, ageCri;
     private int serie, phase = 1, combo, bloques, parfaits;
     private String cri = "";
 
@@ -41,16 +33,7 @@ class Boxe extends Regle {
         r = d.mode(p.hardcore);
         b = new Boxeur<>(Coup.GARDE, 100);
         g = new Boxeur<>(Geste.ATTENTE, r.nombre("pv"));
-        double[][] rangs = { { 1.35, 168 }, { 1.5, 184 }, { 1.65, 202 } };
-        for (int i = 0; i < 3; i++) for (double x = -10 + i * 11; x < Monde.largeur + 20; x += 24 * rangs[i][0] * 0.62 + Math.random() * 6) {
-            if (i == 2 && Math.abs(x - Monde.largeur / 2) < 30) continue;
-            String gens = "campagne/foule/spectateur" + (1 + (int) (Math.random() * 14));
-            foule.add(new Spectateur(x, rangs[i][1], rangs[i][0], Images.une(gens + "-bas"), Images.une(gens + "-haut"), Math.random() * 6));
-        }
-        for (double x = 10; x < Monde.largeur; x += 46 + Math.random() * 16) {
-            BufferedImage q = Images.une("campagne/foule/dos" + (1 + (int) (Math.random() * 5)));
-            dos.add(new Spectateur(x, 412, 2.25, q, q, Math.random() * 6));
-        }
+        ring = new Ring();
     }
     /** Après la présentation : la cloche sonne. */
     @Override void go() {
@@ -76,14 +59,10 @@ class Boxe extends Regle {
     boolean impactDans(double s) { return g.etat == Geste.ARMER && g.duree - g.age < s; }
 
     /* ---------- Outils ---------- */
-    private void mot(String s, double x, double y, String c, double taille, double duree) {
-        Mot q = new Mot();
-        q.t = s; q.x = x; q.y = y; q.c = c; q.taille = taille; q.duree = duree;
-        mots.add(q);
-    }
-    private void eclat(double x, double y, boolean gros) { Eclat e = new Eclat(); e.x = x; e.y = y; e.gros = gros; eclats.add(e); }
+    private void mot(String s, double x, double y, String c, double taille, double duree) { ring.mot(s, x, y, c, taille, duree); }
+    private void eclat(double x, double y, boolean gros) { ring.eclat(x, y, gros); }
     private void enrager(double n) { rage = Math.min(100, rage + n); }
-    private void chauffer(double n) { ferveur = Math.min(1, ferveur + n); }
+    private void chauffer(double n) { ring.chauffer(n); }
 
     /* ---------- Brutus ---------- */
     private void changer(Coup c, double duree) { b.changer(c, duree); frappe = false; }
@@ -149,7 +128,7 @@ class Boxe extends Regle {
         g.changer(Geste.KO, 0);
         changer(Coup.VICTOIRE, 0);
         finir(true, 2.6, "K.O. !", "#ffd060");
-        ferveur = 1;
+        chauffer(1);
         Son.effet("foule");
         p.secouer(5);
     }
@@ -223,7 +202,7 @@ class Boxe extends Regle {
         cri = phase == 2 ? "Tu frappes comme tu portes : de travers !" : "Je vais te faire monter le piano… avec les dents !";
         ageCri = 2.2;
         Son.effet("rugissement");
-        ferveur = 1;
+        chauffer(1);
     }
     private void toucherBrutus() {
         p.viesPerdues++;   // (il ne perd pas de vie : ses points de boxeur baissent)
@@ -246,11 +225,7 @@ class Boxe extends Regle {
         t += dt;
         majBrutus(dt);
         majGege(dt);
-        ferveur = Math.max(0.25, ferveur - dt * 0.12);
-        for (Mot q : mots) q.age += dt;
-        mots.removeIf(q -> q.age >= q.duree);
-        for (Eclat e : eclats) e.age += dt;
-        eclats.removeIf(e -> e.age >= 0.3);
+        ring.maj(dt);
         if (fin > 0 && (fin -= dt) <= 0) { fin = -1; m.terminer(issue); }
         return true;
     }
@@ -284,29 +259,9 @@ class Boxe extends Regle {
         };
         return Images.une("campagne/gege/" + (flash > 0 && g.etat != Geste.KO ? "touche" : nom));
     }
-    private void foule(Graphics2D g, List<Spectateur> gens) {
-        for (Spectateur s : gens) {
-            double saut = Math.max(0, Math.sin(t * (4 + ferveur * 6) + s.phase)) * (1 + ferveur * 4), l = Math.round(24 * s.ech);
-            Dessin.image(g, ferveur > 0.45 && Math.sin(t * 3 + s.phase * 2) > 0.1 ? s.haut : s.bas, Math.round(s.x - l / 2), Math.round(s.y - l - saut), l, l);
-        }
-    }
-    private void cordes(Graphics2D g, boolean devant) {
-        double x0 = Monde.largeur / 2 - 270, x1 = Monde.largeur / 2 + 270, base = devant ? BAS : HAUT;
-        for (double x : new double[] { x0, x1 }) { rect(g, x - 4, base - 64, 8, 66, "#1a1a1e"); rect(g, x - 5, base - 66, 10, 8, devant ? "#c83030" : "#2a4e9a"); }
-        for (int i = 0; i < 3; i++) {
-            double y = base - 56 + i * 16;
-            teinte(g, 0, 0.35); rect(g, x0, y + 3, x1 - x0, 3);
-            rect(g, x0, y, x1 - x0, 3, CORDES[i]);
-            if (devant) continue;
-            trait(g, 3);   // celles de côté, en perspective
-            ligne(g, x0, HAUT - 56 + i * 16, x0 - 14, BAS - 56 + i * 16);
-            ligne(g, x1, HAUT - 56 + i * 16, x1 + 14, BAS - 56 + i * 16);
-        }
-    }
     @Override void dessinerDessus(Graphics2D ecran) {
         double cx = Monde.largeur / 2;
-        foule(ecran, foule);
-        cordes(ecran, false);
+        ring.derriere(ecran);
         teinte(ecran, 0, 0.35);
         ovale(ecran, cx - 86, SOL - 2, 38, 7);
         ovale(ecran, cx + 40, SOL - 2, 62, 9);
@@ -314,24 +269,13 @@ class Boxe extends Regle {
         Dessin.image(ecran, imageGege(), Math.round(cx - 60 + dg), Math.round(SOL - 81 * ECH), 84 * ECH, 84 * ECH);
         double db = switch (b.etat) { case ESQUIVE -> -14; case SONNE -> -18 * (1 - b.age / 0.5); case JAB, DIRECT -> 6; case UPPERCUT -> 10; case KO -> -24; default -> 0; };
         Dessin.image(ecran, imageBrutus(), Math.round(cx - 140 - 8 * ECH + db), Math.round(SOL - 71 * ECH), 80 * ECH, 80 * ECH);
-        cordes(ecran, true);
-        foule(ecran, dos);
+        ring.devant(ecran);
         if (g.etat == Geste.ARMER) cerne(ecran, "!", cx + 30, SOL - 196, 30 * (1 + Math.sin(t * 30) * 0.08), 5, g.avance() > 0.65 ? "#ff4a3a" : "#ffd060", 0);
-        if (g.etat == Geste.OUVERT || g.etat == Geste.KO) for (int k = 0; k < 4; k++) {   // il voit des étoiles
-            boolean ko = g.etat == Geste.KO;
-            double a = t * 5 + k * Math.PI / 2, x = (ko ? cx + 128 : cx - 10 + dg) + Math.cos(a) * 22, y = SOL - (ko ? 46 : 140) + Math.sin(a) * 6;
-            pave(ecran, x - 1, y - 3, 2, 6, k % 2 == 1 ? "#ffd060" : "#ffffff");
-            pave(ecran, x - 3, y - 1, 6, 2, k % 2 == 1 ? "#ffd060" : "#ffffff");
-        }
-        for (Eclat e : eclats) {
-            double rayon = (e.gros ? 18 : 11) * (0.5 + e.age / 0.3);
-            alpha(ecran, 1 - e.age / 0.3);
-            for (int k = 0; k < 8; k++) pave(ecran, e.x + Math.cos(k * Math.PI / 4) * rayon - 2, e.y + Math.sin(k * Math.PI / 4) * rayon - 2, 4, 4, "#fff6c0");
-        }
-        alpha(ecran, 1);
+        if (g.etat == Geste.KO) ring.etoiles(ecran, cx + 128, SOL - 46);
+        else if (g.etat == Geste.OUVERT) ring.etoiles(ecran, cx - 10 + dg, SOL - 140);
+        ring.eclats(ecran);
         if (ageCri > 0) bulle(ecran, cri, cx + 20, SOL - 222);
-        for (Mot q : mots) { alpha(ecran, Math.min(1, (q.duree - q.age) / 0.25)); cerne(ecran, q.t, q.x, q.y - q.age * 30, q.taille, 4, q.c, 0); }
-        alpha(ecran, 1);
+        ring.mots(ecran);
         jauges(ecran);
     }
     private static void bulle(Graphics2D g, String s, double x, double y) {
@@ -343,8 +287,8 @@ class Boxe extends Regle {
     }
     private void jauges(Graphics2D ecran) {
         double large = Monde.largeur, l = Math.min(260, large * 0.36), y = 124;
-        jauge(ecran, 16, l, b.part(), b.pv > 35 ? "#4ad060" : "#e83a3a", "BRUTUS", false);
-        jauge(ecran, large - 16 - l, l, g.part(), "#e8a030", "GÉGÉ", true);
+        Ring.jauge(ecran, 16, l, b.part(), b.pv > 35 ? "#4ad060" : "#e83a3a", "BRUTUS", false);
+        Ring.jauge(ecran, large - 16 - l, l, g.part(), "#e8a030", "GÉGÉ", true);
         teinte(ecran, 0, 0.6); rect(ecran, 14, y + 14, l * 0.6 + 4, 8);
         rect(ecran, 16, y + 16, l * 0.6 * rage / 100, 4, rage >= 100 && (int) (t * 6) % 2 == 1 ? "#fff0a0" : "#ff8a2a");
         if (rage >= 100) cerne(ecran, "★ UPPERCUT PRÊT (" + Commande.POUVOIR.libelle() + ")", 26 + l * 0.6, y + 22, 10, 3, "#ffd060", -1);
@@ -355,13 +299,5 @@ class Boxe extends Regle {
         alpha(ecran, 0.75 * Math.min(1, (10 - depuis) / 1.5)); rect(ecran, large / 2 - lt / 2, 372, lt, 20, "#000000");
         alpha(ecran, Math.min(1, (10 - depuis) / 1.5)); texte(ecran, s, large / 2, 386, police(11, true, 0), "#ffffff", 0, null);
         alpha(ecran, 1);
-    }
-    private static void jauge(Graphics2D g, double x, double l, double part, String c, String nom, boolean droite) {
-        double y = 124, x0 = droite ? x + l * (1 - part) : x;
-        teinte(g, 0, 0.6); rect(g, x - 2, y - 2, l + 4, 14);
-        rect(g, x, y, l, 10, "#3a1010");
-        rect(g, x0, y, l * part, 10, c);
-        teinte(g, 0xffffff, 0.35); rect(g, x0, y, l * part, 2);
-        cerne(g, nom, droite ? x + l : x, y - 6, 12, 3, "#ffffff", droite ? 1 : -1);
     }
 }

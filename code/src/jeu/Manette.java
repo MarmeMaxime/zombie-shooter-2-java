@@ -43,7 +43,7 @@ final class Manette {
         Etat e = source.lire();
         branchee = e != null;
         if (e == null) {
-            if (avant != null && f.ecran() instanceof EcranJeu j) { j.commander(0, false, false); j.perdreFocus(); }   // débranchée en pleine partie : pause
+            if (avant != null && f.ecran() instanceof EcranJeu j && j.aLaManette()) { j.commander(0, false, false); j.perdreFocus(); }   // débranchée en pleine partie : pause
             avant = null;
             return;
         }

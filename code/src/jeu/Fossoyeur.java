@@ -15,13 +15,14 @@ class Fossoyeur extends Boss {
     private void jeter() {
         lancer = 0.4;
         etape = 0;
+        Joueur vise = p.vise(cy());
         p.attaques.add(new Attaque() {
-            final double x0 = x + 20, y0 = y + 30, x1 = p.joueur.cx(), y1 = p.joueur.cy();
+            final double x0 = x + 20, y0 = y + 30, x1 = vise.cx(), y1 = vise.cy();
             double t;
             @Override public boolean maj(double dt) {
                 if ((t += dt) < 1) return true;
                 Son.effet("impactTerre");
-                if (Math.hypot((p.joueur.cx() - x1) / Monde.echelleX, p.joueur.cy() - y1) < RAYON + 14) p.perdreVie();
+                p.frapper(j -> Math.hypot((j.cx() - x1) / Monde.echelleX, j.cy() - y1) < RAYON + 14);
                 return false;
             }
             @Override public void dessiner(Graphics2D g) {
@@ -40,7 +41,7 @@ class Fossoyeur extends Boss {
     @Override void maj(double dt) {
         age += dt;
         lancer = Math.max(0, lancer - dt);
-        suivreJoueur(p.joueur.cy() - taille / 2, 30, dt);
+        suivreJoueur(p.vise(cy()).cy() - taille / 2, 30, dt);
         if (seconde > 0 && (seconde -= dt) <= 0) jeter();
         if ((pelletee -= dt) <= 0) { pelletee = 2.5; jeter(); if (moitie()) seconde = 0.5; }
         if ((tombes -= dt) <= 0) {

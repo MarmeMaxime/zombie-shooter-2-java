@@ -14,11 +14,14 @@ import java.util.function.DoubleConsumer;
 class Options extends EcranListe {
     private static final Font TOUCHE = new Font(Font.SANS_SERIF, Font.BOLD, 12);
     final Ecran avant;
-    private Commande attente;                     // l'action dont on attend la nouvelle touche
+    private Reglable attente;                     // l'action dont on attend la nouvelle touche
     private int clics;
     private long dernierClic;
 
-    Options(Fenetre f, Ecran avant) { super(f); this.avant = avant; }
+    Options(Fenetre f, Ecran avant) { this(f, avant, null); }
+    /** vers : ouvertes directement sur la liste de touches qui commence par celle-là. */
+    Options(Fenetre f, Ecran avant, Reglable vers) { super(f); this.avant = avant; this.vers = vers; }
+    private Reglable vers;
     @Override public void dessinerFond(Graphics2D g, double dt) { avant.dessinerFond(g, avant instanceof Menu ? dt : 0); }
     @Override public void retour() { f.montrer(avant); }
     @Override public Ecran dessous() { return avant; }
@@ -27,6 +30,13 @@ class Options extends EcranListe {
     @Override public boolean touche(int code, boolean appui) {
         if (attente == null || !appui) return attente != null;
         if (code != KeyEvent.VK_ESCAPE) attente.changer(code);
+        attente = null;
+        return true;
+    }
+    /** Les touches du mode à deux et de la boxe peuvent être des boutons de la souris. */
+    @Override public boolean souris(int bouton, boolean appui) {
+        if (attente == null || !attente.souris() || !appui || bouton >= 0) return false;
+        attente.changer(bouton);
         attente = null;
         return true;
     }
@@ -74,6 +84,10 @@ class Options extends EcranListe {
         for (Commande c : Commande.values()) { ligne(ui, c, x, y, l); y += 36; }
         ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Commande.toutParDefaut(); });
 
+        y = touches(ui, "TOUCHES À DEUX", CommandeDuo.values(), x, y, l, haut);
+        y = touches(ui, "TOUCHES DE LA BOXE EN SOLO", CommandeBoxe.famille(true), x, y, l, haut);
+        y = touches(ui, "TOUCHES DE LA BOXE À DEUX", CommandeBoxe.famille(false), x, y, l, haut);
+
         // (une langue pas encore apprise n'apparaît pas du tout : c'est une surprise)
         sousTitre(ui, "LANGUE", y += 60);
         y += 10;
@@ -84,6 +98,16 @@ class Options extends EcranListe {
             n++;
         }
         return y + (n + 1) / 2 * 36 - haut;
+    }
+    /** Une liste d'actions qui acceptent aussi la souris, et son retour aux touches par défaut. */
+    private double touches(Ui ui, String titre, Reglable[] famille, double x, double y, double l, double haut) {
+        sousTitre(ui, titre, y += 60);
+        if (vers == famille[0]) { defile = y - haut - 16; vers = null; }
+        ui.texte("Clique sur une action, puis appuie sur la touche ou le bouton de la souris.", ui.cx(), y += 19, 11.2, false, "#888888");
+        y += 10;
+        for (Reglable c : famille) { ligne(ui, c, x, y, l); y += 36; }
+        ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Reglable.toutParDefaut(famille); });
+        return y;
     }
     /** Montre où est erreurs.txt : le joueur l'envoie lui-même, rien ne part tout seul. */
     private final class Signaler extends Menu {
@@ -124,13 +148,13 @@ class Options extends EcranListe {
         ui.gauche(nom, x + 41, y + 4, 12.8, false, "#dddddd");
         ui.curseur(x + l - 156, y, 140, v, changer);
     }
-    private void ligne(Ui ui, Commande c, double x, double y, double l) {
+    private void ligne(Ui ui, Reglable c, double x, double y, double l) {
         Graphics2D g = ui.g;
         boolean attend = attente == c, survol = ui.zone(x, y, l, 32, true, () -> attente = c);
         if (survol) rect(g, x, y, l, 32, "#333333");
         ui.cadre(x, y, l, 32, 2, attend ? Ui.OR : Ui.BLANC);
-        ui.gauche(c.nom, x + 10, y + 20, 12.5, false, Ui.BLANC);
-        String t = attend ? "Appuie sur une touche… (Échap pour annuler)" : c.libelles();
+        ui.gauche(c.nom(), x + 10, y + 20, 12.5, false, Ui.BLANC);
+        String t = attend ? c.souris() ? "Appuie ou clique… (Échap pour annuler)" : "Appuie sur une touche… (Échap pour annuler)" : c.libelles();
         double large = Math.max(30, largeur(g, t, TOUCHE) + 16), droite = x + l - 10 - large;
         arrondi(g, droite, y + 6, large, 21, 5, "#999999");
         arrondi(g, droite, y + 6, large, 19, 5, attend ? "#ffe9a0" : "#e0e0e0");

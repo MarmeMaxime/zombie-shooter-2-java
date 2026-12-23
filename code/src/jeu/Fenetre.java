@@ -109,9 +109,10 @@ public final class Fenetre {
             @Override public void mouseMoved(MouseEvent e) { evenements.add(() -> ui.souris(e.getX(), e.getY())); }
             @Override public void mouseDragged(MouseEvent e) { evenements.add(() -> ui.glisser(e.getX(), e.getY())); }
             @Override public void mouseWheelMoved(MouseWheelEvent e) { double n = e.getPreciseWheelRotation(); evenements.add(() -> ecran.molette(n)); }
-            @Override public void mouseReleased(MouseEvent e) { evenements.add(ui::lacher); }
+            @Override public void mouseReleased(MouseEvent e) { int b = -e.getButton(); evenements.add(() -> { ecran.souris(b, false); ui.lacher(); }); }
             @Override public void mousePressed(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) evenements.add(() -> { if (ecran instanceof EcranTitre t) t.touche(0, true); else if (!ui.clic(e.getX(), e.getY())) ui.dehors(ecran); });
+                int b = -e.getButton();
+                evenements.add(() -> { if (ecran.souris(b, true) || b != Reglable.CLIC_GAUCHE) return; if (ecran instanceof EcranTitre t) t.touche(0, true); else if (!ui.clic(e.getX(), e.getY())) ui.dehors(ecran); });
             }
         };
         toile.addMouseListener(souris);
@@ -126,6 +127,28 @@ public final class Fenetre {
         pleinEcran = !pleinEcran;
         Sauvegarde.ecrire("pleinEcran", pleinEcran);
         surLeFilGraphique(this::ouvrir);
+    }
+    /* À deux, la souris ne sert qu'à cliquer : on la garde au milieu de la fenêtre, sinon un clic à côté mettrait la partie en pause.
+     * Elle est rendue dès qu'on n'y joue plus : pause, fin, ou autre fenêtre devant. */
+    private static final Cursor INVISIBLE = GraphicsEnvironment.isHeadless() ? null : Toolkit.getDefaultToolkit().createCustomCursor(new java.awt.image.BufferedImage(32, 32, java.awt.image.BufferedImage.TYPE_INT_ARGB), new Point(), "");
+    private Robot main;
+    private void tenirSouris() {
+        boolean tenue = ecran instanceof EcranJeu j && j.tientLaSouris() && cadre.isActive() && toile.isShowing();
+        Cursor voulu = tenue ? INVISIBLE : Cursor.getDefaultCursor();
+        if (toile.getCursor() != voulu) toile.setCursor(voulu);
+        PointerInfo ou = tenue ? MouseInfo.getPointerInfo() : null;
+        if (ou == null) return;
+        try {
+            Point retour = ramener(new Rectangle(toile.getLocationOnScreen(), toile.getSize()), ou.getLocation());
+            if (retour == null) return;
+            if (main == null) main = new Robot();
+            main.mouseMove(retour.x, retour.y);
+        } catch (AWTException | IllegalComponentStateException | SecurityException e) { /* tant pis : un clic à côté mettra en pause */ }
+    }
+    /** Où remettre la souris (null : elle est encore bien au milieu). */
+    static Point ramener(Rectangle zone, Point souris) {
+        boolean loin = Math.abs(souris.x - zone.getCenterX()) > zone.width / 8.0 || Math.abs(souris.y - zone.getCenterY()) > zone.height / 8.0;
+        return loin ? new Point((int) zone.getCenterX(), (int) zone.getCenterY()) : null;
     }
     private static void surLeFilGraphique(Runnable r) {
         try { SwingUtilities.invokeAndWait(r); }
@@ -161,6 +184,7 @@ public final class Fenetre {
             try {
                 for (Runnable r; (r = evenements.poll()) != null; ) r.run();
                 manette.maj(this, cadre.isActive());
+                tenirSouris();
                 long maintenant = System.nanoTime();
                 double dt = Math.min(Partie.DT_MAX, (maintenant - dernier) / 1e9);
                 dernier = maintenant;

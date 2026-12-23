@@ -27,8 +27,10 @@ final class EcranSurMesure extends Menu {
         for (int i = 0; i < SurMesure.MONSTRES.size(); i++) monstre(ui, SurMesure.MONSTRES.get(i), x + i % 9 * (CASE + ECART), y + 198 + i / 9 * 54);
         ui.texte("Rien que pour s'amuser : ni crânes, ni succès, ni défis, ni records.", ui.cx(), y + 318, 11.5, false, "#999999");
         ui.parDefaut();
-        ui.bouton("JOUER", x, y + 326, 294, 40, 17.6, Ui.Style.PLEIN, () -> f.montrer(new EcranJeu(f, new SurMesure(f.perso, f.hardcore, Vertige.sousCafe()))));
-        ui.bouton("RETOUR", x + 302, y + 326, 294, 40, 17.6, Ui.Style.CONTOUR, this::retour);
+        ui.bouton("JOUER", x, y + 326, 194, 40, 17.6, Ui.Style.PLEIN, () -> f.montrer(new EcranJeu(f, new SurMesure(f.perso, f.hardcore, Vertige.sousCafe()))));
+        int regles = Bizarrerie.actives().size();
+        ui.bouton(regles == 0 ? "RÈGLES BIZARRES" : "RÈGLES BIZARRES (" + regles + ")", x + 201, y + 326, 194, 40, 13, regles == 0 ? Ui.Style.CONTOUR : Ui.Style.PLEIN, () -> f.montrer(new EcranBizarre(f)));
+        ui.bouton("RETOUR", x + 402, y + 326, 194, 40, 17.6, Ui.Style.CONTOUR, this::retour);
     }
     /** Le décor en petit. */
     private static void apercu(Ui ui, SurMesure.Lieu lieu, boolean nuit, double x, double y) {

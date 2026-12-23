@@ -30,7 +30,7 @@ final class Triche {
         trait(g, 1.5);
         for (Monstre z : p.monstres) if (!z.sousTerre()) { cadre(g, z.silhouette(), "#ffe14d"); cadre(g, z.boite(), "#ff3b3b"); }
         for (Tirs.Projectile t : p.tirs.projectiles) cadre(g, new Boite(t.x, t.y, t.l, t.h), "#ffffff");
-        cadre(g, p.joueur.boite(), "#3cff7a");
+        for (Joueur j : p.joueurs) cadre(g, j.boite(), "#3cff7a");
     }
     private static void cadre(Graphics2D g, Boite b, String c) { couleur(g, c); g.draw(new java.awt.geom.Rectangle2D.Double(b.x(), b.y(), b.l(), b.h())); }
 
@@ -60,7 +60,7 @@ final class Triche {
             chutes.removeIf(c -> c.hauteur <= 0);
         }
         void dessiner(Graphics2D g) {
-            double t = Espece.CHIEN.taille * taille;
+            double t = Espece.CHIEN.taille * p.facteur(null);
             AffineTransform avant = g.getTransform();
             for (Chute c : chutes) {
                 if (c.hauteur > 460) continue;

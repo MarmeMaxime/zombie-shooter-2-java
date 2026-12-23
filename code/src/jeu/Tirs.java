@@ -17,14 +17,16 @@ final class Tirs {
         double x, y, vx, vy, l, h, degats, portee = Double.POSITIVE_INFINITY, rotation;
         boolean feu;
         boolean charge;    // Le Prototype en pleine rafale : sa balle laisse une traînée bleue (rien que pour les yeux)
+        int rebonds;       // Ricochet : combien il en a déjà fait
         int tir;           // les plombs d'une même salve partagent ce numéro
     }
     private static final class Explosion { double x, y, age, duree = 0.4, rayon = RAYON; List<Paillette> paillettes = List.of(); }
     private record Paillette(double vx, double vy, double phase, String couleur) { }
-    private static final String[] PAILLETTES = { "#ff6ec7", "#ff2e4d", "#ffffff", "#ffe14d", "#ff9ad5" };
+    static final String[] PAILLETTES = { "#ff6ec7", "#ff2e4d", "#ffffff", "#ffe14d", "#ff9ad5" };
     private static final class Arc { double[][] points; double age; }
 
     static final double RAYON = 75;
+    private static final int REBONDS = 3;
     private static final double DUREE_ARC = 0.35;
     private static final BufferedImage BALLE = Images.une("balle");
 
@@ -33,29 +35,33 @@ final class Tirs {
     private final List<Explosion> explosions = new ArrayList<>();
     private final List<Arc> arcs = new ArrayList<>();
     private int compteur;
-    /** Au relais, qui a tiré quoi : le numéro de son premier tir, et lui. Ce qui est encore en l'air reste à son auteur. */
-    private final TreeMap<Integer, Perso> auteurs = new TreeMap<>();
-    private final TreeMap<Integer, Tenue> tenues = new TreeMap<>();
+    /** Qui a tiré, tel qu'il était à ce moment-là (au relais, un autre perso a pu prendre sa place depuis). */
+    record Auteur(Joueur joueur, Perso perso, Tenue tenue) { }
+    /** Le numéro du premier tir de chaque suite, et son auteur. Ce qui est encore en l'air reste à lui. */
+    private final TreeMap<Integer, Auteur> auteurs = new TreeMap<>();
 
     Tirs(Partie p) { this.p = p; }
 
-    int nouveauTir() { return ++compteur; }
-
-    /** Un autre perso prend la suite. */
-    void releve() {
-        auteurs.put(compteur + 1, p.joueur.perso);
-        tenues.put(compteur + 1, p.joueur.tenue);
+    int nouveauTir() { return nouveauTir(p.joueur); }
+    int nouveauTir(Joueur j) {
+        compteur++;
+        Auteur a = new Auteur(j, j.perso, j.tenue);
+        if (auteurs.isEmpty() || !auteurs.lastEntry().getValue().equals(a)) auteurs.put(compteur, a);
+        if (auteurs.size() > 500) auteurs.pollFirstEntry();   // (à deux, les tirs s'alternent ; les plus vieux sont tombés depuis longtemps)
+        return compteur;
     }
-    /** Avant le premier relais : celui du départ. */
-    void depart(Joueur j) { auteurs.put(0, j.perso); tenues.put(0, j.tenue); }
-    Perso auteur(int tir) { return auteurs.isEmpty() ? p.joueur.perso : auteurs.floorEntry(tir).getValue(); }
+
+    Auteur auteur(int tir) {
+        var e = auteurs.floorEntry(tir);
+        return e != null ? e.getValue() : new Auteur(p.joueur, p.joueur.perso, p.joueur.tenue);
+    }
     private boolean teto(int tir) {
-        Tenue t = tenues.isEmpty() ? p.joueur.tenue : tenues.floorEntry(tir).getValue();
+        Tenue t = auteur(tir).tenue();
         return t != null && t.id().equals("mira_teto");
     }
 
     void tirer(Joueur j) {
-        nouveauTir();
+        nouveauTir(j);
         j.perso.arme.tirer(this, j);
         if (teto(compteur)) Son.effet("fusee", Monde.hasard(0.9, 1.15));
     }
@@ -68,7 +74,7 @@ final class Tirs {
         t.l = l; t.h = h;
         t.degats = degats + (Math.random() < j.critique ? 1 : 0) + (j.incendiaire ? 1 : 0);
         t.feu = j.incendiaire;
-        t.charge = p.pouvoir.enRafale() && Prototype.porte(j);
+        t.charge = j.pouvoir.enRafale() && Prototype.porte(j);
         t.tir = compteur;
         projectiles.add(t);
         return t;
@@ -87,18 +93,19 @@ final class Tirs {
     private boolean avancer(Projectile t, double dt) {
         double dx = t.vx * Monde.echelleX * dt, dy = t.vy * dt;
         // Tout le trajet de l'image, pour ne jamais traverser un zombie
-        Boite trajet = new Boite(t.x, Math.min(t.y, t.y + dy), t.l + dx, t.h + Math.abs(dy));
+        Boite trajet = new Boite(Math.min(t.x, t.x + dx), Math.min(t.y, t.y + dy), t.l + Math.abs(dx), t.h + Math.abs(dy));
         t.x += dx;
         t.y += dy;
-        t.portee -= Math.hypot(dx / Monde.echelleX, dy);
+        // Ricochet : la portée ne compte qu'après le dernier rebond, sinon tout le monde n'atteindrait pas le bord
+        if (!p.a(Bizarrerie.RICOCHET) || t.rebonds >= REBONDS) t.portee -= Math.hypot(dx / Monde.echelleX, dy);
         t.rotation += dt * 12;
         Monstre cible = null;
-        for (Monstre z : p.monstres) if (trajet.touche(z.silhouette()) && (cible == null || z.x < cible.x)) cible = z;
+        for (Monstre z : p.monstres) if (trajet.touche(z.silhouette()) && (cible == null || (dx < 0 ? z.x > cible.x : z.x < cible.x))) cible = z;
         if (t.sorte == Sorte.GRENADE) {   // un muret ou une voiture avant le premier zombie : elle explose contre
             double mur = p.regle().obstacle(trajet);
             if (!Double.isNaN(mur) && (cible == null || cible.x > mur)) { t.x = mur - t.l; exploser(t.x + 5, t.y + 5, t.degats, t.tir); return false; }
         }
-        if (p.vagues != null && p.vagues.surprises.tiree(trajet, cible)) {   // la caisse larguée
+        if (p.surprises != null && p.surprises.tiree(trajet, cible)) {   // la caisse larguée
             if (t.sorte == Sorte.GRENADE) exploser(t.x + 5, t.y + 5, t.degats, t.tir);
             return false;
         }
@@ -115,7 +122,20 @@ final class Tirs {
             if (t.sorte == Sorte.GRENADE) exploser(t.x + 5, t.y + 5, t.degats, t.tir);
             return false;
         }
-        return t.x < Monde.largeur && t.y > -20 && t.y < Monde.HAUTEUR + 20;
+        if (p.a(Bizarrerie.RICOCHET) && t.rebonds < REBONDS) rebondir(t);
+        return t.x < Monde.largeur && t.x > -40 && t.y > -20 && t.y < Monde.HAUTEUR + 20;
+    }
+
+    /** Il repart un peu de travers : revenir sur sa propre ligne n'aurait aucun intérêt. */
+    private static void rebondir(Projectile t) {
+        boolean cote = t.vx > 0 && t.x + t.l >= Monde.largeur || t.vx < 0 && t.x <= 0, sol = t.vy > 0 && t.y + t.h >= Monde.HAUTEUR || t.vy < 0 && t.y <= 0;
+        if (!cote && !sol) return;
+        t.rebonds++;
+        t.x = Monde.borner(t.x, 0, Monde.largeur - t.l);   // (un éclair va si vite qu'il a déjà dépassé)
+        t.y = Monde.borner(t.y, 0, Monde.HAUTEUR - t.h);
+        if (sol) t.vy = -t.vy;
+        if (cote) { t.vx = -t.vx; t.vy += Math.abs(t.vx) * Monde.hasard(-0.3, 0.3); }
+        Son.effet("clang", 1.6);
     }
 
     void exploser(double x, double y, double degats, int tir) { exploser(x, y, degats, tir, false); }
@@ -123,7 +143,7 @@ final class Tirs {
     void exploser(double x, double y, double degats, int tir, boolean duCiel) {
         double rayon = RAYON * p.regle().souffle();
         p.regle().explosion(x, y, rayon, duCiel);
-        if (p.vagues != null) p.vagues.surprises.souffle(x, y, rayon);
+        if (p.surprises != null) p.surprises.souffle(x, y, rayon);
         for (Monstre z : List.copyOf(p.monstres)) {
             if (!duCiel && p.regle().protege(x, y, z)) continue;
             Boite b = z.boite();

@@ -37,7 +37,7 @@ final class Relais extends Scenario {
     static int record(int combien, String regles) { return Sauvegarde.nombre(cle(combien, regles), 0); }
 
     /* ---------- La partie ---------- */
-    @Override Partie partie() { Partie q = new Partie(equipe.get(0), hardcore, false, cafe, this); q.vies = 1; q.tirs.depart(q.joueur); return q; }
+    @Override Partie partie() { Partie q = new Partie(equipe.get(0), hardcore, false, cafe, this); q.vies = 1; return q; }
     @Override Scenario nouveau() { return new Relais(equipe, hardcore, cafe); }
     @Override String musique() { return p.hardcore ? "hardcore" : "normal"; }
     @Override String decor() { return "desert"; }
@@ -66,7 +66,6 @@ final class Relais extends Scenario {
         repit = REPIT;
         p.vies = 1;
         p.joueur.releve(suivant);
-        p.tirs.releve();
         p.suivi.releve(suivant);
         p.pouvoir.remplacer();
         p.bandeau(suivant.nom.toUpperCase() + " PREND LE RELAIS");

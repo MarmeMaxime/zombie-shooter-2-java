@@ -76,7 +76,7 @@ class EcranStats extends EcranListe {
             for (int c = 1; c < 3; c++) { ui.cadre(x + c * lt, y, lt + 1, 36, 1, "#333333"); record(ui, regles, c == 2, x + (c + 0.5) * lt, y); }
             y += 35;
         }
-        if (perso == null) y = relais(ui, x, y + 10, l, cafe);
+        if (perso == null) { y = relais(ui, x, y + 10, l, cafe); y = duo(ui, x, y + 10, l, cafe); }
         y += 10;
         ui.gauche("Tableau de chasse", x, y + 11, 12.8, true, "#cdb0f5");
         y += 20;
@@ -114,6 +114,22 @@ class EcranStats extends EcranListe {
             y += 26;
         }
         return y;
+    }
+    /** Les records du mode à deux, par difficulté (rien tant qu'on n'y a pas joué). */
+    private static double duo(Ui ui, double x, double y, double l, boolean cafe) {
+        List<String> regles = cafe ? List.of("normal", "hardcore", "cafe") : List.of("normal", "hardcore");
+        if (regles.stream().allMatch(r -> Duo.record(r, "temps") == 0)) return y - 10;
+        double lt = l / regles.size();
+        ui.gauche("🎮 À deux", x, y + 11, 12.8, true, "#cdb0f5");
+        y += 20;
+        for (int c = 0; c < regles.size(); c++) {
+            String r = regles.get(c);
+            int s = Duo.record(r, "temps");
+            ui.cadre(x + c * lt, y, lt + 1, 27, 1, "#333333"); ui.texte(r.equals("cafe") ? "☕ Sous café" : r.equals("hardcore") ? "Hardcore" : "Normal", x + (c + 0.5) * lt, y + 17.5, 12.5, true, "#aaaaaa");
+            ui.cadre(x + c * lt, y + 26, lt + 1, 36, 1, "#333333"); ui.texte(s == 0 ? "—" : duree(s), x + (c + 0.5) * lt, y + (s == 0 ? 48 : 42), 12.5, s > 0, s > 0 ? "#ffd700" : "#666666");
+            if (s > 0) ui.texte(nombre(Duo.record(r, "score")) + " pts", x + (c + 0.5) * lt, y + 54.5, 9.9, false, "#999999");
+        }
+        return y + 62;
     }
     private int tues(Fiche q) { return perso == null ? Progres.tues(q.compte()) : Progres.tues(perso, q.compte()); }
 

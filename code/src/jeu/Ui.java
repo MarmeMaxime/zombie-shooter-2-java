@@ -194,6 +194,10 @@ final class Ui {
         boutons.add(new Bouton(b, action, reglage, valeur, actif, masque));
         return clavier ? choisi() == boutons.size() - 1 : actif && sous(b, masque);
     }
+    /** Où est la souris dans cette largeur, de 0 à 1. */
+    double dans(double x, double largeur) { return Monde.borner((sourisX - cx() - (x - cx()) * reduction) / (largeur * reduction), 0, 1); }
+    /** On joue aux flèches, pas à la souris. */
+    boolean auClavier() { return clavier; }
     /** Le prochain bouton est celui qu'Entrée actionne d'office. */
     void parDefaut() { parDefaut = boutons.size(); }
 

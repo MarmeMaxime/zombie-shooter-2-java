@@ -23,18 +23,20 @@ final class Celeste {
     private static int[][] bords(BufferedImage img) {
         return BORDS.computeIfAbsent(img, c -> {
             int[][] b = new int[img.getHeight()][];
-            for (int y = HAUT; y < img.getHeight(); y++) {
+            int marge = img.getHeight() == 80 ? 3 : 0;                        // la toile de la boxeuse est plus grande : tout y est décalé
+            for (int y = haut(img); y < img.getHeight(); y++) {
                 int x = 0;
-                while (x < 16 && img.getRGB(x, y) >>> 24 < 200) x++;
+                while (x < 16 + marge && img.getRGB(x, y) >>> 24 < 200) x++;
                 int debut = x;
-                while (x < 20 && noir(img.getRGB(x, y))) x++;                 // son contour
+                while (x < 20 + marge && noir(img.getRGB(x, y))) x++;                 // son contour
                 int peau = x;
-                while (x < 24 && QUEUE.contains(img.getRGB(x, y) & 0xffffff) && img.getRGB(x, y) >>> 24 > 200) x++;
-                if (x - peau >= 2 && debut < 16) b[y] = new int[] { debut, x - 1 };
+                while (x < 24 + marge && QUEUE.contains(img.getRGB(x, y) & 0xffffff) && img.getRGB(x, y) >>> 24 > 200) x++;
+                if (x - peau >= 2 && debut < 16 + marge) b[y] = new int[] { debut, x - 1 };
             }
             return b;
         });
     }
+    private static int haut(BufferedImage img) { return img.getHeight() == 80 ? HAUT + 8 : HAUT; }
     private static boolean noir(int p) { return p >>> 24 > 200 && (p >> 16 & 255) < 8 && (p >> 8 & 255) < 8 && (p & 255) < 8; }
 
     /** L'image avec la queue à ce moment de son balancement : chaque ligne glisse un peu, la pointe plus que la base. */
@@ -46,10 +48,10 @@ final class Celeste {
             g.drawImage(img, 0, 0, null);
             g.dispose();
             int[][] bords = bords(img);
-            for (int y = HAUT; y < bords.length; y++) {
+            for (int y = haut(img); y < bords.length; y++) {
                 if (bords[y] == null) continue;
                 int de = bords[y][0], a = bords[y][1];
-                double q = (y - HAUT) / (double) (bords.length - HAUT);
+                double q = (y - haut(img)) / (double) (bords.length - haut(img));
                 int s = (int) Math.round(3.2 * Math.sqrt(q) * Math.sin(2 * Math.PI * pas / PAS - q * 3.4));
                 for (int x = Math.max(0, de + Math.min(0, s)); x <= a; x++) r.setRGB(x, y, x < de + s ? 0 : img.getRGB(Math.min(a, x - s), y));
             }

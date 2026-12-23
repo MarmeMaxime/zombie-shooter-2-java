@@ -18,7 +18,7 @@ final class Vertige {
     private static final Ivresse[] IVRESSE = { null, new Ivresse(3, 8, 5, 7, 9), new Ivresse(6, 18, 11, 7, 5), new Ivresse(6, 37, 24, 11, 7) };
 
     static boolean sousCafe() { return Boolean.parseBoolean(Sauvegarde.lire("sousCafe", "false")); }
-    static int disco(Partie p) { return p.cafe ? MAX : disco; }
+    static int disco(Partie p) { return p.cafe ? MAX : Math.max(disco, !p.a(Bizarrerie.DISCO) ? 0 : Confort.reduit ? 1 : 2); }
     static int ivresse(Partie p) { return p.cafe ? MAX : ivresse; }
 
     /** Où va vraiment le perso (de -1 à 1) quand on lui demande d'aller vers « voulue » : ivre, il glisse. */
@@ -26,6 +26,12 @@ final class Vertige {
         if (niveau == 0) return voulue;
         elan += (voulue - elan) * Math.min(1, dt * IVRESSE[niveau].reflexe);
         return voulue == 0 && Math.abs(elan) < 0.02 ? 0 : elan;
+    }
+
+    /** La savonnette : il met du temps à partir, et bien plus à s'arrêter. */
+    static double glisser(double elan, double voulue, double dt) {
+        elan += (voulue - elan) * Math.min(1, dt * (voulue == 0 ? 1.4 : 4));
+        return voulue == 0 && Math.abs(elan) < 0.05 ? 0 : elan;
     }
 
     private BufferedImage image, resultat;

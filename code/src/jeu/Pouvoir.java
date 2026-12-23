@@ -13,6 +13,7 @@ final class Pouvoir {
     private static final class Onde { double x, y, age, front; int tir; final Set<Monstre> touches = new HashSet<>(); final List<double[]> cailloux = new ArrayList<>(); }
 
     private final Partie p;
+    private final Joueur j;    // celui qui le lance
     private final List<Obus> obus = new ArrayList<>();
     private final List<Onde> ondes = new ArrayList<>();
     private final Celeste.Pluie etoiles = new Celeste.Pluie();   // La Renarde céleste : son orage fait tomber des étoiles
@@ -20,11 +21,11 @@ final class Pouvoir {
     int charge;
     double reduction = 1;      // améliorations du mode Vagues
 
-    Pouvoir(Partie p) { this.p = p; }
+    Pouvoir(Partie p, Joueur j) { this.p = p; this.j = j; }
 
     int requis() {
         Regle.Special s = p.regle().special();
-        return s != null ? s.victimes() : (int) Math.max(5, Math.round(p.joueur.perso.victimes * reduction));
+        return s != null ? s.victimes() : (int) Math.max(5, Math.round(j.perso.victimes * reduction));
     }
     boolean pret() {
         Regle.Special s = p.regle().special();
@@ -41,18 +42,18 @@ final class Pouvoir {
         if (!pret()) return;
         charge = 0;
         if (p.regle().special() != null) { p.regle().special().activer(); return; }
-        p.suivi.pouvoir();
+        p.suivi.pouvoir(j.perso);
         p.regle().pouvoir();
         Manette.vibrer(0.6, 120);
-        switch (p.joueur.perso) {
+        switch (j.perso) {
             case SOLDAT -> { rafale = 3; Son.effet("rafale"); }
             case BRUTUS -> {
                 Onde o = new Onde();
-                o.tir = p.tirs.nouveauTir();
-                o.x = o.front = p.joueur.cx();
-                o.y = p.joueur.y + Joueur.TAILLE * 0.8;
+                o.tir = p.tirs.nouveauTir(j);
+                o.x = o.front = j.cx();
+                o.y = j.y + Joueur.TAILLE * 0.8;
                 ondes.add(o);
-                p.joueur.sauter();
+                j.sauter();
                 p.secouer(4);
                 Son.effet("onde");
             }
@@ -63,22 +64,22 @@ final class Pouvoir {
                 for (int k = 0; k < 6; k++) {
                     Obus o = new Obus();
                     o.salve = salve;
-                    o.tir = p.tirs.nouveauTir();
+                    o.tir = p.tirs.nouveauTir(j);
                     o.cible = k < cibles.size() ? cibles.get(k) : null;
                     o.x = o.cible != null ? o.cible.cx() : Monde.largeur * Monde.hasard(0.35, 0.85);
                     o.y = o.cible != null ? o.cible.cy() : Monde.yAuHasard() + 30;
                     o.chrono = 0.7 + k * 0.12;
                     obus.add(o);
                 }
-                p.joueur.forer(1.4);
+                j.forer(1.4);
                 Son.effet("sifflement");
             }
             case LASSIE -> {
-                if (Celeste.porte(p.joueur)) etoiles.tomber(visibles());
+                if (Celeste.porte(j)) etoiles.tomber(visibles());
                 p.suivi.groupe(new Object(), () -> { for (Monstre z : visibles()) {
                     p.tirs.eclair(new double[] { z.cx() + (Math.random() - 0.5) * 60, -20 }, new double[] { z.cx() + (Math.random() - 0.5) * 30, z.cy() / 2 }, new double[] { z.cx(), z.cy() });
                     z.foudroye = true;
-                    p.toucher(z, z == p.boss ? 3 : 1, p.tirs.nouveauTir());
+                    p.toucher(z, z == p.boss ? 3 : 1, p.tirs.nouveauTir(j));
                 } });
                 flash = 0.25;
                 p.secouer(2);
@@ -92,6 +93,8 @@ final class Pouvoir {
     void couperRafale() { rafale = 0; }
     /** Au relais : la jauge du nouveau est pleine, et la rafale de l'ancien s'arrête. Ses obus et son onde, eux, finissent leur course. */
     void remplacer() { rafale = 0; charge = requis(); }
+    /** Roulette : la jauge passe à l'autre perso, comme elle est. */
+    void transmettre() { rafale = 0; charge = Math.min(charge, requis()); }
     /** Le ciel est encore blanc de la foudre de Lassie. */
     boolean foudroie() { return flash > 0; }
 
@@ -104,7 +107,7 @@ final class Pouvoir {
     void maj(double dt) {
         if (rafale > 0) {
             rafale = Math.max(0, rafale - dt);
-            if (p.joueur.recharge == 0) p.joueur.tirer(p, 0.1);
+            if (j.recharge == 0) j.tirer(p, 0.1);
         }
         for (Obus o : obus) {
             o.chrono -= dt;
@@ -129,12 +132,12 @@ final class Pouvoir {
     }
 
     void dessiner(Graphics2D g) {
-        if (rafale > 0 && !p.fumee.cache(p.joueur.cx(), p.joueur.cy())) {
-            if (Prototype.porte(p.joueur)) Prototype.aura(g, Joueur.X + 18, p.joueur.cy(), 3 - rafale, p.horloge);
+        if (rafale > 0 && !p.fumee.cache(j.cx(), j.cy())) {
+            if (Prototype.porte(j)) Prototype.aura(g, Joueur.X + 18, j.cy(), 3 - rafale, p.horloge);
             else {
                 alpha(g, 0.25 + 0.15 * Math.sin(p.horloge * 20));
                 couleur(g, "#ffd23c");
-                ovale(g, p.joueur.cx(), p.joueur.cy(), Joueur.TAILLE * 0.6, Joueur.TAILLE * 0.7);
+                ovale(g, j.cx(), j.cy(), Joueur.TAILLE * 0.6, Joueur.TAILLE * 0.7);
             }
         }
         for (Onde o : ondes) {

@@ -15,10 +15,10 @@ class Mastodonte extends Boss {
     private void cracher() {
         p.attaques.add(new Attaque() {
             double cx = x + 10;
-            final double cy = p.joueur.cy() - 8;
+            final double cy = p.vise(cy()).cy() - 8;
             @Override public boolean maj(double dt) {
                 cx -= 290 * Monde.echelleX * dt;
-                if (p.joueur.boite().touche(new Boite(cx, cy, 16, 16))) { p.perdreVie(); return false; }
+                if (p.frapper(new Boite(cx, cy, 16, 16))) return false;
                 return cx + 16 > 0;
             }
             @Override public void dessiner(Graphics2D g) {

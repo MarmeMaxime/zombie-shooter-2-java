@@ -51,6 +51,9 @@ final class SurMesure extends Scenario {
     private final String decor = lieu().id;
     private final List<Espece> speciaux = new ArrayList<>(choisis()), boss = new ArrayList<>(speciaux);
     private final boolean normaux = speciaux.remove(Espece.NORMAL);
+    private final Set<Bizarrerie> regles = Bizarrerie.actives();
+    private double averse = 6, alerte = Monde.hasard(20, 35), tour = TOUR;
+    private static final double TOUR = 20;
     private double chrono = 1, prochainBoss;
     private int rangBoss;
 
@@ -65,7 +68,27 @@ final class SurMesure extends Scenario {
     @Override String musique() { return p.hardcore ? "hardcore" : "normal"; }
     @Override String decor() { return decor; }
     @Override boolean sansRecompense() { return true; }
-    @Override void demarrer() { p.suivi.actif = false; p.nuit.regler(nuit, decor.equals("metro")); }
+    @Override void demarrer() { p.suivi.actif = false; p.nuit.regler(nuit, decor.equals("metro")); if (p.a(Bizarrerie.VERRE)) p.vies = 1; }
+    @Override Set<Bizarrerie> bizarreries() { return regles; }
+    @Override boolean miroir() { return regles.contains(Bizarrerie.MIROIR); }
+    @Override boolean train() { return regles.contains(Bizarrerie.TRAIN); }
+    @Override boolean sansAchat() { return regles.contains(Bizarrerie.VERRE); }
+
+    /** Roulette : un autre perso, sans rien garder des gestes de celui d'avant (comme au relais). */
+    @Override void toujours(double dt) {
+        if (!p.a(Bizarrerie.ROULETTE) || (tour -= dt) > 0) return;
+        tour = TOUR;
+        List<Perso> autres = new ArrayList<>(Bizarrerie.persos());
+        autres.remove(p.joueur.perso);
+        if (autres.isEmpty()) return;
+        Perso q = autres.get((int) (Math.random() * autres.size()));
+        p.joueur.releve(q);
+        p.suivi.releve(q);
+        p.pouvoir.transmettre();
+        p.bandeau(q.nom.toUpperCase() + " !");
+        Son.effet("pouvoirPret");
+    }
+    private void annoncerBoss() { p.bandeau("UN BOSS ARRIVE !"); }
 
     @Override void maj(double dt) {
         if (p.boss != null) return;                   // comme en Classique : pendant un boss, seules ses invocations
@@ -73,8 +96,18 @@ final class SurMesure extends Scenario {
             p.bossApparus++;
             p.faireVenirBoss(boss.get(rangBoss++ % boss.size()));
             p.boss.vitesse *= facteur;
+            if (p.a(Bizarrerie.FAUSSE_ALERTE)) annoncerBoss();
             prochainBoss = normaux || !speciaux.isEmpty() ? 60 : 4;
             return;
+        }
+        if (p.a(Bizarrerie.CHIENS) && (averse -= dt) <= 0) { averse = Monde.hasard(14, 24); p.pluie.tomber(4 + (int) (Math.random() * 3)); }
+        if (p.a(Bizarrerie.FAUSSE_ALERTE) && (alerte -= dt) <= 0) {
+            alerte = Monde.hasard(30, 55);
+            annoncerBoss();
+            List<Espece> connus = Arrays.stream(Espece.BOSS).filter(SurMesure::connu).toList();
+            if (!connus.isEmpty() && Math.random() < 0.2) { p.bossApparus++; p.faireVenirBoss(connus.get((int) (Math.random() * connus.size()))); return; }
+            Son.effet("bossArrive");
+            p.secouer(2);
         }
         if ((chrono -= dt) > 0 || !normaux && speciaux.isEmpty()) return;
         long dehors = p.monstres.stream().filter(z -> z.espece != Espece.NORMAL).count();

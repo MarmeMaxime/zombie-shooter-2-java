@@ -22,6 +22,8 @@ interface Ecran {
     default boolean manette(Manette.Bouton b) { return false; }
     /** La molette de la souris a tourné (positif : vers le bas). */
     default void molette(double crans) { }
+    /** Un bouton de la souris (numéros de Reglable) ; rend true si l'écran s'en est servi, sans regarder ce qu'il y a dessous. */
+    default boolean souris(int bouton, boolean appui) { return false; }
     /** La fenêtre n'est plus au premier plan. */
     default void perdreFocus() { }
 }

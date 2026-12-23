@@ -70,6 +70,7 @@ final class Dictionnaire extends Langue {
         if (r != null) return r;
         if (t.indexOf('\n') >= 0) return t.lines().map(this::ou).collect(java.util.stream.Collectors.joining("\n"));
         if (t.startsWith("[") && t.endsWith("]") && t.length() > 2) return "[" + ou(t.substring(1, t.length() - 1)) + "]";
+        if (t.startsWith("(") && t.endsWith(")") && t.length() > 2 && (r = chercher(t.substring(1, t.length() - 1))) != null) return "(" + r + ")";
         int et = t.indexOf(" et ");
         if (et > 0) {
             String a = chercher(t.substring(0, et)), b = a == null ? null : chercher(t.substring(et + 4));

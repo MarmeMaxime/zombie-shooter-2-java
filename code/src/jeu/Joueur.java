@@ -11,6 +11,11 @@ final class Joueur {
 
     Perso perso;
     Tenue tenue;
+    Pouvoir pouvoir;                      // sa jauge à lui
+    int victimes;                         // (à deux, on dit à la fin ce que chacun a abattu)
+    final java.util.Map<Espece, Integer> tues = new java.util.EnumMap<>(Espece.class);
+    int points;                           // Au duel : les siens, parfois sous zéro
+    double surBoss, repit;                // … ce qu'il a infligé au boss du moment, et le temps où plus rien ne lui coûte
     private Tenue.Sprites sprites;
     double y = 200, vitesse, cadence = 1, critique, recharge, animTir;
     private double foreuse;               // Kasane Teto : ses anglaises tournent encore, en secondes
@@ -34,6 +39,8 @@ final class Joueur {
     /** Au relais : le nouveau entre les mains vides, sans rien garder des gestes de celui d'avant. */
     void releve(Perso p) { changer(p); recharge = animTir = foreuse = touche = tempsImage = energie = force = 0; depuisTir = depuisOnde = 99; }
     void relacher() { haut = bas = tir = tirManette = avancer = avancerManette = avance = false; axe = 0; gachetteRelachee = true; }
+    /** Il bouge ou il tire. */
+    boolean agit() { return bouge || animTir > 0; }
     void touche() { touche = 0.5; }
     /** Son pouvoir part : les anglaises de Teto se mettent à forer (rien que pour les yeux). */
     void forer(double duree) { if (tenue != null && tenue.id().equals("mira_teto")) foreuse = duree; }
@@ -44,8 +51,11 @@ final class Joueur {
     Boite boite() { return Boite.sprite(X, y, TAILLE); }
 
     void maj(double dt, Partie p) {
-        protege = p.scenario != null && p.scenario.intouchable();
-        elan = Vertige.direction(elan, (axe != 0 ? axe : (bas ? 1 : 0) - (haut ? 1 : 0)) * (Triche.inverse ? -1 : 1), dt, Vertige.ivresse(p));
+        repit = Math.max(0, repit - dt);
+        protege = repit > 0 || p.scenario != null && p.scenario.intouchable();
+        double voulue = (axe != 0 ? axe : (bas ? 1 : 0) - (haut ? 1 : 0)) * (Triche.inverse || p.a(Bizarrerie.INVERSE) ? -1 : 1);
+        elan = p.a(Bizarrerie.SAVONNETTE) ? Vertige.glisser(elan, voulue, dt) : Vertige.direction(elan, voulue, dt, Vertige.ivresse(p));
+        if (voulue == 0 && (y <= Monde.Y_MIN || y >= Monde.Y_MAX)) elan = 0;   // (la glissade s'arrête au bord)
         bouge = elan != 0 || avance;
         y = Monde.borner(y + elan * vitesse * dt, Monde.Y_MIN, Monde.Y_MAX);
         recharge = Math.max(0, recharge - dt);
@@ -55,7 +65,7 @@ final class Joueur {
         depuisTir += dt;
         if (depuisOnde < Veteran.BELE && depuisOnde + dt >= Veteran.BELE && tenue != null && tenue.id().equals("brute_veteran")) Son.effet("chevre");
         depuisOnde += dt;
-        force = Monde.borner(force + (p.pouvoir.enRafale() ? 6 : -1.5) * dt, 0, 1);
+        force = Monde.borner(force + (pouvoir.enRafale() ? 6 : -1.5) * dt, 0, 1);
         energie += dt * (0.8 + 2.4 * force);
         // Un tir par appui, limité par la cadence de l'arme
         if (!tir) gachetteRelachee = true;

@@ -7,7 +7,7 @@ class ChoixMode extends Menu {
     ChoixMode(Fenetre f) { super(f); }
     @Override public void dessiner(Ui ui) {
         ui.voile(0, 0, 0, 0.8);
-        double y = ui.carte(660, 380, "MODE DE JEU", 38), x = ui.cx() - 298;
+        double y = ui.carte(660, 454, "MODE DE JEU", 38), x = ui.cx() - 298;
         int score = record("score", false), temps = record("temps", false), vague = record("vague", true);
         String aucun = "Pas encore de record pour " + f.perso.nom;
         int boss = BossALaChaine.record(f.perso, f.regles());
@@ -16,27 +16,30 @@ class ChoixMode extends Menu {
         mode(ui, x + 202, y + 66, "🌊 VAGUES", "Une vague à la fois, une amélioration à acheter entre chaque vague, un boss toutes les 5 vagues.", () -> f.jouer(true),
             vague == 0 ? aucun : "Record de " + f.perso.nom + " : vague " + vague + " · " + record("score", true) + " pts");
         mode(ui, x + 404, y + 66, "📖 CAMPAGNE", "L'histoire du camp. Chapitre 1 : La Recrue.", () -> Campagne.ouvrir(f), "");
-        petit(ui, x, y + 232, "👹 BOSS À LA CHAÎNE", "Les quatre boss d'affilée, contre la montre.", boss == 0 ? aucun : "🏅 Record de " + f.perso.nom + " : " + BossALaChaine.duree(boss),
+        petit(ui, x, y + 230, "👹 BOSS À LA CHAÎNE", "Les quatre boss d'affilée, contre la montre.", boss == 0 ? aucun : "🏅 Record de " + f.perso.nom + " : " + BossALaChaine.duree(boss),
             () -> f.montrer(new EcranJeu(f, new BossALaChaine(f.perso, f.hardcore, Vertige.sousCafe()))));
         int equipe = Relais.equipeChoisie().size(), relais = Relais.record(equipe, f.regles());
-        if (Relais.ouvert()) petit(ui, x + 202, y + 232, "🏁 RELAIS", "Toute l'équipe à la suite, une seule vie chacun.", relais == 0 ? "Pas encore de record à " + equipe : "🏅 Record à " + equipe + " : " + Campagne.duree(relais), () -> f.montrer(new EcranRelais(f)));
-        else petit(ui, x + 202, y + 232, "🏁 RELAIS", "Il faut être au moins deux : débloque un autre personnage dans la campagne.", "", null);
-        petit(ui, x + 404, y + 232, "⚙ PARTIE SUR MESURE", "Choisis le décor, la nuit, la vitesse et les monstres.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranSurMesure(f)));
-        ui.bouton("RETOUR", x, y + 324, 596, 42, 19.2, Ui.Style.CONTOUR, this::retour);
+        if (Relais.ouvert()) petit(ui, x + 302, y + 230, "🏁 RELAIS", "Toute l'équipe à la suite, une seule vie chacun.", relais == 0 ? "Pas encore de record à " + equipe : "🏅 Record à " + equipe + " : " + Campagne.duree(relais), () -> f.montrer(new EcranRelais(f)));
+        else petit(ui, x + 302, y + 230, "🏁 RELAIS", "Il faut être au moins deux : débloque un autre personnage dans la campagne.", "", null);
+        int duo = Duo.record(f.regles(), "temps");
+        petit(ui, x, y + 302, "🎮 À DEUX", "Sur le même écran : en équipe, ou en duel.", duo == 0 ? "Pas encore de record à 2" : "🏅 Record à 2 : " + Campagne.duree(duo) + " · " + Duo.record(f.regles(), "score") + " pts", () -> f.montrer(new EcranDuo(f)));
+        petit(ui, x + 302, y + 302, "⚙ PARTIE SUR MESURE", "Choisis le décor, la nuit, la vitesse et les monstres.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranSurMesure(f)));
+        petit(ui, x, y + 374, "🥊 BOXE", "Seul contre un bot, sur le ring de Gégé.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranBoxe(f)));
+        ui.bouton("RETOUR", x + 302, y + 374, 294, 66, 19.2, Ui.Style.CONTOUR, this::retour);
     }
     @Override public boolean manette(Manette.Bouton b) { if (b == Manette.Bouton.X) f.jouer(true); return b == Manette.Bouton.X; }
     private int record(String quoi, boolean vagues) { return Sauvegarde.nombre(Sauvegarde.cle(f.perso, f.regles(), vagues, quoi), 0); }
 
     /** jouer nul : le mode est encore fermé. */
     private void petit(Ui ui, double x, double y, String nom, String description, String bas, Runnable jouer) {
-        boolean survol = ui.zone(x, y, 192, 82, jouer != null, jouer) && jouer != null;
+        boolean survol = ui.zone(x, y, 294, 66, jouer != null, jouer) && jouer != null;
         AffineTransform avant = ui.g.getTransform();
-        if (survol) { ui.grossir(x, y, 192, 82, 1.03); rect(ui.g, x, y, 192, 82, "#3a3a3a"); }
+        if (survol) { ui.grossir(x, y, 294, 66, 1.03); rect(ui.g, x, y, 294, 66, "#3a3a3a"); }
         alpha(ui.g, jouer == null ? 0.5 : 1);
-        ui.cadre(x, y, 192, 82, 2, Ui.BLANC);
-        ui.gauche((jouer == null ? "🔒 " : "") + nom, x + 11, y + 21, Math.min(14.4, 14.4 * 170 / largeur(ui.g, nom, police(14.4, true, 0))), true, Ui.BLANC);
-        paragraphe(ui.g, description, x + 11, y + 37, 172, 12.5, police(10.5, false, 0), Ui.GRIS, -1);
-        ui.gauche(bas, x + 11, y + 74, Math.min(10.5, 10.5 * 172 / Math.max(1, largeur(ui.g, bas, police(10.5, false, 0)))), false, Ui.OR);
+        ui.cadre(x, y, 294, 66, 2, Ui.BLANC);
+        ui.gauche((jouer == null ? "🔒 " : "") + nom, x + 11, y + 19, Math.min(14.4, 14.4 * 272 / largeur(ui.g, nom, police(14.4, true, 0))), true, Ui.BLANC);
+        paragraphe(ui.g, description, x + 11, y + 33, 274, 12, police(10.5, false, 0), Ui.GRIS, -1);
+        ui.gauche(bas, x + 11, y + 59, Math.min(10.5, 10.5 * 274 / Math.max(1, largeur(ui.g, bas, police(10.5, false, 0)))), false, Ui.OR);
         alpha(ui.g, 1);
         ui.g.setTransform(avant);
     }

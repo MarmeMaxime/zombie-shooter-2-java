@@ -82,7 +82,8 @@ final class Prototype {
     static void visiere(Graphics2D g, BufferedImage img, double x, double y, double taille, double t, double force) {
         List<int[]> v = VISIERES.computeIfAbsent(img, c -> {
             List<int[]> l = new ArrayList<>();
-            for (int b = 0; b < 12; b++) for (int a = 0; a < img.getWidth(); a++) if ((img.getRGB(a, b) & 0xffffff) == VISIERE && img.getRGB(a, b) >>> 24 > 200) l.add(new int[] { a, b });
+            for (int b = 0; b < (img.getHeight() == 80 ? 21 : 12); b++) for (int a = 0; a < img.getWidth(); a++)   // (la toile du boxeur a 8 lignes de plus au-dessus, et il se baisse)
+                if ((img.getRGB(a, b) & 0xffffff) == VISIERE && img.getRGB(a, b) >>> 24 > 200) l.add(new int[] { a, b });
             return l;
         });
         if (v.isEmpty()) return;
