@@ -30,13 +30,13 @@ class AntiEmeute extends Monstre {
     @Override double vitesseDuMoment() { return bouclier ? vitesse : mode(95, 115); }
     @Override BufferedImage[] images() { return bouclier ? espece.marche : SANS; }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.DOS, 12, "#8a0f0f", "#b01818", "#5a0808"); }
-    @Override int[][] yeux() { return oeil(25, 14); }
+    @Override int[][] yeux() { return bouclier ? oeil(24, etape % 6 == 0 || etape % 6 == 5 ? 10 : 11) : oeil(20, new int[] { 10, 11, 12, 14, 13, 11 }[etape % 6]); }
     @Override void dessiner(Graphics2D g) {
         super.dessiner(g);
         if (!bouclier || pv == pvMax) return;
         couleur(g, "#1e2832");
         trait(g, 1);
-        double a = x + 14, b = y + 22;
+        double a = x + 11, b = y + 22;
         ligne(g, a + 1, b, a + 4, b + 6, a + 2, b + 11, a + 5, b + 17);
         ligne(g, a + 4, b + 6, a + 6, b + 4);
     }

@@ -77,7 +77,8 @@ final class EcranJeu implements Ecran {
         p.suivi.finPartie(); cranes = sansRecompense() ? 0 : p.score / 10; Progres.plus("cranes", cranes); Progres.verifierSucces(); Sauvegarde.point("Fin de partie (" + p.joueur.perso.nom + ", score " + p.score + ")"); changer(Etat.FIN); Son.ambiance(""); }
 
     private void enregistrer() {
-        if (!p.suivi.actif || scenario != null) return;   // (partie trichée ; une mission ou les boss à la chaîne ont leurs propres records)
+        if (scenario != null) scenario.garder();
+        if (!p.suivi.actif || scenario != null) return;   // (partie trichée ; un scénario a ses propres records)
         boolean avait = Sauvegarde.nombre(cle("score"), 0) > 0;
         List<String> battus = new ArrayList<>();
         if (Sauvegarde.record(cle("score"), p.gagnes)) battus.add("score");
@@ -113,6 +114,7 @@ final class EcranJeu implements Ecran {
         if (etat == Etat.FIN && ageFin < 0.6) return true;   // une touche encore enfoncée au moment de mourir
         Commande c = Commande.de(code);
         if (c == Commande.PAUSE && appui && etat != Etat.FIN && etat != Etat.BOUTIQUE) { retour(); return true; }
+        if (etat == Etat.BOUTIQUE && !boutiquePrete()) return true;
         if (etat == Etat.DECOMPTE) return code != KeyEvent.VK_ESCAPE;
         if (etat != Etat.JEU) return false;
         if (dialogue.ouvert()) { if (appui) dialogue.touche(code); return code != KeyEvent.VK_ESCAPE; }
@@ -148,12 +150,14 @@ final class EcranJeu implements Ecran {
             case JEU -> { switch (b) { case X, LB, RB -> { if (!p.regle().commande(Commande.POUVOIR, true)) p.pouvoir.activer(); } case Y -> acheterVie(); case START -> pause(); default -> { } } }
             case DECOMPTE -> { if (b == Manette.Bouton.START) pause(); }
             case PAUSE -> { switch (b) { case START -> reprendre(); case X -> menu.presser("RECOMMENCER", sansRisque(), this::recommencer); case B -> menu.presser("ABANDONNER", sansRisque(), this::abandonner); default -> { return false; } } }
-            case BOUTIQUE -> { if (ageFin > 0.6 && b == Manette.Bouton.START) vagueSuivante(); else return ageFin < 0.6; }   // (le temps de lâcher A)
+            case BOUTIQUE -> { if (!boutiquePrete()) return true; if (b == Manette.Bouton.START) vagueSuivante(); else return false; }
             case FIN -> { return ageFin < 0.6; }
         }
         return true;
     }
-    private void vagueSuivante() { changer(Etat.JEU); p.vagues.suivante(); }
+    /** Comme les dialogues : au début, rien ne s'y achète et rien ne la ferme. On tirait encore, il ne faut pas la passer sans l'avoir vue. */
+    private boolean boutiquePrete() { return ageFin >= Dialogue.LECTURE; }
+    private void vagueSuivante() { if (!boutiquePrete()) return; changer(Etat.JEU); p.vagues.suivante(); }
     /** La console de triche : la partie repart tout de suite, sans décompte. */
     void repartir() { f.montrer(this); changer(Etat.JEU); Son.pause(false); }
 
@@ -163,7 +167,7 @@ final class EcranJeu implements Ecran {
         if (Triche.infos) infos(ui);
         if (etat == Etat.JEU && p.ageBandeau < 2.4) bandeau(ui);
         if (etat == Etat.JEU && scenario instanceof Entrainement) passerEntrainement(ui);
-        if (mission != null && etat != Etat.FIN) sousTitre(ui);
+        if (scenario != null && etat != Etat.FIN) sousTitre(ui);
         if (etat == Etat.JEU) dialogue.dessiner(ui, false);
         switch (etat) {
             case PAUSE -> menu.dessiner(ui, sansRisque(), this::reprendre, this::recommencer, this::abandonner);
@@ -220,17 +224,35 @@ final class EcranJeu implements Ecran {
 
     /** À gauche : les vies (toujours la même place, qu'on en ait 1 ou 15), et la jauge du pouvoir. */
     private double survie(Ui ui, double x) {
+        if (scenario instanceof Relais r) return pouvoir(ui, equipe(ui, r, x) + 6);
         String[] vies = p.vies > 3 ? new String[] { "vie", "", "×" + p.vies, Ui.BLANC } : new String[2 * Math.max(0, p.vies)];
         if (p.vies <= 3) for (int i = 0; i < vies.length; i += 2) { vies[i] = "vie"; vies[i + 1] = ""; }
         double l = Math.max(3 * TAILLE * 1.3, large(ui, TAILLE, vies)) + 10;
         plaque(ui, x, l, p.vies == 1 && p.horloge % 0.8 < 0.4 ? ALERTE : null);
         ecrire(ui, x + 5, TAILLE, vies);
-        x += l + 6;
-
+        return pouvoir(ui, x + l + 6);
+    }
+    /** Au relais, l'équipe à la place des cœurs : celui qui joue en grand, ceux qui attendent, et en gris ceux qui sont tombés. */
+    private static double equipe(Ui ui, Relais r, double x) {
+        int n = r.equipe().size();
+        plaque(ui, x, n * 21 + 17, null);
+        double cx = x + 5;
+        for (int i = 0; i < n; i++) {
+            boolean joue = i == r.rang() && !r.tombe(i);
+            double t = joue ? 28 : 18, y = HAUT + (EPAIS - t) / 2;
+            if (joue) { rect(ui.g, cx, y, t, t, "#33290f"); ui.cadre(cx, y, t, t, 1.5, Ui.OR); }
+            alpha(ui.g, r.tombe(i) ? 0.55 : 1);
+            image(ui.g, r.tete(i, r.tombe(i)), cx + (joue ? 2 : 0), y + (joue ? 2 : 0), joue ? 24 : 18, joue ? 24 : 18);
+            alpha(ui.g, 1);
+            cx += t + 3;
+        }
+        return x + n * 21 + 17;
+    }
+    /** La jauge du pouvoir. */
+    private double pouvoir(Ui ui, double x) {
         boolean pret = p.pouvoir.pret();
         String[] pouvoir = { pret ? "★ PRÊT" : "★ " + 100 * p.pouvoir.charge / p.pouvoir.requis() + " %", pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC };
-        double texte = large(ui, 13, pouvoir);
-        l = Math.max(112, texte + 16);
+        double texte = large(ui, 13, pouvoir), l = Math.max(112, texte + 16);
         plaque(ui, x, l, pret ? Ui.OR : null);
         rect(ui.g, x + 3, HAUT + 3, (l - 6) * Math.min(1, (double) p.pouvoir.charge / p.pouvoir.requis()), EPAIS - 6, pret ? "#7a5a10" : "#5a4a78");
         ecrire(ui, x + (l - texte) / 2, 13, pouvoir);
@@ -240,7 +262,7 @@ final class EcranJeu implements Ecran {
     /** À droite : le score, et la vie qu'il peut acheter (en Vagues, on l'achète à la boutique). */
     private double points(Ui ui, double x) {
         boolean achat = !modeVagues && p.viePossible();
-        if (!modeVagues) {
+        if (!modeVagues && p.achat()) {
             String c = achat ? VERT : Ui.GRIS;
             String[] vie = { "+", c, "vie", "", " " + p.prixVie + " (" + Commande.VIE.libelle() + ")", c };
             double l = large(ui, TAILLE, vie) + 14;
@@ -317,10 +339,10 @@ final class EcranJeu implements Ecran {
 
     /** Ce que quelqu'un dit sans arrêter le jeu, en bas de l'écran. */
     private void sousTitre(Ui ui) {
-        if (mission.sousTitre.isEmpty()) return;
-        String t = mission.sousTitreQui.nom + " : « " + mission.sousTitre + " »";
+        if (scenario.sousTitre.isEmpty()) return;
+        String t = scenario.sousTitreQui.nom + " : « " + scenario.sousTitre + " »";
         Font police = police(12, true, 0);
-        double max = Math.min(ui.l - 40, 760), age = mission.ageSousTitre, a = Math.min(1, Math.min(age * 4, (Mission.SOUS_TITRE - age) * 2));
+        double max = Math.min(ui.l - 40, 760), age = scenario.ageSousTitre, a = Math.min(1, Math.min(age * 4, (scenario.dureeSousTitre() - age) * 2));
         int n = lignes(ui.g, t, max, police);
         double l = n > 1 ? max : largeur(ui.g, t, police), h = n * 16 + 8, y = ui.h - 10 - h;
         alpha(ui.g, 0.7 * a); rect(ui.g, ui.cx() - l / 2 - 10, y, l + 20, h, "#000000");
@@ -339,7 +361,7 @@ final class EcranJeu implements Ecran {
         for (int i = 0; i < v.objets.size(); i++) objet(ui, v, v.objets.get(i), x + i % 2 * 303, y + (i < 2 ? 273 : 323), i < 2 ? 44 : 69);
 
         boolean vie = p.viePossible();
-        if (ui.zone(x, y + 402, 600, 35, vie, () -> { if (p.acheterVie()) Son.effet("pouvoirPret"); })) rect(ui.g, x, y + 402, 600, 35, "#33290f");
+        if (ui.zone(x, y + 402, 600, 35, vie && boutiquePrete(), () -> { if (p.acheterVie()) Son.effet("pouvoirPret"); })) rect(ui.g, x, y + 402, 600, 35, "#33290f");
         alpha(ui.g, vie ? 1 : 0.45);
         ui.cadre(x, y + 402, 600, 35, 2, Ui.BLANC);
         ui.emoji("vie", x + 21, y + 419, 12.8);
@@ -349,13 +371,15 @@ final class EcranJeu implements Ecran {
         alpha(ui.g, 1);
         ui.texte(v.suite(), ui.cx(), y + 459, 13.6, true, "#8fc0ff");
         ui.parDefaut();
-        boolean survol = ui.zone(x, y + 473, 600, 42, true, this::vagueSuivante);
+        boolean survol = ui.zone(x, y + 473, 600, 42, boutiquePrete(), this::vagueSuivante) && boutiquePrete();
+        alpha(ui.g, boutiquePrete() ? 1 : 0.4);
         rect(ui.g, x, y + 473, 600, 42, survol ? "#ff5a5a" : Ui.ROUGE);
         ui.texte("VAGUE SUIVANTE ▶", ui.cx(), y + 499.5, 19.2, true, Ui.BLANC);
+        alpha(ui.g, 1);
     }
 
     private void amelioration(Ui ui, Vagues v, Vagues.Amelioration a, double x, double y, double l) {
-        boolean prise = a == v.choisie, possible = v.abordable(a), survol = ui.zone(x, y, l, 154, possible, () -> v.choisir(a)) && possible;
+        boolean prise = a == v.choisie, possible = v.abordable(a), survol = ui.zone(x, y, l, 154, possible && boutiquePrete(), () -> v.choisir(a)) && possible && boutiquePrete();
         double m = x + l / 2;
         alpha(ui.g, prise || possible ? 1 : v.choisie != null ? 0.3 : 0.45);
         if (prise || survol) rect(ui.g, x, y, l, 154, "#33290f");
@@ -370,7 +394,7 @@ final class EcranJeu implements Ecran {
 
     private void objet(Ui ui, Vagues v, Vagues.Objet o, double x, double y, double h) {
         boolean pret = v.enService(o), possible = v.possible(o);
-        if (ui.zone(x, y, 297, h, possible, () -> v.acheter(o)) && possible) rect(ui.g, x, y, 297, h, "#33290f");
+        if (ui.zone(x, y, 297, h, possible && boutiquePrete(), () -> v.acheter(o)) && possible && boutiquePrete()) rect(ui.g, x, y, 297, h, "#33290f");
         alpha(ui.g, pret || possible ? 1 : 0.45);
         ui.cadre(x, y, 297, h, 2, pret ? "#6fbf4a" : Ui.BLANC);
         ui.emoji(o.icone, x + 25, y + h / 2, 20.8);
@@ -387,7 +411,8 @@ final class EcranJeu implements Ecran {
         Donnees suivante = gagne && mission != null ? Campagne.suivante(mission.d) : null;
         double y = ui.carte(740, suivante != null ? 364 : 312, mission != null ? mission.titreFin() : scenario != null ? scenario.titreFin() : "VOUS ÊTES MORT", 34, 20.8, secrete ? "#b04aff" : gagne ? "#3ac060" : "#555555", secrete ? "#d08aff" : gagne ? "#7dff9a" : Ui.BLANC, Ui.BLANC);
         double x = ui.cx() - 348, m = x + 170;
-        if (scenario != null) {
+        if (scenario instanceof Relais r) chacun(ui, r, m, y);
+        else if (scenario != null) {
             int n = lignes(g, scenario.texteFin(), 340, police(13.6, false, 0));
             paragraphe(g, scenario.texteFin(), m, y + (n > 3 ? 60 : n > 2 ? 64 : 71), 340, n > 3 ? 14 : 17, police(n > 3 ? 12 : 13.6, false, 0), Ui.BLANC, 0);
         } else {
@@ -398,6 +423,7 @@ final class EcranJeu implements Ecran {
         arrondi(g, x, y + 108, 340, h, 8, "#666666");
         arrondi(g, x + 1, y + 109, 338, h - 2, 7, "#333333");
         if (scenario instanceof BossALaChaine b) ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, BossALaChaine.duree((int) Math.round(b.chrono() * 10)), Ui.BLANC);
+        else if (scenario instanceof Relais) ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, Campagne.duree((int) p.temps), Ui.BLANC);
         else ui.morceaux(m, y + 134.5, 19.2, true, "TEMPS : ", Ui.ROUGE, "" + (int) p.temps, Ui.BLANC, " secondes", Ui.ROUGE);
         ui.morceaux(m, ligne, 16, false, "SCORE : ", "#aaaaaa", "" + p.score, Ui.BLANC);
         if (!sansRecompense()) ui.texte("CRÂNES GAGNÉS : +" + cranes + " 💀", m, ligne += 21, 14.4, true, "#ffb04a");
@@ -435,6 +461,16 @@ final class EcranJeu implements Ecran {
         if (mission != null) { boutonsMission(ui, suivante, x, y + 253); return; }
         ui.bouton("RÉESSAYER", "Entrée", x, y + 253, 340, 46, 17.6, Ui.Style.PLEIN, this::rejouer);
         ui.bouton("RETOUR MENU", "Échap", x + 352, y + 253, 344, 46, 19.2, Ui.Style.CONTOUR, this::quitter);
+    }
+    /** Le temps tenu par chacun, dans l'ordre du relais. */
+    private static void chacun(Ui ui, Relais r, double m, double y) {
+        ui.texte(r.texteFin(), m, y + 67, 12, false, Ui.GRIS);
+        int n = r.equipe().size();
+        for (int i = 0; i < n; i++) {
+            double x = m + (i - n / 2.0) * 82 + 6;
+            image(ui.g, r.tete(i, false), x, y + 75, 26, 26);
+            ui.gauche(i > r.rang() ? "—" : Campagne.duree(r.tenu(i)), x + 31, y + 93, 14.4, true, Ui.BLANC);
+        }
     }
     private void boutonsMission(Ui ui, Donnees suivante, double x, double y) {
         Runnable campagne = () -> f.montrer(new EcranCampagne(f));

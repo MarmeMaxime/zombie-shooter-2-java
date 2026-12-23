@@ -14,9 +14,11 @@ class EcranSucces extends EcranListe {
     @Override double contenu(Ui ui, double x, double y, double l) {
         double debut = y;
         String porte = Sauvegarde.lire("titre", "");
+        java.util.Set<String> obtenus = Progres.liste("succes");   // une fois par image, pas une fois par ligne
         for (Succes s : Succes.LISTE) {
-            boolean ok = s.obtenu(), titre = ok && porte.equals(s.id()), cache = s.secret() && !ok;
+            boolean ok = obtenus.contains(s.id()), titre = ok && porte.equals(s.id()), cache = s.secret() && !ok;
             boolean survol = ui.ligne(x, y, l, 53, titre ? "#2a2410" : "#151515", titre ? "#ffd700" : ok ? "#6a5a1a" : "#333333", ok ? () -> Sauvegarde.ecrire("titre", titre ? "" : s.id()) : null);
+            if (!ui.g.hitClip((int) x, (int) y - 1, (int) l, 56)) { y += 57; continue; }   // plus haut ou plus bas que la liste
             if (survol && ok) rect(ui.g, x + 1, y + 1, l - 2, 51, "#2a2410");
             int v = Math.min(s.valeur().getAsInt(), s.objectif());
             alpha(ui.g, ok ? 1 : 0.75);

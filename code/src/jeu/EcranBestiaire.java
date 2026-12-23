@@ -34,6 +34,7 @@ class EcranBestiaire extends EcranListe {
             double lt = l - 90, h = Math.max(70, connue ? 38 + 15.5 * lignes(g, q.description(), lt, corps) + 13 * lignes(g, conseil, lt, petite) : 0);
             if (!ouvert && nouveau(q)) { defile = y - debut; ouvert = true; }   // on arrive sur le premier nouveau
             ui.ligne(x, y, l, h, boss ? "#1e1212" : "#151515", boss ? "#6a2a2a" : "#333333", null);
+            if (!g.hitClip((int) x, (int) y - 1, (int) l, (int) h + 3)) { y += h + 6; continue; }   // plus haut ou plus bas que la liste
             BufferedImage img = q.espece().marche[0];
             rect(g, x + 9, y + 7, 56, 56, "#3a3a3a");
             rect(g, x + 10, y + 8, 54, 54, connue ? "#222222" : "#0b0b0b");
@@ -50,7 +51,7 @@ class EcranBestiaire extends EcranListe {
             if (connue) {
                 double suite = paragraphe(g, q.description(), tx, y + 37, lt, 15.5, corps, "#cccccc", -1);
                 paragraphe(g, conseil, tx, suite, lt, 13, petite, Ui.OR, -1);
-            } else texte(g, q.hardcore() ? "Pas encore rencontré. Il rôde en hardcore…" : "Pas encore rencontré.", tx, y + 38, italique(11.5), "#777777", -1, null);
+            } else texte(g, q.hardcore() ? "Pas encore rencontré. Il rôde en hardcore…" : q.espece() == Espece.DANSEUR ? "Pas encore rencontré. Il attend que le disco tourne…" : "Pas encore rencontré.", tx, y + 38, italique(11.5), "#777777", -1, null);
             y += h + 6;
         }
         ouvert = true;

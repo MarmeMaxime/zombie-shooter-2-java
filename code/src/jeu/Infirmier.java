@@ -1,10 +1,13 @@
 package jeu;
 
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Il s'arrête pour soigner les blessés autour de lui (jamais lui-même, ni un boss). */
 class Infirmier extends Monstre {
     private static final BufferedImage[] SOIN = Images.serie("monstres/infirmier/soin", 4);
+    private static final Map<BufferedImage, BufferedImage> BRASSARDS = new HashMap<>();
     static final double RAYON = 220;
     private double chrono = 2;
     double soin;               // temps restant de son geste
@@ -34,5 +37,17 @@ class Infirmier extends Monstre {
     }
     @Override double vitesseDuMoment() { return soin > 0 ? 0 : vitesse; }
     @Override BufferedImage[] images() { return soin > 0 ? SOIN : espece.marche; }
-    @Override int[][] yeux() { return oeil(24, 11); }
+    @Override int[][] yeux() { return soin > 0 ? oeil(25, 8) : oeil(24, new int[] { 8, 9, 9, 10, 9, 9, 8, 9, 9, 11, 9, 9 }[etape % 12]); }
+
+    /** Son brassard seul, tel qu'il est sur l'image du moment : il reste visible la nuit. */
+    BufferedImage brassard() {
+        return BRASSARDS.computeIfAbsent(imageDuMoment(), img -> {
+            BufferedImage b = Images.vide(img.getWidth(), img.getHeight());
+            for (int j = 0; j < img.getHeight(); j++) for (int i = 0; i < img.getWidth(); i++) {
+                int c = img.getRGB(i, j) & 0xffffff;
+                if (c == 0xd8302e || c == 0xb02428 || c == 0x8e1a1e || c == 0xfbf6ea) b.setRGB(i, j, img.getRGB(i, j));
+            }
+            return b;
+        });
+    }
 }

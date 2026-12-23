@@ -11,7 +11,7 @@ final class Habitants {
     // Les endroits où l'on peut s'arrêter (au niveau des pieds) et les chemins qui les relient, entre les tentes, le labo et la jeep
     private static final double[][] LIEUX = { { 25, 125 }, { 79, 125 }, { 152, 125 }, { 79, 216 }, { 152, 212 }, { 26, 222 }, { 122, 216 }, { 195, 218 }, { 195, 276 }, { 122, 248 } };
     private static final int[][] CHEMINS = { { 1 }, { 0, 2, 3 }, { 1, 4 }, { 1, 5, 6 }, { 2, 6, 7 }, { 3 }, { 3, 4, 9 }, { 4, 8 }, { 7 }, { 6 } };
-    private static final double SERGENT_X = 150, SERGENT_Y = 120, MARCHE = 0.27, DUREE_BULLE = 5;
+    private static final double SERGENT_X = 150, SERGENT_Y = 120, MARCHE = 0.135, DUREE_BULLE = 5;
     private static final Donnees REPLIQUES = Donnees.lire("camp");
 
     /** Quelqu'un du camp ; perso nul : le Sergent, qui ne quitte pas son poste. */
@@ -96,8 +96,8 @@ final class Habitants {
             Tenue tenue = Tenue.portee(h.perso);
             Tenue.Sprites s = Tenue.sprites(h.perso, tenue);
             boolean marche = h.marche() && h != parle;
-            BufferedImage img = marche ? s.marche()[(int) (h.temps / MARCHE) % 4] : s.arret();
-            double buste = marche ? h.temps % MARCHE > MARCHE / 2 ? 1 : 0 : Math.sin(t * Math.PI * 1.2 + h.perso.ordinal()) > 0.2 ? 1 : 0;
+            BufferedImage img = marche ? s.marche()[(int) (h.temps / MARCHE) % 8] : s.arret();
+            double buste = marche ? 0 : Math.sin(t * Math.PI * 1.2 + h.perso.ordinal()) > 0.2 ? 1 : 0;
             AffineTransform avant = g.getTransform();
             Dessin.couleur(g, "#000000"); Dessin.alpha(g, 0.25); Dessin.ovale(g, h.x, h.y, 15, 3.5); Dessin.alpha(g, 1);
             if (h.aGauche) { g.translate(2 * h.x, 0); g.scale(-1, 1); }

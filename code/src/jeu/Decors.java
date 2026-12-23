@@ -218,7 +218,7 @@ final class Decors {
         AffineTransform avant = g.getTransform();
         g.translate(versGauche ? x + 64 : x, y);
         if (versGauche) g.scale(-1, 1);
-        Tenue.dessiner(g, tenue, marche ? s.marche()[(int) (t * 8) % 4] : s.arret(), 0, 0, 64, 0, t);
+        Tenue.dessiner(g, tenue, marche ? s.marche()[(int) (t * 16) % 8] : s.arret(), 0, 0, 64, 0, t);
         g.setTransform(avant);
     }
     /** Brutus, coincé dans la porte du personnel : on n'en voit que ce qui passe. */

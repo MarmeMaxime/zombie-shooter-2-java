@@ -33,7 +33,7 @@ class Debandade extends Regle {
         secoue = Math.max(0, secoue - dt);
         if (parle) return true;
         x -= (averti ? 35 : 70) * Monde.echelleX * dt;   // touché une fois, il avance prudemment
-        if ((chrono += dt) > 0.16) { chrono = 0; image = (image + 1) % 4; }
+        if ((chrono += dt) > 0.08) { chrono = 0; image = (image + 1) % 8; }
         coup = Math.max(0, coup - dt);
         for (Monstre z : List.copyOf(p.monstres)) if (Math.abs(z.x - x) < 40 && !z.espece.estBoss()) {   // il cogne ceux qu'il rattrape
             p.toucher(z, 99, p.tirs.nouveauTir());

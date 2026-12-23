@@ -9,12 +9,13 @@ import java.util.*;
 
 /** Le pouvoir spécial : la jauge se remplit en tuant des zombies, puis touche E. */
 final class Pouvoir {
-    private static final class Obus { double x, y, chrono; Monstre cible; Object salve; }
-    private static final class Onde { double x, y, age, front; final Set<Monstre> touches = new HashSet<>(); final List<double[]> cailloux = new ArrayList<>(); }
+    private static final class Obus { double x, y, chrono; int tir; Monstre cible; Object salve; }
+    private static final class Onde { double x, y, age, front; int tir; final Set<Monstre> touches = new HashSet<>(); final List<double[]> cailloux = new ArrayList<>(); }
 
     private final Partie p;
     private final List<Obus> obus = new ArrayList<>();
     private final List<Onde> ondes = new ArrayList<>();
+    private final Celeste.Pluie etoiles = new Celeste.Pluie();   // La Renarde céleste : son orage fait tomber des étoiles
     private double rafale, flash;
     int charge;
     double reduction = 1;      // améliorations du mode Vagues
@@ -47,9 +48,11 @@ final class Pouvoir {
             case SOLDAT -> { rafale = 3; Son.effet("rafale"); }
             case BRUTUS -> {
                 Onde o = new Onde();
+                o.tir = p.tirs.nouveauTir();
                 o.x = o.front = p.joueur.cx();
                 o.y = p.joueur.y + Joueur.TAILLE * 0.8;
                 ondes.add(o);
+                p.joueur.sauter();
                 p.secouer(4);
                 Son.effet("onde");
             }
@@ -60,6 +63,7 @@ final class Pouvoir {
                 for (int k = 0; k < 6; k++) {
                     Obus o = new Obus();
                     o.salve = salve;
+                    o.tir = p.tirs.nouveauTir();
                     o.cible = k < cibles.size() ? cibles.get(k) : null;
                     o.x = o.cible != null ? o.cible.cx() : Monde.largeur * Monde.hasard(0.35, 0.85);
                     o.y = o.cible != null ? o.cible.cy() : Monde.yAuHasard() + 30;
@@ -70,6 +74,7 @@ final class Pouvoir {
                 Son.effet("sifflement");
             }
             case LASSIE -> {
+                if (Celeste.porte(p.joueur)) etoiles.tomber(visibles());
                 p.suivi.groupe(new Object(), () -> { for (Monstre z : visibles()) {
                     p.tirs.eclair(new double[] { z.cx() + (Math.random() - 0.5) * 60, -20 }, new double[] { z.cx() + (Math.random() - 0.5) * 30, z.cy() / 2 }, new double[] { z.cx(), z.cy() });
                     z.foudroye = true;
@@ -85,6 +90,8 @@ final class Pouvoir {
     boolean enRafale() { return rafale > 0; }
     void vider() { charge = 0; rafale = 0; }
     void couperRafale() { rafale = 0; }
+    /** Au relais : la jauge du nouveau est pleine, et la rafale de l'ancien s'arrête. Ses obus et son onde, eux, finissent leur course. */
+    void remplacer() { rafale = 0; charge = requis(); }
     /** Le ciel est encore blanc de la foudre de Lassie. */
     boolean foudroie() { return flash > 0; }
 
@@ -102,7 +109,7 @@ final class Pouvoir {
         for (Obus o : obus) {
             o.chrono -= dt;
             if (o.cible != null && p.monstres.contains(o.cible)) { o.x = o.cible.cx(); o.y = o.cible.cy(); }
-            if (o.chrono <= 0) p.suivi.groupe(o.salve, () -> p.tirs.exploser(o.x, o.y, 2, p.tirs.nouveauTir(), true));
+            if (o.chrono <= 0) p.suivi.groupe(o.salve, () -> p.tirs.exploser(o.x, o.y, 2, o.tir, true));
         }
         obus.removeIf(o -> o.chrono <= 0);
         for (Onde o : ondes) {
@@ -110,21 +117,25 @@ final class Pouvoir {
             o.front = o.x + 900 * Monde.echelleX * o.age;
             for (Monstre z : List.copyOf(p.monstres)) {   // même sous terre : l'onde passe par le sol
                 if (z.cx() < o.x - z.taille * 0.3 || z.cx() > o.front || !o.touches.add(z)) continue;
-                p.suivi.groupe(o, () -> p.toucher(z, 1, p.tirs.nouveauTir()));
+                p.suivi.groupe(o, () -> p.toucher(z, 1, o.tir));
             }
             if (o.front < Monde.largeur) for (int k = 0; k < 3; k++) o.cailloux.add(new double[] { o.front + (Math.random() - 0.5) * 10, 20 + Math.random() * 360, 0 });
             for (double[] c : o.cailloux) c[2] += dt;
             o.cailloux.removeIf(c -> c[2] >= 0.45);
         }
         ondes.removeIf(o -> o.front >= Monde.largeur + 40 && o.cailloux.isEmpty());
+        etoiles.maj(dt);
         flash = Math.max(0, flash - dt);
     }
 
     void dessiner(Graphics2D g) {
         if (rafale > 0 && !p.fumee.cache(p.joueur.cx(), p.joueur.cy())) {
-            alpha(g, 0.25 + 0.15 * Math.sin(p.horloge * 20));
-            couleur(g, "#ffd23c");
-            ovale(g, p.joueur.cx(), p.joueur.cy(), Joueur.TAILLE * 0.6, Joueur.TAILLE * 0.7);
+            if (Prototype.porte(p.joueur)) Prototype.aura(g, Joueur.X + 18, p.joueur.cy(), 3 - rafale, p.horloge);
+            else {
+                alpha(g, 0.25 + 0.15 * Math.sin(p.horloge * 20));
+                couleur(g, "#ffd23c");
+                ovale(g, p.joueur.cx(), p.joueur.cy(), Joueur.TAILLE * 0.6, Joueur.TAILLE * 0.7);
+            }
         }
         for (Onde o : ondes) {
             if (o.age < 0.35) {
@@ -163,6 +174,9 @@ final class Pouvoir {
         }
         alpha(g, 1);
     }
+
+    /** Par-dessus la nuit : les étoiles s'y voient encore mieux. */
+    void dessinerEtoiles(Graphics2D g) { etoiles.dessiner(g); }
 
     void dessinerFlash(Graphics2D g) {
         if (flash <= 0) return;

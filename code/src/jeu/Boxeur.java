@@ -38,8 +38,9 @@ class Boxeur extends Monstre {
     }
     @Override BufferedImage[] images() { return esquive > 0 ? ESQUIVE : espece.marche; }
     @Override int[][] yeux() {
-        int[][] marche = { { 24, 12 }, { 24, 11 }, { 24, 10 }, { 24, 10 }, { 24, 10 }, { 24, 11 } }, pas = { { 21, 17 }, { 18, 22 }, { 18, 22 }, { 21, 17 } };
-        return new int[][] { esquive > 0 ? pas[etape % 4] : marche[etape % 6] };
+        int[] marche = { 10, 9, 9, 9, 9, 9, 10, 9, 8, 8, 8, 9 };
+        int[][] pas = { { 20, 14 }, { 17, 17 }, { 17, 17 }, { 20, 14 } };
+        return new int[][] { esquive > 0 ? pas[etape % 4] : new int[] { 24, marche[etape % 12] } };
     }
     @Override void dessiner(Graphics2D g) {
         super.dessiner(g);

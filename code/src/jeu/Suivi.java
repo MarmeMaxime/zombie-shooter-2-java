@@ -4,10 +4,11 @@ import java.util.*;
 
 /** Ce que la partie en cours rapporte aux compteurs, aux succès et aux défis. */
 final class Suivi {
-    private static final class Coup { int victimes; double t; }
+    private static final class Coup { int victimes; double t; Perso perso; }
 
     private final Partie p;
-    private final Perso perso;
+    private Perso perso;                                       // (au relais, celui qui joue)
+    private final Set<Perso> joueurs = new LinkedHashSet<>();  // tous ceux qui ont joué
     private final String mode;
     private final Map<Object, Coup> coups = new HashMap<>();   // les victimes de chaque tir
     private Object groupe;                                     // un pouvoir qui frappe plusieurs fois compte pour un seul coup
@@ -16,7 +17,10 @@ final class Suivi {
     boolean actif = true;                                      // (l'entraînement et les triches ne comptent pas)
     final List<String> succes = new ArrayList<>(), defis = new ArrayList<>();
 
-    Suivi(Partie p) { this.p = p; perso = p.joueur.perso; mode = p.hardcore ? ".hardcore" : ".normal"; }
+    Suivi(Partie p) { this.p = p; perso = p.joueur.perso; joueurs.add(perso); mode = p.hardcore ? ".hardcore" : ".normal"; }
+
+    void releve(Perso suivant) { perso = suivant; joueurs.add(suivant); }
+    private boolean collectif() { return p.scenario != null && p.scenario.collectif(); }
 
     void rencontre(Espece e) { if (!actif) return; Fiche.rencontre(e); Conseils.monstre(p, e); }
 
@@ -28,13 +32,14 @@ final class Suivi {
 
     void victime(Espece e, int tir) {
         if (!actif) return;
+        Perso perso = collectif() ? p.tirs.auteur(tir) : this.perso;
         Progres.plus("tues." + e.id(), 1);
         Progres.plus(Progres.cle(perso, "tues." + e.id()), 1);
         Progres.plus(Progres.cle(perso, "total"), 1);
         if (e.estBoss()) { Progres.plus("bossTues", 1); Progres.plus(Progres.cle(perso, "boss"), 1); }
         Coup c = coups.computeIfAbsent(groupe != null ? groupe : (Object) tir, k -> new Coup());
-        if (c.victimes++ == 0) c.t = p.temps;
-        verifier();
+        if (c.victimes++ == 0) { c.t = p.temps; c.perso = perso; }
+        verifier(perso);
     }
     void compter(String quoi, int combien) {
         if (!actif) return;
@@ -52,17 +57,19 @@ final class Suivi {
         if (!actif) return;
         for (Iterator<Coup> i = coups.values().iterator(); i.hasNext(); ) {
             Coup c = i.next();
-            if (c.victimes > Math.max(1, Progres.compte(perso, "coupMax"))) { Progres.auMoins(Progres.cle(perso, "coupMax"), c.victimes); verifier(); }
+            if (c.victimes > Math.max(1, Progres.compte(c.perso, "coupMax"))) { Progres.auMoins(Progres.cle(c.perso, "coupMax"), c.victimes); verifier(c.perso); }
             if (p.temps - c.t > 3) i.remove();
         }
         if ((int) p.temps != (int) (p.temps - dt)) seconde();
     }
     private void seconde() {
-        for (String debut : new String[] { "", Progres.cle(perso, "") }) {
-            Progres.auMoins(debut + "temps" + mode, (int) p.temps);
-            Progres.auMoins(debut + "score" + mode, p.gagnes);
+        if (!collectif()) {   // (au relais, tenir longtemps à quatre n'est l'exploit de personne en particulier)
+            for (String debut : new String[] { "", Progres.cle(perso, "") }) {
+                Progres.auMoins(debut + "temps" + mode, (int) p.temps);
+                Progres.auMoins(debut + "score" + mode, p.gagnes);
+            }
+            Progres.auMoins(Progres.cle(perso, "sansDegat"), (int) (p.temps - debutSansDegat));
         }
-        Progres.auMoins(Progres.cle(perso, "sansDegat"), (int) (p.temps - debutSansDegat));
         verifier();
         if (++secondes % 10 == 0) Sauvegarde.sauver();   // si l'appli est coupée, on ne perd presque rien
     }
@@ -75,12 +82,15 @@ final class Suivi {
     void finPartie() {
         if (!actif) return;
         Progres.plus("parties", 1);
-        Progres.plus(Progres.cle(perso, "parties"), 1);
-        Progres.ajouter("persosJoues", perso.name().toLowerCase());
+        for (Perso q : joueurs) {
+            Progres.plus(Progres.cle(q, "parties"), 1);
+            Progres.ajouter("persosJoues", q.name().toLowerCase());
+        }
         seconde();
         Sauvegarde.sauver();
     }
-    void verifier() {
+    void verifier() { verifier(perso); }
+    private void verifier(Perso perso) {
         defis.addAll(Progres.verifierDefis(perso));
         succes.addAll(Progres.verifierSucces());
     }

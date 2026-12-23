@@ -88,7 +88,7 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
         if (t == null || t.perso == null) return new Sprites(p.arret, p.tir, p.marche);
         return SPRITES.computeIfAbsent(t.id, c -> {
             String d = dossier(p, t);
-            return new Sprites(Images.une(d + "arret"), Images.une(d + "tir"), Images.serie(d + "marche", 4));
+            return new Sprites(Images.une(d + "arret"), Images.une(d + "tir"), Images.serie(d + "marche", 8));
         });
     }
 
@@ -147,18 +147,28 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
     }
 
     /** Dessine un perso debout, buste et jambes séparés : halo, filtre et étoiles compris. */
-    static void dessiner(Graphics2D g, Tenue tenue, BufferedImage img, double x, double y, double taille, double buste, double t) {
+    static void dessiner(Graphics2D g, Tenue tenue, BufferedImage img, double x, double y, double taille, double buste, double t) { dessiner(g, tenue, img, x, y, taille, buste, t, t * 0.8, 0); }
+    /** energie, force : le Prototype du labo, qui s'emballe pendant la rafale. */
+    static void dessiner(Graphics2D g, Tenue tenue, BufferedImage img, double x, double y, double taille, double buste, double t, double energie, double force) {
+        if (tenue != null && tenue.id.equals("brute_veteran")) {   // lui, c'est tout un petit théâtre
+            Sprites s = sprites(Perso.BRUTUS, tenue);
+            Veteran.dessiner(g, Veteran.image(Arrays.asList(s.marche).indexOf(img), img == s.tir ? 0.13 : -1, -1, t), x, y, taille);
+            return;
+        }
         double hanche = 0.62;
-        if (tenue != null && tenue.id.equals("soldat_prototype")) {
+        boolean prototype = tenue != null && tenue.id.equals("soldat_prototype"), celeste = tenue != null && tenue.id.equals("lassie_celeste");
+        if (prototype) {
             BufferedImage halo = HALOS.computeIfAbsent("" + System.identityHashCode(img), c -> halo(img));
-            alpha(g, 0.7 + 0.3 * Math.sin(t * 4));
-            image(g, halo, x - 10 * taille / 64, y - 10 * taille / 64, taille * 84 / 64, taille * 84 / 64);
+            alpha(g, Math.max(force, 0.7 + 0.3 * Math.sin(t * 4)));
+            for (int k = 0; k < (force > 0.5 ? 3 : 1); k++) image(g, halo, x - 10 * taille / 64, y - 10 * taille / 64, taille * 84 / 64, taille * 84 / 64);
             alpha(g, 1);
         }
-        BufferedImage f = filtrer(tenue, img, t);
+        if (celeste) Celeste.etoileFilante(g, x, y, taille, t);
+        BufferedImage f = prototype ? Prototype.charger(img, energie, force) : celeste ? Celeste.onduler(img, t) : filtrer(tenue, img, t);
         image(g, Images.tranche(f, hanche, 1), x, y + taille * hanche, taille, taille * (1 - hanche));
         image(g, Images.tranche(f, 0, hanche), x, y + buste, taille, taille * hanche);
-        if (tenue != null && tenue.id.equals("lassie_celeste")) etoiles(g, img, x, y, taille, buste, t);
+        if (prototype) { Prototype.visiere(g, img, x, y + buste, taille, t, force); if (force > 0.5) Prototype.arcs(g, x, y + buste, taille, t); }
+        if (celeste) etoiles(g, f, x, y, taille, buste, t);
     }
     private static BufferedImage halo(BufferedImage img) {
         int cote = 84 * 3;
@@ -173,6 +183,8 @@ record Tenue(String id, String nom, Rarete rarete, Perso perso, String texte) {
             o = new java.awt.image.ConvolveOp(new java.awt.image.Kernel(13, 1, n)).filter(o, null);
             o = new java.awt.image.ConvolveOp(new java.awt.image.Kernel(1, 13, n)).filter(o, null);
         }
+        // Le flou mélange aussi les couleurs avec le noir d'à côté : on ne garde que sa transparence
+        for (int y = 0; y < cote; y++) for (int x = 0; x < cote; x++) o.setRGB(x, y, o.getRGB(x, y) & 0xff000000 | 0x3cf0ff);
         return o;
     }
     /** La Renarde céleste : six étoiles à la fois scintillent dans le pelage. */

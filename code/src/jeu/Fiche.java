@@ -61,7 +61,10 @@ record Fiche(Espece espece, Espece compte, String nom, boolean hardcore, String 
             "Chaque tir arrache une pièce de son armure. Une fois nu, il creuse pour s'en refaire une : c'est là qu'il faut taper. Sors de la ligne de ce qui roule."),
         new Fiche(Espece.CANDIDAT, Espece.CANDIDAT, "Le Candidat", false,
             "Battu de peu, il a voulu se rattraper : couper le courant de la ville, équiper la foule, puis revenir en sauveur avec la lumière. Les morts n'étaient pas dans le programme. Six mois plus tard, il n'a toujours pas reconnu sa défaite. Son écharpe, il l'avait commandée d'avance.",
-            "Touche-le pendant qu'il fait sa promesse : le micro tombe, et chaque tir compte double. S'il coupe le courant, vise le boîtier qui fait des étincelles.")
+            "Touche-le pendant qu'il fait sa promesse : le micro tombe, et chaque tir compte double. S'il coupe le courant, vise le boîtier qui fait des étincelles."),
+        new Fiche(Espece.DANSEUR, Espece.DANSEUR, "Le Danseur", false,
+            "Il avance à reculons, ce qui explique qu'il ait raté la fin du monde. Il glisse, il tourne, il prend la pose, et les zombies autour de lui oublient qu'ils ont faim. Personne ne l'a invité. Personne n'ose le lui dire.",
+            "Quand il prend la pose, tous les zombies autour de lui dansent sur place : profites-en pour les viser. Il ne vient que si le disco tourne.")
     );
 
     boolean connue() { return Progres.liste("bestiaire").contains(espece.id()); }

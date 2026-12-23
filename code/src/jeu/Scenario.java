@@ -8,6 +8,10 @@ abstract class Scenario {
     Partie p;
     Dialogue dialogue;
     Runnable fin = () -> { };            // ce qui suit, une fois terminé
+    // Ce que dit quelqu'un sans arrêter le jeu
+    Orateur sousTitreQui;
+    String sousTitre = "";
+    double ageSousTitre;
 
     /** La partie où il se joue. */
     abstract Partie partie();
@@ -36,6 +40,18 @@ abstract class Scenario {
     boolean victoire() { return false; }
     /** Une partie pour s'amuser : ni crânes, ni records. */
     boolean sansRecompense() { return false; }
+    /** Un boss qui passe ne coûte qu'une vie, pas trois. */
+    boolean unSeulCoup() { return false; }
+    /** Les vies ne s'achètent pas. */
+    boolean sansAchat() { return false; }
+    /** On y joue à plusieurs, l'un après l'autre : le temps et le score ne sont ceux de personne. */
+    boolean collectif() { return false; }
+    /** Rien ne peut toucher le joueur pour l'instant. */
+    boolean intouchable() { return false; }
+    /** La dernière vie est perdue ; rend true si quelqu'un d'autre prend la suite. */
+    boolean releve() { return false; }
+    /** Ses records à lui, gardés même quand on abandonne. */
+    void garder() { }
     /** Le temps à montrer. */
     double chrono() { return p.temps; }
     String titreFin() { return "VOUS ÊTES MORT"; }
@@ -44,6 +60,13 @@ abstract class Scenario {
     String record() { return ""; }
     /** Dans la barre du haut. */
     String hud() { return ""; }
+
+    /* ---------- Les sous-titres ---------- */
+    void dire(Orateur qui, String texte) { sousTitreQui = qui; sousTitre = texte; ageSousTitre = 0; }
+    void taire() { sousTitre = ""; }
+    /** Combien de temps une phrase reste affichée. */
+    double dureeSousTitre() { return 4.5; }
+    void majSousTitre(double dt) { if (!sousTitre.isEmpty() && (ageSousTitre += dt) > dureeSousTitre()) taire(); }
 
     /* ---------- Dessin ---------- */
     boolean miroir() { return false; }

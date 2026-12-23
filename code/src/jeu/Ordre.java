@@ -185,6 +185,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
         triche("jouer", "[perso]", "Changer de perso en pleine partie (Classique et Vagues) : soldat, brutus, mira, lassie", (c, a) -> {
             Perso q = perso(mot(a));
             Partie p = horsCampagne(c);
+            if (p.scenario instanceof Relais) throw non("Pas pendant un relais : l'équipe est déjà choisie.");
             p.joueur.changer(q);
             p.pouvoir.vider();
             return "Perso : " + q.nom + "."; }),
@@ -221,6 +222,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
             c.f.difficulte(a.length > 0 ? a[0].equals("hardcore") : !c.f.hardcore);
             if (c.jeu() != null && c.jeu().partie().scenario instanceof Mission m) c.partir(() -> Campagne.lancer(c.f, m.id(), m.perso));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof BossALaChaine) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new BossALaChaine(c.f.perso, c.f.hardcore, false))));
+            else if (c.jeu() != null && c.jeu().partie().scenario instanceof Relais r) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new Relais(r.equipe(), c.f.hardcore, false))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof SurMesure) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new SurMesure(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null) c.lancer(c.jeu().partie().vagues != null);
             return "Difficulté : " + c.f.regles() + "."; }),

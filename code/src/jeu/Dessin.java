@@ -185,6 +185,7 @@ final class Dessin {
     static void texte(Graphics2D g, String t, double x, double y, Font f, String c, int cote, String ombre) { ecrire(g, Langue.traduire(t), x, y, f, c, cote, ombre); }
     private static void ecrire(Graphics2D g, String t, double x, double y, Font f, String c, int cote, String ombre) {
         if (t.isEmpty()) return;
+        if (g.getClip() != null && !g.hitClip(-10000, (int) (y - f.getSize2D() * 1.5) - 4, 30000, (int) (f.getSize2D() * 2.5) + 12)) return;   // plus haut ou plus bas que la liste
         if (aDesEmojis(t)) {
             if (cote >= 0) x -= mesurer(g, t, f) * (cote == 0 ? 0.5 : 1);
             for (String m : morceaux(t)) {
@@ -213,30 +214,32 @@ final class Dessin {
     private static final java.util.regex.Pattern INSECABLE = java.util.regex.Pattern.compile(" (?=[!?:;»])|(?<=«) ");
     /** Écrit un paragraphe centré ou à gauche, avec retour à la ligne ; rend le y de la ligne d'après. */
     static double paragraphe(Graphics2D g, String t, double x, double y, double l, double interligne, Font f, String c, int cote) {
-        StringBuilder ligne = new StringBuilder();
-        for (String mot : mots(t)) {
-            if (!ligne.isEmpty() && mesurer(g, ligne + " " + mot, f) > l) {
-                ecrire(g, ligne.toString(), x, y, f, c, cote, null);
-                y += interligne;
-                ligne.setLength(0);
-            }
-            if (!ligne.isEmpty()) ligne.append(' ');
-            ligne.append(mot);
-        }
-        ecrire(g, ligne.toString(), x, y, f, c, cote, null);
-        return y + interligne;
+        for (String ligne : couper(g, t, l, f)) { ecrire(g, ligne, x, y, f, c, cote, null); y += interligne; }
+        return y;
     }
 
     /** Le nombre de lignes que prendra ce paragraphe. */
     static int lignes(Graphics2D g, String t, double l, Font f) {
-        int n = 1;
+        return couper(g, t, l, f).size();
+    }
+    private record Coupe(String texte, Font police, double largeur, double echelle) { }
+    private static final Map<Coupe, java.util.List<String>> COUPES = new HashMap<>();
+    /** Les lignes d'un paragraphe, gardées en mémoire : les recouper à chaque image ferait ramer les longues listes. */
+    private static java.util.List<String> couper(Graphics2D g, String t, double l, Font f) {
+        Coupe cle = new Coupe(Langue.traduire(t), f, l, g.getTransform().getScaleX());
+        java.util.List<String> lignes = COUPES.get(cle);
+        if (lignes != null) return lignes;
+        if (COUPES.size() > 1500) COUPES.clear();
+        lignes = new java.util.ArrayList<>();
         String ligne = "";
         for (String mot : mots(t)) {
             String suite = ligne.isEmpty() ? mot : ligne + " " + mot;
-            if (!ligne.isEmpty() && mesurer(g, suite, f) > l) { n++; suite = mot; }
+            if (!ligne.isEmpty() && mesurer(g, suite, f) > l) { lignes.add(ligne); suite = mot; }
             ligne = suite;
         }
-        return n;
+        lignes.add(ligne);
+        COUPES.put(cle, lignes);
+        return lignes;
     }
 
     private Dessin() { }

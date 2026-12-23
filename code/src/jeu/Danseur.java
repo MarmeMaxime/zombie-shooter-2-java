@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Il traverse en moonwalk, tourne sur lui-même et prend la pose : les zombies autour dansent sur place.
- *  Il ne vient que quand le disco tourne, et n'est pas au bestiaire : personne ne jurerait l'avoir vu. */
+ *  Il ne vient que quand le disco tourne, donc sous café. */
 class Danseur extends Monstre {
     private enum Etat { GLISSE, TOUR, POSE }
     private static final double GLISSE = 3.2, TOUR = 0.8, POSE = 2, RAYON = 230;

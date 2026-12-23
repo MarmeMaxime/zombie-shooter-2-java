@@ -41,7 +41,8 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
 - `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
 - `Habitants` : les persos débloqués qui se promènent dans le camp du menu, et leurs répliques (`code/ressources/camp.json` ; « apres » : seulement une fois cette mission réussie).
-- `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard). `BossALaChaine` et `SurMesure` (réglée dans `EcranSurMesure`) sont deux `Scenario`, comme les missions.
+- `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard). `BossALaChaine`, `SurMesure` (réglée dans `EcranSurMesure`) et `Relais` (toute l'équipe à la suite, son ordre choisi dans `EcranRelais`, ce que chacun dit en entrant dans `code/ressources/relais.json`) sont des `Scenario`, comme les missions.
+- `Tenue` : les habits. Trois tenues uniques ont leurs propres animations : `Veteran`, `Prototype`, `Celeste`.
 - `Monstre` (abstraite) : une classe par espèce. `Boss` (abstraite), avec l'interface `Attaque`.
 - `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).

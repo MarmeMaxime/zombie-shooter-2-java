@@ -29,6 +29,6 @@ enum Perso {
         this.victimes = victimes; this.description = description; this.descriptionPouvoir = descriptionPouvoir;
         arret = Images.une("persos/" + dossier + "/arret");
         tir = Images.une("persos/" + dossier + "/tir");
-        marche = Images.serie("persos/" + dossier + "/marche", 4);
+        marche = Images.serie("persos/" + dossier + "/marche", 8);
     }
 }

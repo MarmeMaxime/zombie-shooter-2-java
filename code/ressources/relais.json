@@ -1,0 +1,18 @@
+{
+  "soldat": {
+    "ouvre": ["… (retire la sécurité)"],
+    "entre": ["… (fait craquer ses doigts)", "… (ramasse le chargeur tombé par terre)", "… (fait signe de reculer)"]
+  },
+  "brutus": {
+    "ouvre": ["Je passe devant. De toute façon, derrière moi, on ne voit rien."],
+    "entre": ["Poussez-vous, c'est lourd. Je parle de moi.", "On m'a dit de ne rien casser. On ne m'a rien dit pour eux.", "Pause terminée. J'avais même pas fini mon sandwich."]
+  },
+  "mira": {
+    "ouvre": ["Je commence ? Alors il ne restera rien pour les autres."],
+    "entre": ["Tout le monde recule. Encore. Encore un peu.", "Enfin. J'avais déjà allumé la mèche.", "J'ai retrouvé la bombe qui manquait. Bonne nouvelle pour moi."]
+  },
+  "lassie": {
+    "ouvre": ["Restez au sec, je m'occupe du reste."],
+    "entre": ["Batterie pleine. À qui le tour ?", "Le premier qui dit \"va chercher\", je le laisse aux zombies.", "Ça sent le brûlé. C'est normal, j'arrive."]
+  }
+}

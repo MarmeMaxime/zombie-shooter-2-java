@@ -22,7 +22,7 @@ final class LieuxLassie {
 
     /* ---------- Devant la centrale ---------- */
     static void centrale(Graphics2D g, double l, double t, EcranScene s) {
-        double xG = Math.round(l * 0.62);
+        double xG = Math.round(l * 0.5) + 6;   // Odette tient à gauche de la bulle
         Decors.route(g, 0, l);
         Decors.centrale(g, xG - Decors.GRILLAGE, t);
         ombre(g, xG - 196, 186);

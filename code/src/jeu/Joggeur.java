@@ -35,7 +35,7 @@ class Joggeur extends Monstre {
     @Override double rythme() { return etat == Etat.COURSE ? 2.5 : 1; }
     @Override BufferedImage[] images() { return etat == Etat.COURSE ? COURSE : etat == Etat.ESSOUFFLE ? ESSOUFFLE : espece.marche; }
     @Override Cadavre.Mort mort() { return etat == Etat.COURSE ? new Cadavre.Mort(Cadavre.Style.GLISSADE, 12, "#8a0f0f", "#b01818", "#5a0808") : super.mort(); }
-    @Override int[][] yeux() { return etat == Etat.COURSE || etat == Etat.CRI ? oeil(17, 14) : etat == Etat.ESSOUFFLE ? oeil(16, 29) : oeil(23, 12); }
+    @Override int[][] yeux() { return etat == Etat.COURSE ? oeil(26, new int[] { 8, 9, 10, 12, 10, 9 }[etape % 6]) : etat == Etat.ESSOUFFLE ? oeil(12, 28 + etape % 2) : oeil(new int[] { 28, 27, 26, 25, 25, 27 }[etape / 2 % 6], 8); }
 
     @Override void dessiner(Graphics2D g) {
         BufferedImage img = imageDuMoment();
@@ -48,7 +48,7 @@ class Joggeur extends Monstre {
         if (etat == Etat.CRI) texte(g, "!", x + 26, y - 2, police(24, true, 0), "#ff3333", 0, "#000000");
         if (etat == Etat.ESSOUFFLE) {
             alpha(g, 0.6);
-            for (int k = 0; k < 2; k++) { couleur(g, "#ffffff"); ovale(g, x + 10 - (p.horloge * 3.3 + k * 0.5) % 1 * 12, y + 30 - k * 4, 3, 3); }
+            for (int k = 0; k < 2; k++) { couleur(g, "#ffffff"); ovale(g, x + 7 - (p.horloge * 3.3 + k * 0.5) % 1 * 12, y + 33 - k * 4, 3, 3); }
             alpha(g, 1);
         }
     }

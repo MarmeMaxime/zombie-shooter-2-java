@@ -15,5 +15,5 @@ class Pondeuse extends Monstre {
         Son.effet("eclatement");
     }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.DOS, 26, "#dbe35c", "#c8c28c", "#8fa03a"); }
-    @Override int[][] yeux() { return oeil(25, 15); }
+    @Override int[][] yeux() { return oeil(new int[] { 29, 32, 29, 34, 31, 36, 32, 31, 30, 30, 35, 31 }[etape % 12], 9); }
 }

@@ -110,7 +110,7 @@ final class Partie {
                 if (z != boss) { if (z instanceof Chanteuse) z.meurt(); perdreVie(); continue; }
                 finBoss();
                 secouer(3);
-                if (!enMission()) for (int k = 0; k < 3; k++) perdreVie();   // (dans une mission, il est dans le camp : c'est un échec)
+                if (!enMission()) for (int k = scenario != null && scenario.unSeulCoup() ? 2 : 0; k < 3; k++) perdreVie();   // (dans une mission, il est dans le camp : c'est un échec)
             }
         }
         regle().apres(dt);
@@ -136,7 +136,7 @@ final class Partie {
         if (e == Espece.NORMAL) return Math.max(hardcore ? 1.8 : 1.5, 2.5 - temps * 0.005);
         return hardcore ? e.intervalleH : e.intervalleN;
     }
-    private void apparitions(double dt) {
+    void apparitions(double dt) {
         if (boss != null) return;   // pendant un boss, seules ses invocations
         if (temps >= prochainBoss) { faireVenirBoss(); return; }
         int speciaux = 0;
@@ -201,6 +201,7 @@ final class Partie {
 
     void perdreVie() {
         if (!enCours || scenario != null && (scenario.termine() || scenario.finale())) return;
+        if (scenario != null && scenario.intouchable()) return;
         if (Triche.invincible || scenario != null && scenario.sansDanger()) { Son.effet("degat"); joueur.touche(); return; }
         if (vagues != null && vagues.gilet()) return;
         vies--;
@@ -209,10 +210,12 @@ final class Partie {
         Son.effet("degat");
         Manette.vibrer(1, 200);
         joueur.touche();
-        if (vies <= 0 && (vagues == null || !vagues.trousse())) enCours = false;
+        if (vies <= 0 && (vagues == null || !vagues.trousse()) && (scenario == null || !scenario.releve())) enCours = false;
     }
 
-    boolean viePossible() { return score >= prixVie; }
+    /** Les vies s'achètent-elles ici ? */
+    boolean achat() { return scenario == null || !scenario.sansAchat(); }
+    boolean viePossible() { return achat() && score >= prixVie; }
     /** V en Classique, ou le bouton entre deux vagues (là, le prix n'a pas de plafond). */
     boolean acheterVie() {
         if (!viePossible()) return false;
@@ -274,6 +277,7 @@ final class Partie {
         if (!enfume) joueur.dessiner(g, horloge);
         if (surprises != null) surprises.dessinerBrouillard(g);
         nuit.dessiner(g);
+        pouvoir.dessinerEtoiles(g);
         if (surprises != null) surprises.dessinerAlerte(g);
         if (scenario != null) scenario.dessinerDessus(g);
         pouvoir.dessinerFlash(g);

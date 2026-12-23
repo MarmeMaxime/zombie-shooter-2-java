@@ -126,11 +126,11 @@ class EcranVestiaire extends Menu {
         if (dechet != null) texte(g, dechet.combien() > 0 ? dechet.emoji : "?", 52, sol - 18 + Math.round(Math.sin(age * 2) * 2), police(40, false, 0), Ui.BLANC, 0, null);
         else {
             Tenue.Sprites s = Tenue.sprites(perso, essai);
-            double phase = age % 3.9, pas = phase / 0.27;
+            double phase = age % 3.9, pas = phase / 0.135;
             boolean marche = phase < 2.4, tire = phase >= 3.6;
             if (!connue(essai)) image(g, Images.ombre(s.arret()), 20, sol - 62, 64, 64);
-            else Tenue.dessiner(g, essai, tire ? s.tir() : marche ? s.marche()[(int) pas % 4] : s.arret(), 20 - (tire ? 2 : 0), sol - 62, 64,
-                marche ? (pas % 1 > 0.5 ? 1 : 0) : tire ? 1 : Math.sin(age * Math.PI * 1.2) > 0.2 ? 1 : 0, age);
+            else Tenue.dessiner(g, essai, tire ? s.tir() : marche ? s.marche()[(int) pas % 8] : s.arret(), 20 - (tire ? 2 : 0), sol - 62, 64,
+                marche ? 0 : tire ? 1 : Math.sin(age * Math.PI * 1.2) > 0.2 ? 1 : 0, age);
         }
         g.setTransform(avant);
         g.setClip(decoupe);

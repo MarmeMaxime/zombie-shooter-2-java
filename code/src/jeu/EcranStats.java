@@ -76,6 +76,7 @@ class EcranStats extends EcranListe {
             for (int c = 1; c < 3; c++) { ui.cadre(x + c * lt, y, lt + 1, 36, 1, "#333333"); record(ui, regles, c == 2, x + (c + 0.5) * lt, y); }
             y += 35;
         }
+        if (perso == null) y = relais(ui, x, y + 10, l, cafe);
         y += 10;
         ui.gauche("Tableau de chasse", x, y + 11, 12.8, true, "#cdb0f5");
         y += 20;
@@ -94,6 +95,25 @@ class EcranStats extends EcranListe {
             ui.texte(q.nom(), vx + lv / 2, vy + 72, Math.min(9.9, 9.9 * (lv - 6) / largeur(g, q.nom(), police(9.9, false, 0))), false, "#999999");
         }
         return y + (victimes.size() + 5) / 6 * 86 - 6 - debut;
+    }
+    /** Les temps du Relais, par difficulté et par taille d'équipe (rien tant qu'on n'y a pas joué). */
+    private static double relais(Ui ui, double x, double y, double l, boolean cafe) {
+        List<String> regles = cafe ? List.of("normal", "hardcore", "cafe") : List.of("normal", "hardcore");
+        if (regles.stream().allMatch(r -> Relais.record(2, r) + Relais.record(3, r) + Relais.record(4, r) == 0)) return y - 10;
+        double lt = l / 4;
+        ui.gauche("🏁 Relais", x, y + 11, 12.8, true, "#cdb0f5");
+        y += 20;
+        for (int c = 0; c < 4; c++) { ui.cadre(x + c * lt, y, lt + 1, 27, 1, "#333333"); if (c > 0) ui.texte("À " + (c + 1), x + (c + 0.5) * lt, y + 17.5, 12.5, true, "#aaaaaa"); }
+        y += 26;
+        for (String r : regles) {
+            for (int c = 0; c < 4; c++) {
+                ui.cadre(x + c * lt, y, lt + 1, 27, 1, "#333333");
+                int s = c == 0 ? 0 : Relais.record(c + 1, r);
+                ui.texte(c == 0 ? r.equals("cafe") ? "☕ Sous café" : r.equals("hardcore") ? "Hardcore" : "Normal" : s == 0 ? "—" : duree(s), x + (c + 0.5) * lt, y + 17.5, 12.5, c == 0 || s > 0, c == 0 ? "#aaaaaa" : s > 0 ? "#ffd700" : "#666666");
+            }
+            y += 26;
+        }
+        return y;
     }
     private int tues(Fiche q) { return perso == null ? Progres.tues(q.compte()) : Progres.tues(perso, q.compte()); }
 

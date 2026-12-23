@@ -20,7 +20,7 @@ final class Nuit {
 
     void maj(double dt) {
         if (p.enMission()) { niveau = p.scenario.nuit(); return; }
-        if (p.vagues == null && p.scenario == null) {   // Classique : elle vient et repart toute seule, jamais pendant un boss
+        if (p.vagues == null && (p.scenario == null || p.scenario.collectif())) {   // Classique et relais : elle vient et repart toute seule, jamais pendant un boss
             if (!cible) { if ((prochaine -= dt) <= 0 && p.boss == null) { restant = 40; p.bandeau("LA NUIT TOMBE"); changer(true); } }
             else if ((restant -= dt) <= 0 || p.boss != null) { prochaine = Monde.hasard(150, 240); p.bandeau("LE JOUR SE LÈVE"); changer(false); }
         }
@@ -74,7 +74,7 @@ final class Nuit {
                 double k = z.taille / z.espece.taille, ox = z.x + (z.aLEnvers() ? z.taille - o[0] * k - 2 : o[0] * k), oy = z.y + o[1] * k;
                 if (!p.fumee.cache(ox, oy)) rect(ecran, Math.round(ox), Math.round(oy), 2, 2, "#ffe070");
             }
-            if (z instanceof Infirmier) { rect(ecran, z.x + 27, z.y + 2, 2, 6, "#ff4040"); rect(ecran, z.x + 25, z.y + 4, 6, 2); }
+            if (z instanceof Infirmier i) image(ecran, i.brassard(), z.aLEnvers() ? z.x + z.taille : z.x, z.y, z.aLEnvers() ? -z.taille : z.taille, z.taille);
         }
         alpha(ecran, 1);
     }

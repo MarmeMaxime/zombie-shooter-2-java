@@ -7,6 +7,7 @@ import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 /** Les projectiles des quatre armes, les explosions et la foudre en chaîne. */
 final class Tirs {
@@ -15,6 +16,7 @@ final class Tirs {
         Sorte sorte;
         double x, y, vx, vy, l, h, degats, portee = Double.POSITIVE_INFINITY, rotation;
         boolean feu;
+        boolean charge;    // Le Prototype en pleine rafale : sa balle laisse une traînée bleue (rien que pour les yeux)
         int tir;           // les plombs d'une même salve partagent ce numéro
     }
     private static final class Explosion { double x, y, age, duree = 0.4, rayon = RAYON; List<Paillette> paillettes = List.of(); }
@@ -31,17 +33,31 @@ final class Tirs {
     private final List<Explosion> explosions = new ArrayList<>();
     private final List<Arc> arcs = new ArrayList<>();
     private int compteur;
+    /** Au relais, qui a tiré quoi : le numéro de son premier tir, et lui. Ce qui est encore en l'air reste à son auteur. */
+    private final TreeMap<Integer, Perso> auteurs = new TreeMap<>();
+    private final TreeMap<Integer, Tenue> tenues = new TreeMap<>();
 
     Tirs(Partie p) { this.p = p; }
 
     int nouveauTir() { return ++compteur; }
 
-    private boolean teto() { return p.joueur.tenue != null && p.joueur.tenue.id().equals("mira_teto"); }
+    /** Un autre perso prend la suite. */
+    void releve() {
+        auteurs.put(compteur + 1, p.joueur.perso);
+        tenues.put(compteur + 1, p.joueur.tenue);
+    }
+    /** Avant le premier relais : celui du départ. */
+    void depart(Joueur j) { auteurs.put(0, j.perso); tenues.put(0, j.tenue); }
+    Perso auteur(int tir) { return auteurs.isEmpty() ? p.joueur.perso : auteurs.floorEntry(tir).getValue(); }
+    private boolean teto(int tir) {
+        Tenue t = tenues.isEmpty() ? p.joueur.tenue : tenues.floorEntry(tir).getValue();
+        return t != null && t.id().equals("mira_teto");
+    }
 
     void tirer(Joueur j) {
         nouveauTir();
         j.perso.arme.tirer(this, j);
-        if (teto()) Son.effet("fusee", Monde.hasard(0.9, 1.15));
+        if (teto(compteur)) Son.effet("fusee", Monde.hasard(0.9, 1.15));
     }
 
     Projectile creer(Joueur j, Sorte sorte, double vitesse, double angle, double l, double h, double degats) {
@@ -52,6 +68,7 @@ final class Tirs {
         t.l = l; t.h = h;
         t.degats = degats + (Math.random() < j.critique ? 1 : 0) + (j.incendiaire ? 1 : 0);
         t.feu = j.incendiaire;
+        t.charge = p.pouvoir.enRafale() && Prototype.porte(j);
         t.tir = compteur;
         projectiles.add(t);
         return t;
@@ -115,7 +132,7 @@ final class Tirs {
         }
         Explosion e = new Explosion();
         e.x = x; e.y = y; e.rayon = rayon;
-        if (teto()) {   // Kasane Teto : des paillettes à la place du feu, et un claquement de feu d'artifice
+        if (teto(tir)) {   // Kasane Teto : des paillettes à la place du feu, et un claquement de feu d'artifice
             e.duree = 0.8;
             e.paillettes = new ArrayList<>();
             for (int i = 0; i < 26; i++) {
@@ -125,7 +142,7 @@ final class Tirs {
         }
         explosions.add(e);
         Son.effet("explosion");
-        if (teto()) Son.effet("artifice", Monde.hasard(0.9, 1.15));
+        if (teto(tir)) Son.effet("artifice", Monde.hasard(0.9, 1.15));
         if (rayon < RAYON * 0.85 && !duCiel) Son.effet("pschitt");   // la mèche mouillée
         Manette.vibrer(0.35, 50);
     }
@@ -164,7 +181,13 @@ final class Tirs {
                 alpha(g, 1);
             }
             switch (t.sorte) {
-                case BALLE -> image(g, BALLE, t.x, t.y, t.l, t.h);
+                case BALLE -> {
+                    if (t.charge) {
+                        alpha(g, 0.75); rect(g, t.x - 40, t.y, 40 + t.l, t.h, "#1478f0");
+                        alpha(g, 1); rect(g, t.x - 26, t.y + 2, 26 + t.l, t.h - 4, "#5ae6ff");
+                        alpha(g, 1); rect(g, t.x - 6, t.y + 3.5, 6 + t.l, t.h - 7, "#ffffff");
+                    } else image(g, BALLE, t.x, t.y, t.l, t.h);
+                }
                 case PLOMB -> rect(g, t.x, t.y, t.l, t.h, "#ffd541");
                 case ECLAIR -> {
                     alpha(g, 0.4); rect(g, t.x - 6, t.y - 2, t.l + 6, t.h + 4, "#2ab8ff");

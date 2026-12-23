@@ -14,13 +14,13 @@ final class Son {
     private static final String[] PLAYLIST_NORMALE = { "musiques/normal", "musiques/siege", "musiques/traque", "musiques/rempart", "musiques/percee" };
     private static final String[] PLAYLIST_HARDCORE = { "hardcore_gamer_music", "hardcore_gamer2", "hardcore_gamer3", "hardcore_gamer4", "hardcore_gamer5" };
     private static final Map<String, String> FICHIERS = new LinkedHashMap<>();
-    private static final Set<String> VARIES = Set.of("grognement", "grognementTank", "clang", "armure", "voix");   // un peu différents à chaque fois
+    private static final Set<String> VARIES = Set.of("grognement", "grognementTank", "clang", "armure", "voix", "chevre");   // un peu différents à chaque fois
 
     static {
         String[] liste = {
             "fusil", "armes/america", "pompe", "armes/rebecca", "grenade", "armes/grenada", "foudre", "armes/zeus", "foudreImpact", "armes/zeus-partage",
             "explosion", "armes/boom", "artifice", "armes/artifiSon", "pschitt", "armes/petard-mouillee", "pouvoirPret", "pouvoirs/pouvoir-pret", "rafale", "pouvoirs/rafale",
-            "onde", "pouvoirs/onde", "sifflement", "pouvoirs/sifflement", "orage", "pouvoirs/orage", "degat", "joueur/skill-issue", "succes", "joueur/timothe",
+            "onde", "pouvoirs/onde", "sifflement", "pouvoirs/sifflement", "orage", "pouvoirs/orage", "degat", "joueur/skill-issue", "succes", "joueur/timothe", "chevre", "joueur/chevreSon",
             "mort", "zombies/gg", "grognement", "zombies/grognement", "grognementTank", "zombies/grognement-tank", "cri", "zombies/cri-joggeur",
             "eclatement", "zombies/sploutch", "soin", "zombies/soin", "esquive", "zombies/tu-miss", "ricochet", "zombies/foutu-ricochet",
             "bouclierBrise", "zombies/bouclier-mort", "pelletee", "zombies/creuse", "impactTerre", "zombies/impact-creuse", "tombe", "zombies/toi",
@@ -157,7 +157,7 @@ final class Son {
         Bruitage b = BRUITAGES.get(nom);
         if (b == null || !actif || muet) return null;
         double vitesse = nom.equals("voix") ? Monde.hasard(0.88, 1.13) * ton : VARIES.contains(nom) || nom.startsWith("voix") ? Monde.hasard(0.92, 1.08) : ton;
-        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") ? 0.4 : nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
+        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") || nom.equals("chevre") ? 0.4 : nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
         synchronized (VOIX) {
             List<Voix> pareilles = VOIX.stream().filter(o -> o.nom.equals(nom)).toList();
             if (pareilles.size() >= MAX_PAREILS) VOIX.remove(pareilles.getFirst());

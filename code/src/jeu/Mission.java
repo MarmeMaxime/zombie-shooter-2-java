@@ -6,7 +6,6 @@ import java.util.*;
 /** Une mission de la campagne. Deux buts possibles, « repousser des zombies » ou « une horde, puis un boss » ; tout le reste vient de sa règle. */
 final class Mission extends Scenario {
     static final Espece[] SPECIAUX = { Espece.TANK, Espece.JOGGEUR, Espece.INFIRMIER, Espece.EMEUTE, Espece.PONDEUSE, Espece.POURRI, Espece.PROMENEUR, Espece.MINEUR, Espece.EMEUTIER, Espece.CHANTEUSE };
-    static final double SOUS_TITRE = 4.5;
     private static final class Attente { double reste; final Runnable action; Attente(double reste, Runnable action) { this.reste = reste; this.action = action; } }
 
     final Donnees d;
@@ -21,10 +20,6 @@ final class Mission extends Scenario {
     private double chrono = 1.5;
     private int tues, dits, soins;
     private boolean fini, phaseBoss;
-    // Ce que dit quelqu'un sans arrêter le jeu
-    Orateur sousTitreQui;
-    String sousTitre = "";
-    double ageSousTitre;
 
     Mission(Donnees d, Perso perso, boolean hardcore, boolean cafe) {
         this.d = d; this.perso = perso; this.hardcore = hardcore || cafe; this.cafe = cafe;
@@ -57,8 +52,6 @@ final class Mission extends Scenario {
     /** Dans un moment de jeu : le temps des pauses et des discussions ne compte pas. */
     void plusTard(double delai, Runnable action) { attentes.add(new Attente(delai, action)); }
     void raconter(List<Dialogue.Replique> lignes, Runnable ensuite) { dialogue.raconter(lignes, ensuite); }
-    void dire(Orateur qui, String texte) { sousTitreQui = qui; sousTitre = texte; ageSousTitre = 0; }
-    void taire() { sousTitre = ""; }
     /** La fin secrète : ni gagnée, ni perdue. */
     void finSecrete() { fini = finSecrete = true; fin.run(); }
     boolean dialogueOuvert() { return dialogue != null && dialogue.ouvert(); }
@@ -77,7 +70,7 @@ final class Mission extends Scenario {
     @Override void maj(double dt) {
         if (fini) return;
         for (Attente a : List.copyOf(attentes)) if ((a.reste -= dt) <= 0) { attentes.remove(a); a.action.run(); }
-        if (!sousTitre.isEmpty() && (ageSousTitre += dt) > SOUS_TITRE) sousTitre = "";
+        majSousTitre(dt);
         if (regle.maj(dt) || fini) return;
         if (phaseBoss && p.boss == null) { terminer(false); return; }   // il est passé : il est dans le camp
         Donnees a = regle.apparition().vide() ? d.de("apparition").mode(hardcore) : regle.apparition();
