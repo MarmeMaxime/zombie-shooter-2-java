@@ -47,7 +47,10 @@ class Duo extends Scenario {
     @Override String musique() { return p.hardcore ? "hardcore" : "normal"; }
     @Override String decor() { return "desert"; }
     @Override void demarrer() { p.bandeau("À DEUX"); }
-    @Override void maj(double dt) { p.apparitions(dt); }
+    @Override void maj(double dt) {
+        p.apparitions(dt);
+        if (!chacunPourSoi() && p.suivi.actif) Progres.auMoins("duo.tenu", (int) p.temps);
+    }
     @Override boolean collectif() { return true; }
     @Override boolean train() { return true; }
     @Override double renfort() { return 2; }

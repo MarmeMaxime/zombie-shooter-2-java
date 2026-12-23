@@ -6,7 +6,8 @@ import java.util.*;
 /** Tout ce que le joueur a accompli : ses compteurs, ses crânes, ses succès et ses défis (gardés dans la sauvegarde). */
 final class Progres {
     /** Les messages à montrer en haut de l'écran, l'un après l'autre. */
-    static final Queue<String> ANNONCES = new ArrayDeque<>();
+    static final Deque<String> ANNONCES = new ArrayDeque<>();
+    static boolean presse;                 // la première n'attend pas que celle à l'écran ait fini
 
     /* ---------- Compteurs, pour tout le monde ou pour un perso ---------- */
     static String cle(Perso p, String quoi) { return "perso." + p.name().toLowerCase() + "." + quoi; }
@@ -48,16 +49,18 @@ final class Progres {
 
     /* ---------- Récompenses ---------- */
     static void annoncer(String texte) { ANNONCES.add(texte); }
+    /** Tout de suite, devant les autres. */
+    static void annoncerVite(String texte) { ANNONCES.addFirst(texte); presse = true; }
 
     /** Donne les succès mérités ; rend leurs noms. */
     static List<String> verifierSucces() {
         List<String> noms = new ArrayList<>();
         Set<String> obtenus = liste("succes");
-        for (Succes s : Succes.LISTE) {
+        for (Succes s : Succes.visibles()) {
             if (obtenus.contains(s.id()) || s.valeur().getAsInt() < s.objectif()) continue;
             ajouter("succes", s.id());
             plus("cranes", s.recompense());
-            annoncer("🏆 Succès débloqué : " + s.nom() + " · +" + s.recompense() + " 💀 · titre « " + s.titre() + " »");
+            annoncer("🏆 Succès débloqué : " + s.nom() + s.gain() + " · titre « " + s.titre() + " »");
             noms.add(s.nom());
         }
         if (!noms.isEmpty()) Sauvegarde.sauver();

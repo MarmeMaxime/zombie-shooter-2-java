@@ -85,8 +85,10 @@ class Options extends EcranListe {
         ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Commande.toutParDefaut(); });
 
         y = touches(ui, "TOUCHES À DEUX", CommandeDuo.values(), x, y, l, haut);
-        y = touches(ui, "TOUCHES DE LA BOXE EN SOLO", CommandeBoxe.famille(true), x, y, l, haut);
-        y = touches(ui, "TOUCHES DE LA BOXE À DEUX", CommandeBoxe.famille(false), x, y, l, haut);
+        if (BoxeADeux.possible()) {
+            y = touches(ui, "TOUCHES DE LA BOXE EN SOLO", CommandeBoxe.famille(true), x, y, l, haut);
+            y = touches(ui, "TOUCHES DE LA BOXE À DEUX", CommandeBoxe.famille(false), x, y, l, haut);
+        }
 
         // (une langue pas encore apprise n'apparaît pas du tout : c'est une surprise)
         sousTitre(ui, "LANGUE", y += 60);

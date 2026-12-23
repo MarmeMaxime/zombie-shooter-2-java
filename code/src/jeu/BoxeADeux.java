@@ -6,54 +6,89 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/** La boxe sur le ring de Gégé, à deux ou en solo contre un Bot : les règles sont dans Combat, ici les manches, ce qu'on voit et ce qu'on entend. */
-final class BoxeADeux extends Duo implements Combat.Suites {
+/** La boxe sur le ring de Gégé, à deux ou en solo contre un Bot : les règles sont dans Combat, ici les manches, ce qu'on voit et ce qu'on entend. Le championnat et la leçon s'en servent aussi. */
+class BoxeADeux extends Duo implements Combat.Suites {
     static final int POUR_GAGNER = 2;
     static final String[] SOLO = { "TOI", "BOT" };
-    private static final double ECH = 2.25, SOL = Ring.SOL, ECART = 50, ANNONCE = 1.5, APRES = 2.8;
-    private enum Phase { ANNONCE, COMBAT, APRES, FINI }
+    static final double ECH = 2.25, ECART = 50;
+    private static final double SOL = Ring.SOL, ANNONCE = 1.5, APRES = 2.8;
+    private enum Phase { ENTREE, ANNONCE, COMBAT, APRES, FINI }
 
-    private final Bot bot;                 // celui d'en face, ou null à deux
-    private final int[] victoires;         // les combats gagnés, tant qu'on enchaîne les revanches
+    private final Parfait parfait = new Parfait();
+    private final Combat.Adversaire bot;   // celui d'en face, ou null à deux
+    final List<Pugiliste> coins;           // qui boxe, de chaque côté
+    final int[] victoires;                 // les combats gagnés, tant qu'on enchaîne les revanches
     final int[] manches = new int[2];
     private final int[] coups = new int[2], esquives = new int[2], contres = new int[2];
     private final Regle regle = new Regle() { @Override boolean toutSeule() { return true; } @Override String hud() { return ""; } };
     private final double[] axeAvant = new double[2];
     private final boolean[] tirAvant = new boolean[2];
-    private Ring ring;
-    private Combat combat;
+    Ring ring;
+    Combat combat;
     private Phase phase = Phase.ANNONCE;
     private int numero = 1;
     private double t, age, arret, choc;
+    boolean propre = true;                 // aucune triche depuis le début
+    private Combat.Coup dernier;           // le dernier coup du premier boxeur à avoir porté
     private int cogneur;                   // celui qui vient de placer son uppercut
 
-    BoxeADeux(List<Perso> equipe) { this(equipe, new int[2], false, null); }
-    private BoxeADeux(List<Perso> equipe, int[] victoires, boolean hardcore, Bot bot) { super(equipe, hardcore, false); this.victoires = victoires; this.bot = bot; }
-    static BoxeADeux solo(List<Perso> equipe, boolean hardcore) { return new BoxeADeux(equipe, new int[2], hardcore, new Bot(hardcore, new java.util.Random())); }
+    BoxeADeux(List<Pugiliste> coins) { this(coins, new int[2], false, null); }
+    BoxeADeux(List<Pugiliste> coins, int[] victoires, boolean hardcore, Combat.Adversaire bot) { super(Pugiliste.persos(coins), hardcore, false); this.coins = List.copyOf(coins); this.victoires = victoires; this.bot = bot; }
+    static BoxeADeux solo(List<Pugiliste> coins, boolean hardcore) { return new BoxeADeux(coins, new int[2], hardcore, coins.get(1).bot(hardcore)); }
     boolean solo() { return bot != null; }
+    /** Celui qui tient le côté gauche quand personne ne joue, ou null. */
+    Combat.Adversaire aGauche() { return null; }
+    boolean spectateur() { return aGauche() != null; }
+    /** Un vrai combat, avec ses manches ; sinon, on apprend. */
+    boolean enMatch() { return true; }
+    /** Ses beaux gestes comptent-ils pour les succès ? */
+    boolean compte() { return true; }
+    /** Combien de temps on regarde celui qui est tombé. */
+    double apres() { return APRES; }
+    /** Une manche va commencer. */
+    void mancheCommence(int numero) { }
+    /* Ce qui se passe avant la première manche, quand il y a quelque chose. */
+    boolean entree() { return false; }
+    /** Rend true quand le combat peut commencer. */
+    boolean entre(double dt) { return true; }
+    boolean present(int i) { return true; }
+    /** De combien il s'approche du milieu. */
+    double decalage(int i) { return 0; }
+    /** Ce qu'il porte en plus ; (x, y) : le coin de sa toile. */
+    void parer(Graphics2D g, int i, double x, double y) { }
+    void decorer(Graphics2D g) { }
+    /** Le vainqueur vient d'être connu. */
+    void combatFini() { if (vainqueur() == 0 && dernier == Combat.Coup.UPPERCUT) compter("boxe.uppercuts", false); }
+    /** Pour les succès : contre un bot seulement, et sans triche. « record » : c'est le plus grand nombre qui compte. */
+    private void compter(String quoi, boolean record) {
+        if (!solo() || !enMatch() || !compte() || !propre) return;
+        if (record) Progres.auMoins(quoi, esquives[0]); else Progres.plus(quoi, 1);
+        Progres.verifierSucces();
+    }
     /** Comment s'appelle ce côté du ring. */
     String nom(int i) { return solo() ? SOLO[i] : "JOUEUR " + (i + 1); }
 
-    /** Ceux du camp qui savent boxer : il leur faut leurs images. */
-    private static List<Perso> camp() { return java.util.Arrays.stream(Perso.values()).filter(q -> Campagne.debloque(q) && BoxeADeux.class.getResource("/persos/" + q.name().toLowerCase() + "/boxe/garde1.png") != null).toList(); }
-    static boolean possible() { return !camp().isEmpty(); }
+    /** La boxe s'ouvre en réussissant « Le Ring » ; avant, rien dans le jeu n'en parle. */
+    static boolean possible() { return Campagne.reussie("c2m4"); }
     private static String cle(boolean solo) { return solo ? "boxe.solo" : "boxe.persos"; }
     /** Les deux boxeurs choisis, gardés d'une fois sur l'autre. */
-    static List<Perso> boxeurs(boolean solo) {
-        List<Perso> camp = camp(), l = new java.util.ArrayList<>();
-        for (String n : Sauvegarde.lire(cle(solo), "").split(",")) for (Perso q : camp) if (q.name().equals(n) && l.size() < 2) l.add(q);
+    static List<Pugiliste> boxeurs(boolean solo) { return boxeurs(cle(solo), Pugiliste.disponibles()); }
+    static List<Pugiliste> boxeurs(String cle, List<Pugiliste> camp) {
+        List<Pugiliste> l = new java.util.ArrayList<>();
+        for (String n : Sauvegarde.lire(cle, "").split(",")) for (Pugiliste q : camp) if (q.name().equals(n) && l.size() < 2) l.add(q);
         while (l.size() < 2) l.add(camp.getFirst());
         return l;
     }
-    static boolean choix() { return camp().size() > 1; }
-    static void choisir(boolean solo, int joueur, int sens) {
-        List<Perso> camp = camp(), l = boxeurs(solo);
+    static boolean choix() { return Pugiliste.disponibles().size() > 1; }
+    static void choisir(boolean solo, int joueur, int sens) { choisir(cle(solo), Pugiliste.disponibles(), joueur, sens); }
+    static void choisir(String cle, List<Pugiliste> camp, int joueur, int sens) {
+        List<Pugiliste> l = boxeurs(cle, camp);
         l.set(joueur, camp.get(Math.floorMod(camp.indexOf(l.get(joueur)) + sens, camp.size())));
-        Sauvegarde.ecrire(cle(solo), l.get(0).name() + "," + l.get(1).name());
+        Sauvegarde.ecrire(cle, l.get(0).name() + "," + l.get(1).name());
     }
 
-    @Override BoxeADeux nouveau() { return new BoxeADeux(equipe, victoires, hardcore, solo() ? new Bot(hardcore, new java.util.Random()) : null); }
-    @Override Duo avec(boolean hardcore) { return solo() ? solo(equipe, hardcore) : nouveau(); }
+    @Override BoxeADeux nouveau() { return new BoxeADeux(coins, victoires, hardcore, solo() ? coins.get(1).bot(hardcore) : null); }
+    @Override Duo avec(boolean hardcore) { return solo() ? solo(coins, hardcore) : nouveau(); }
     @Override String musique() { return hardcore ? "hardcore" : "normal"; }
     @Override String decor() { return "arene"; }
     @Override Regle regle() { return regle; }
@@ -62,7 +97,10 @@ final class BoxeADeux extends Duo implements Combat.Suites {
     @Override boolean train() { return false; }
     @Override void garder() { }
     @Override String record() { return ""; }
-    @Override void demarrer() { p.suivi.actif = false; ring = new Ring(); manche(0, 0); }
+    @Override void demarrer() {
+        if (zombie(0) && remplace() && !Triche.actives()) { Progres.auMoins("boxe.zombie", 1); Progres.verifierSucces(); }
+        p.suivi.actif = false; ring = new Ring(); if (!entree()) { manche(0, 0); return; } combat = new Combat(this, 0, 0); passer(Phase.ENTREE); }
+    @Override BufferedImage tete(int i) { return coins.get(i).orateur().visage(false); }
 
     Combat combat() { return combat; }
     boolean enCombat() { return phase == Phase.COMBAT; }
@@ -78,6 +116,10 @@ final class BoxeADeux extends Duo implements Combat.Suites {
     private void manche(double jauge1, double jauge2) {
         combat = new Combat(this, jauge1, jauge2);
         if (bot != null) bot.oublier();
+        parfait.oublier();
+        if (spectateur()) aGauche().oublier();
+        if (!enMatch()) { passer(Phase.COMBAT); return; }
+        mancheCommence(numero);
         passer(Phase.ANNONCE);
         ring.mot("MANCHE " + numero, Monde.largeur / 2, 190, "#ffd060", 26, ANNONCE - 0.1);
     }
@@ -90,7 +132,7 @@ final class BoxeADeux extends Duo implements Combat.Suites {
     /** Un appui est un ordre ; la garde, elle, se tient (Joueur.bas). */
     @Override boolean commande(Joueur j, Commande c, boolean appui) {
         if (c == Commande.BAS) return false;
-        if (appui && phase == Phase.COMBAT) combat.ordonner(p.joueurs.indexOf(j), switch (c) {
+        if (appui && phase == Phase.COMBAT && !remplace() && !spectateur()) combat.ordonner(p.joueurs.indexOf(j), switch (c) {
             case HAUT -> Combat.Ordre.ESQUIVE; case TIR -> Combat.Ordre.RAPIDE; case VIE -> Combat.Ordre.LOURD; default -> Combat.Ordre.UPPERCUT; });
         return true;
     }
@@ -104,16 +146,26 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         combat.b[i].garde = j.bas || j.axe > 0.5;
     }
 
-    private int humains() { return solo() ? 1 : 2; }
+    /** La peau du zombie Boxeur : seulement sur le ring et sur le boxeur du joueur, en solo ; les menus et la fin ne la montrent pas. */
+    private boolean zombie(int i) { return i == 0 && Parfait.peau && solo() && (!spectateur() || remplace()); }
+    /** Celui dont l'uppercut a les effets ; le zombie cogne comme Brutus. */
+    private Pugiliste effets() { return zombie(cogneur) ? Pugiliste.BRUTUS : coins.get(cogneur); }
+
+    /** Le bot parfait tient les gants du joueur : en solo, jamais à l'entraînement. */
+    boolean remplace() { return Parfait.actif && solo() && enMatch(); }
+    private int humains() { return spectateur() ? 0 : solo() ? 1 : 2; }
 
     /* ---------- Le déroulement ---------- */
     @Override void maj(double dt) {
+        propre &= !Triche.actives();
+        majSousTitre(dt);
         t += dt;
         age += dt;
         choc = Math.max(0, choc - dt);
         for (int i = 0; i < humains(); i++) manette(i);
         ring.maj(dt);
         switch (phase) {
+            case ENTREE -> { if (entre(dt)) manche(0, 0); }
             case ANNONCE -> {
                 if (age < ANNONCE) return;
                 passer(Phase.COMBAT);
@@ -123,12 +175,13 @@ final class BoxeADeux extends Duo implements Combat.Suites {
             case COMBAT -> {
                 if ((arret -= dt) > 0) return;     // un gros coup fige tout un instant
                 if (bot != null) bot.jouer(combat, 1, dt);
+                if (remplace()) parfait.jouer(combat, 0, dt); else if (spectateur()) aGauche().jouer(combat, 0, dt);
                 combat.maj(dt);
                 if (combat.fini) finManche();
             }
             case APRES -> {
                 combat.maj(dt);
-                if (age < APRES) return;
+                if (age < apres()) return;
                 if (vainqueur() < 0) { numero++; manche(combat.b[0].jauge, combat.b[1].jauge); return; }
                 victoires[vainqueur()]++;
                 passer(Phase.FINI);
@@ -140,6 +193,7 @@ final class BoxeADeux extends Duo implements Combat.Suites {
     private void finManche() {
         int v = combat.vainqueur();
         if (v >= 0) manches[v]++;
+        if (vainqueur() >= 0) combatFini();
         passer(Phase.APRES);
         Son.effet("cloche");
         Son.effet("foule");
@@ -160,6 +214,7 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         boolean gros = contre || c != Combat.Coup.RAPIDE;
         double x = visage(qui), y = SOL - 122;
         coups[1 - qui]++;
+        if (qui == 1) dernier = c;
         arret = Math.max(arret, c == Combat.Coup.UPPERCUT ? 0.12 : gros ? 0.07 : 0);
         Son.effet(gros ? "coupFort" : "coupPoing");
         Manette.vibrer(gros ? 1 : 0.5, 120);
@@ -168,7 +223,7 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         if (contre) { contres[1 - qui]++; ring.mot("CONTRE !", x, y - 40, "#ffd060", 16, 1); }
         ring.chauffer(gros ? 0.25 : 0.08);
         if (gros) p.secouer(c == Combat.Coup.UPPERCUT ? 4 : 2);
-        if (c == Combat.Coup.UPPERCUT) { choc = 0.5; cogneur = 1 - qui; if (equipe.get(cogneur) == Perso.MIRA) Son.effet(teto() ? "artifice" : "explosion"); if (equipe.get(cogneur) == Perso.LASSIE) Son.effet("foudreImpact"); if (!contre) ring.mot("UPPERCUT !", x, y - 40, "#ffb040", 16, 1); }
+        if (c == Combat.Coup.UPPERCUT) { choc = 0.5; cogneur = 1 - qui; if (effets() == Pugiliste.MIRA) Son.effet(teto() ? "artifice" : "explosion"); if (effets() == Pugiliste.LASSIE) Son.effet("foudreImpact"); if (!contre) ring.mot("UPPERCUT !", x, y - 40, "#ffb040", 16, 1); }
     }
     @Override public void bloque(int qui) {
         Son.effet("coupBloque");
@@ -180,32 +235,38 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         ring.chauffer(0.2);
     }
     @Override public void feinte(int qui) {
+        if (qui == 0) compter("boxe.feintes", false);
         Son.effet("esquive");
         ring.mot("FEINTE", visage(qui) + cote(qui) * 10, SOL - 150, "#b8b8c0", 11, 0.6);
     }
     @Override public void esquive(int qui, Combat.Coup c) {
         esquives[qui]++;
+        if (qui == 0) compter("boxe.esquives", true);
         ring.mot("ESQUIVÉ !", visage(qui) + cote(qui) * 40, SOL - 140, "#7aff9a", 14, 0.8);
         ring.chauffer(0.12);
     }
 
     /* ---------- Dessin ---------- */
-    private BufferedImage image(Combat.Boxeur q, Perso perso, Tenue tenue) {
-        boolean avant = q.etat == Combat.Etat.FRAPPE && q.age < q.coup.impact;
+    private static final double CHUTE = 0.3;     // le temps de tomber
+    private static final String ZOMBIE = "monstres/boxeur/boxe/";
+    private BufferedImage image(Combat.Boxeur q, String d) {
+        boolean avant = q.etat == Combat.Etat.FRAPPE && q.age < q.coup.impact, net = Images.existe(d + "bloc");   // net : un geste, une silhouette (sinon, celles du combat contre Gégé)
         String nom = switch (q.etat) {
             case FRAPPE -> switch (q.coup) {
                 case RAPIDE -> (q.droite ? "jab" : "direct") + (avant ? 1 : q.age < q.coup.impact + 0.1 ? 2 : 1);
-                case LOURD -> avant ? q.age < q.coup.impact - 0.08 ? "uppercut1" : "direct1" : q.age < q.coup.impact + 0.16 ? "direct2" : "direct1";
-                case UPPERCUT -> avant ? q.age < q.coup.impact - 0.08 ? "uppercut1" : "uppercut2" : "uppercut3";
+                case LOURD -> avant ? q.age < q.coup.impact - 0.08 ? net ? q.age < 0.2 ? "arme" : "arme2" : "uppercut1" : "direct1" : q.age < q.coup.impact + 0.16 ? "direct2" : net ? "retour" : "direct1";
+                case UPPERCUT -> avant ? q.age < q.coup.impact - 0.08 ? net ? "accroupi" : "uppercut1" : "uppercut2" : net && q.age > q.coup.impact + 0.2 ? "retombe" : "uppercut3";
             };
-            case GARDE -> "esquive2";
-            case ESQUIVE -> q.age < 0.05 ? "esquive1" : "esquive2";
-            case DECOUVERT, OUVERT, SONNE -> "touche";
-            case KO -> "ko";
+            case GARDE -> net ? "bloc" : "esquive2";
+            case ESQUIVE -> net ? "penche" : q.age < 0.05 ? "esquive1" : "esquive2";
+            case DECOUVERT -> net ? "redresse" : "touche";
+            case OUVERT -> net ? "etourdi" : "touche";
+            case SONNE -> "touche";
+            case KO -> !net || q.age > CHUTE ? "ko" : q.age < CHUTE * 0.4 ? "chute1" : "chute2";
             case VICTOIRE -> "victoire";
             case REPOS -> "garde" + (1 + (int) (t * 6) % 4);
         };
-        return Images.une(dossier(perso, tenue) + nom);
+        return Images.une(d + nom);
     }
     /** Un boxeur dans la tenue qu'il porte, sur sa toile de 80 sur 80 : filtre et armure qui brille compris. */
     static void habille(Graphics2D g, Tenue tenue, BufferedImage img, boolean debout, double x, double y, double l, double h, double t) {
@@ -220,17 +281,13 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         if (celeste) Tenue.etoiles(g, f, 0, 0, l, 0, t);
         g.setTransform(droit);
     }
-    static BufferedImage enGarde(Perso perso) { return Images.une(dossier(perso, Tenue.portee(perso)) + "garde1"); }
-    /** Ses images de boxe ; une tenue qui n'en a pas laisse la place à la tenue d'origine. */
-    private static String dossier(Perso perso, Tenue tenue) {
-        String d = Tenue.dossier(perso, tenue) + "boxe/";
-        return Images.existe(d + "garde1") ? d : Tenue.dossier(perso, null) + "boxe/";
-    }
+    /** Sa garde, dans un menu. */
+    static void enGarde(Graphics2D g, Pugiliste q, double x, double y, double cote, double t) { habille(g, q.tenue(), Images.une(q.dossier() + "garde1"), true, x, y, cote, cote, t); }
     /** De combien il s'avance (ou recule, en négatif) vers l'autre. */
     private static double elan(Combat.Boxeur q) {
         return switch (q.etat) {
             case FRAPPE -> {
-                double recul = q.coup == Combat.Coup.RAPIDE ? -5 : q.coup == Combat.Coup.LOURD ? -20 : -12, prepare = q.coup.impact - 0.08;
+                double recul = q.coup == Combat.Coup.RAPIDE ? -5 : q.coup == Combat.Coup.LOURD ? -4 : -8, prepare = q.coup.impact - 0.08;
                 if (q.age < prepare) yield recul * Math.sin(Math.PI / 2 * q.age / prepare);
                 if (q.age < q.coup.impact) yield recul + (16 - recul) * (q.age - prepare) / 0.08;
                 yield 16 * Math.max(0, 1 - (q.age - q.coup.impact) / 0.25);
@@ -238,19 +295,20 @@ final class BoxeADeux extends Duo implements Combat.Suites {
             case ESQUIVE -> -46 * Math.sin(Math.PI / 2 * Math.min(1, q.age / 0.09));
             case DECOUVERT -> -46 * (1 - q.avance());
             case SONNE -> -20 * (1 - q.avance());
-            case OUVERT -> 14;
-            case KO -> -22;
+            case OUVERT -> 14 + 5 * Math.sin(q.age * 11);             // il vacille
+            case KO -> -22 * Math.min(1, q.age / CHUTE);
             default -> 0;
         };
     }
-    /** Il plonge sous le coup, ou se tasse derrière ses poings. */
+    /** Il se penche en arrière, hors du coup. */
     private static double baisse(Combat.Boxeur q) {
-        return q.etat == Combat.Etat.ESQUIVE ? 14 * Math.sin(Math.PI / 2 * Math.min(1, q.age / 0.09)) : q.etat == Combat.Etat.DECOUVERT ? 14 * (1 - q.avance()) : 0;
+        return q.etat == Combat.Etat.ESQUIVE ? 4 * Math.sin(Math.PI / 2 * Math.min(1, q.age / 0.09)) : q.etat == Combat.Etat.DECOUVERT ? 4 * (1 - q.avance()) : 0;
     }
     /** Le second est le premier dans un miroir : ses effets aussi. */
     private void boxeur(Graphics2D g, int i) {
+        if (!present(i)) return;
         Combat.Boxeur q = combat.b[i];
-        double cx = Monde.largeur / 2, x = cx - ECART + elan(q), bas = baisse(q);
+        double cx = Monde.largeur / 2, x = cx - ECART + elan(q) + decalage(i), bas = baisse(q);
         AffineTransform droit = g.getTransform();
         if (i == 1) { g.translate(2 * cx, 0); g.scale(-1, 1); }
         g.setColor(new java.awt.Color(Integer.parseInt(COULEURS[i].substring(1), 16) | 0x99000000, true));
@@ -261,8 +319,11 @@ final class BoxeADeux extends Duo implements Combat.Suites {
             alpha(g, 0.8 * (1 - h / 90)); pave(g, x - 42 + k * 13, SOL - h, 4, 12, k % 2 == 0 ? "#ffd060" : "#ff8a2a");
         }
         alpha(g, 1);
-        Tenue tenue = Tenue.portee(equipe.get(i));
-        habille(g, tenue, image(q, equipe.get(i), tenue), q.etat != Combat.Etat.KO, Math.round(x - 29 * ECH), Math.round(SOL - 71 * ECH + bas), 80 * ECH, 80 * ECH - bas, t);
+        BufferedImage img = image(q, zombie(i) ? ZOMBIE : coins.get(i).dossier());
+        double tx = Math.round(x - 29 * ECH), ty = Math.round(SOL - 71 * ECH + bas);
+        habille(g, zombie(i) ? null : coins.get(i).tenue(), img, q.etat != Combat.Etat.KO, tx, ty, 80 * ECH, 80 * ECH - bas, t);
+        if (coins.get(i) == Pugiliste.SERGENT && !zombie(i)) cigare(g, q, img, tx, ty);
+        parer(g, i, tx, ty);
         if (q.etat == Combat.Etat.GARDE) {   // la garde se voit de loin
             double use = 1 - q.souffle;                                  // elle rougit en s'usant
             g.setColor(new java.awt.Color((int) (150 + 105 * use), (int) (215 - 135 * use), (int) (255 - 185 * use), 170));
@@ -270,8 +331,8 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         }
         g.setTransform(droit);
         double vrai = i == 0 ? x : 2 * cx - x;
-        if (q.etat == Combat.Etat.OUVERT) ring.etoiles(g, vrai, SOL - 152);
-        else if (q.etat == Combat.Etat.KO) ring.etoiles(g, vrai + cote(i) * 45, SOL - 44);
+        if (q.etat == Combat.Etat.OUVERT) ring.etoiles(g, vrai - cote(i) * 12, SOL - 142);
+        else if (q.etat == Combat.Etat.KO && q.age > CHUTE) ring.etoiles(g, vrai + cote(i) * 45, SOL - 44);
         if (q.etat == Combat.Etat.FRAPPE && q.coup != Combat.Coup.RAPIDE && q.age < q.coup.impact)
             cerne(g, q.coup == Combat.Coup.LOURD ? "!" : "!!", vrai, SOL - 176, 26, 5, q.coup == Combat.Coup.LOURD ? "#ffd060" : "#ff4a3a", 0);
         else if (q.etat != Combat.Etat.KO && !solo()) {
@@ -366,9 +427,51 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         }
         alpha(g, 1);
     }
+    private static final java.util.Map<BufferedImage, double[]> BRAISES = new java.util.IdentityHashMap<>();
+    /** Le bout rouge du cigare sur cette image ; vide si un poing le cache. */
+    private static double[] braise(BufferedImage img) {
+        return BRAISES.computeIfAbsent(img, i -> {
+            for (int y = 0; y < i.getHeight(); y++) for (int x = 0; x < i.getWidth(); x++) if (i.getRGB(x, y) == 0xffff8a2a) return new double[] { x + 0.5, y + 1 };
+            return new double[0];
+        });
+    }
+    /** Le cigare du Sergent : il rougeoie quand l'uppercut se charge, et ne tombe qu'à la chute. */
+    private void cigare(Graphics2D g, Combat.Boxeur q, BufferedImage img, double tx, double ty) {
+        double[] b = braise(img);
+        if (b.length > 0 && q.etat == Combat.Etat.FRAPPE && q.coup == Combat.Coup.UPPERCUT && q.age < q.coup.impact) {
+            double u = q.age / q.coup.impact, x = tx + b[0] * ECH, y = ty + b[1] * ECH;
+            alpha(g, Confort.doux(0.25 + 0.35 * u)); couleur(g, "#ff4a1a"); ovale(g, x, y, 5 + 13 * u, 5 + 13 * u);
+            alpha(g, 1); couleur(g, "#ffb040"); ovale(g, x, y, 2 + 4 * u, 2 + 4 * u);
+        }
+        if (q.etat != Combat.Etat.KO) return;
+        double vol = Math.min(q.age, 0.62), x = tx + 40 * ECH + 90 * vol, y = Math.min(SOL + 6, ty + 20 * ECH - 150 * vol + 460 * vol * vol);
+        AffineTransform avant = g.getTransform();
+        g.translate(x, y);
+        g.rotate(vol * 4 * Math.PI / 0.62);
+        rect(g, -9, -3, 18, 6, "#050403"); rect(g, -8, -2, 13, 4, "#8a5630"); rect(g, 5, -2, 3, 4, "#ff8a2a");
+        g.setTransform(avant);
+        if (q.age > 0.62) for (int k = 0; k < 4; k++) { double h = (t * 14 + k * 7) % 28; alpha(g, 0.7 * (1 - h / 28)); rect(g, x + 6 + 2 * Math.sin(h / 4 + k), y - 5 - h, 2, 4, "#dcdcdc"); }
+        alpha(g, 1);
+    }
+    /** L'uppercut du Sergent : un nuage de cigare et une pluie de braises. La fumée reste claire : on voit toujours les deux boxeurs. */
+    private void braises(Graphics2D g) {
+        double q = 1 - choc / 0.5, x = visage(1 - cogneur) - cote(1 - cogneur) * 10, y = SOL - 142;
+        java.util.Random r = new java.util.Random(5);
+        for (int k = 0; k < 12; k++) {
+            double a = r.nextDouble() * 2 * Math.PI, loin = 18 + 50 * q, l = 12 + 15 * q;
+            alpha(g, 0.55 * (1 - q)); couleur(g, k % 2 == 0 ? "#e6e2da" : "#a8a49c");
+            ovale(g, x + Math.cos(a) * loin, y + Math.sin(a) * loin * 0.8 - 26 * q, l, l);
+        }
+        alpha(g, Confort.doux(Math.max(0, 0.8 * (1 - q * 3)))); couleur(g, "#ff8a2a"); ovale(g, x, y, 14 + 26 * q, 14 + 26 * q);
+        for (int k = 0; k < 26; k++) {                                 // elles sautent, puis retombent en s'éteignant
+            double a = -Math.PI * r.nextDouble(), v = 45 + 85 * r.nextDouble(), c = 2 + 3 * (1 - q);
+            alpha(g, 1 - q * q); pave(g, x + Math.cos(a) * v * q, y + Math.sin(a) * v * q + 120 * q * q, c, c, q > 0.7 ? "#a83a1a" : k % 3 == 0 ? "#ffe14d" : k % 3 == 1 ? "#ff8a2a" : "#ff4a1a");
+        }
+        alpha(g, 1);
+    }
     @Override void dessinerDessus(Graphics2D g) {
         ring.derriere(g);
-        if (choc > 0 && equipe.get(cogneur) == Perso.BRUTUS) {   // l'uppercut de Brutus : le sol en tremble
+        if (choc > 0 && effets() == Pugiliste.BRUTUS) {   // l'uppercut de Brutus : le sol en tremble
             double r = (0.5 - choc) * 420;
             for (int k = 0; k < 2; k++) { alpha(g, Confort.doux(choc * 1.6)); trait(g, 4); g.setColor(java.awt.Color.WHITE); g.draw(forme(Monde.largeur / 2, SOL + 2, Math.max(4, r - k * 34), Math.max(1, (r - k * 34) * 0.16))); }
             alpha(g, 1);
@@ -376,13 +479,18 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         int devant = combat.b[1].etat == Combat.Etat.FRAPPE && combat.b[0].etat != Combat.Etat.FRAPPE ? 1 : 0;   // celui qui frappe passe devant
         boxeur(g, 1 - devant);
         boxeur(g, devant);
-        if (choc > 0 && equipe.get(cogneur) == Perso.SOLDAT) eclair(g);
-        if (choc > 0 && equipe.get(cogneur) == Perso.MIRA) boum(g);
-        if (choc > 0 && equipe.get(cogneur) == Perso.LASSIE) etincelles(g);
+        if (choc > 0 && effets() == Pugiliste.SOLDAT) eclair(g);
+        if (choc > 0 && effets() == Pugiliste.MIRA) boum(g);
+        if (choc > 0 && effets() == Pugiliste.LASSIE) etincelles(g);
+        if (choc > 0 && effets() == Pugiliste.SERGENT) braises(g);
         ring.devant(g);
+        decorer(g);
         ring.eclats(g);
         ring.mots(g);
+        if (phase == Phase.ENTREE) return;
         for (int i = 0; i < 2; i++) jauges(g, i);
+        if (!enMatch()) return;
+        if (solo() && !spectateur() && phase == Phase.ANNONCE) Championnat.ceintures(g, 26 + largeur(g, nom(0), police(12, true, 0)), 113, 38, false);   // à côté de son nom
         cerne(g, manches[0] + " - " + manches[1], Monde.largeur / 2, 134, 20, 4, "#ffffff", 0);
         if (phase == Phase.ANNONCE || phase == Phase.COMBAT && numero == 1 && age < 9) for (int i = 0; i < humains(); i++) touches(g, i, phase == Phase.ANNONCE ? 1 : Math.min(1, (9 - age) / 1.5));
     }
@@ -396,7 +504,7 @@ final class BoxeADeux extends Duo implements Combat.Suites {
         rect(g, i == 0 ? x2 : x2 + l2 * (1 - part), y + 20, l2 * part, 4, pret && (int) (t * 6) % 2 == 1 ? "#fff0a0" : "#ff8a2a");
         teinte(g, 0, 0.6); rect(g, x2 - 2, y + 27, l2 + 4, 7);           // ce qu'il reste de sa garde
         rect(g, i == 0 ? x2 : x2 + l2 * (1 - q.souffle), y + 29, l2 * Math.max(0, q.souffle), 3, q.souffle < 0.35 && (int) (t * 8) % 2 == 1 ? "#ff6a5a" : "#7ac8ff");
-        if (pret) cerne(g, solo() && i == 1 ? "★ UPPERCUT" : "★ UPPERCUT (" + touche(i, Commande.POUVOIR, solo()) + ")", i == 0 ? x : x + l, y + 47, 11, 3, "#ffd060", i == 0 ? -1 : 1);
+        if (pret) cerne(g, solo() && i == 1 || spectateur() ? "★ UPPERCUT" : "★ UPPERCUT (" + touche(i, Commande.POUVOIR, solo()) + ")", i == 0 ? x : x + l, y + 47, 11, 3, "#ffd060", i == 0 ? -1 : 1);
     }
     /** Ses touches, de son côté, au début. */
     private void touches(Graphics2D g, int i, double a) {

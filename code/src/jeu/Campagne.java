@@ -48,7 +48,7 @@ final class Campagne {
     /** Note la réussite d'une mission ; rend les records battus. */
     static List<String> gagner(Mission m, int soins) {
         String id = m.id(), mode = m.hardcore ? "hardcore" : "normal";
-        boolean avant = Caisse.cafeOuvert();
+        boolean avant = Caisse.cafeOuvert(), boxe = BoxeADeux.possible();
         Progres.auMoins("campagne." + id + "." + mode, 1);
         if (m.cafe && m.p.suivi.actif) Progres.auMoins("campagne." + id + ".cafe", 1);
         if (m.p.viesPerdues == 0) Progres.auMoins("campagne.parfaite." + id, 1);
@@ -57,6 +57,7 @@ final class Campagne {
         List<String> battus = m.p.suivi.actif ? record(m, mode) : List.of();
         Sauvegarde.sauver();
         if (!avant && Caisse.cafeOuvert()) Progres.annoncer("☕ Le café est arrivé : Monsieur Andrée ouvre sa réserve, dans la boutique !");
+        if (!boxe && BoxeADeux.possible()) Progres.annoncer("🥊 Gégé te prête son ring : le mode Boxe est ouvert !");
         return battus;
     }
     static String cleRecord(String id, Perso p, String mode, String quoi) { return "campagne.record." + id + (p == null ? "" : "." + p.name().toLowerCase()) + "." + mode + "." + quoi; }

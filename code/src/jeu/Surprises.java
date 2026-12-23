@@ -131,7 +131,11 @@ final class Surprises {
         // Resté sur les rails : une vie en moins, une seule par train, et il est jeté sur le côté
         if (x0 < Joueur.X + 46 && x1 > Joueur.X + 18) for (Joueur j : p.joueurs) {
             double pieds = pieds(j);
-            if (pieds > voie - 20 && pieds < voie + 24 && touches.add(j)) { p.secouer(3); p.perdreVie(j); }
+            if (pieds > voie - 20 && pieds < voie + 24 && touches.add(j)) {
+                p.secouer(3);
+                if (p.scenario == null) p.suivi.compter("renverse", 1);
+                p.perdreVie(j);
+            }
             if (surLaVoie(pieds)) j.y = Monde.borner(j.y + (pieds < voie + 2 ? -420 : 420) * dt, Monde.Y_MIN, Monde.Y_MAX);
         }
         for (Monstre z : List.copyOf(p.monstres)) {

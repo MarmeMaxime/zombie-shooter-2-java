@@ -25,11 +25,13 @@ final class Andree {
     private int syllabes, dites;
 
     static List<String> liste(String nom) { return TEXTES.get(nom); }
-    /** Ce qu'il peut dire en ce moment : les phrases sur un monstre attendent qu'on l'ait croisé. */
+    /** Ce qu'il peut dire en ce moment : les phrases sur un monstre ou un boxeur attendent qu'on l'ait croisé. */
     private static List<String> repertoire(String nom) {
         List<String> l = new ArrayList<>(TEXTES.get(nom));
         if (nom.equals("protips") || nom.equals("cafe")) for (Perso p : Perso.values()) l.addAll(TEXTES.getOrDefault(nom + "." + p.name().toLowerCase(), List.of()));
         if (nom.equals("protips")) for (String m : Progres.liste("bestiaire")) l.addAll(TEXTES.getOrDefault("protips.monstre." + m, List.of()));
+        if (nom.equals("protips") && BoxeADeux.possible()) l.addAll(TEXTES.get("protips.boxe"));
+        if (nom.equals("protips") && CombatSergent.rencontre()) l.addAll(TEXTES.get("protips.boxe.sergent"));
         return l;
     }
     /** Pioche sans se répéter avant la fin de la liste ; l'accueil d'abord. */

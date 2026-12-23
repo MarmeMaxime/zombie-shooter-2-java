@@ -5,12 +5,18 @@ package jeu;
  *  La garde s'use : vide, elle casse et on reste ouvert. Et un lourd s'annule à son début, en se gardant : c'est la feinte. */
 final class Combat {
     enum Etat { REPOS, GARDE, FRAPPE, ESQUIVE, DECOUVERT, OUVERT, SONNE, KO, VICTOIRE }
-    /** « impact » : du début visible du coup au contact. Tout le reste s'y accorde : c'est le temps qu'on a pour répondre. */
+    /** « impact » : du début visible du coup au contact. Tout le reste s'y accorde : c'est le temps qu'on a pour répondre. « puni » : ses dégâts sur un adversaire ouvert. */
     enum Coup {
-        RAPIDE(0.30, 0.48, 7, 12, 0.28), LOURD(0.55, 0.85, 15, 20, 0.45), UPPERCUT(0.70, 1.10, 30, 0, 0.70);
+        RAPIDE(0.30, 0.48, 7, 14, 12, 0.28), LOURD(0.55, 0.85, 15, 30, 20, 0.45), UPPERCUT(0.50, 0.90, 30, 45, 0, 0.70);
         final double impact, duree, gain, sonne;
-        final int degats;
-        Coup(double impact, double duree, int degats, double gain, double sonne) { this.impact = impact; this.duree = duree; this.degats = degats; this.gain = gain; this.sonne = sonne; }
+        final int degats, puni;
+        Coup(double impact, double duree, int degats, int puni, double gain, double sonne) { this.impact = impact; this.duree = duree; this.degats = degats; this.puni = puni; this.gain = gain; this.sonne = sonne; }
+    }
+    /** Celui qui tient un côté à la place de quelqu'un : un bot, un mannequin. À appeler juste avant maj. */
+    interface Adversaire {
+        void jouer(Combat c, int i, double dt);
+        /** Une nouvelle manche. */
+        void oublier();
     }
     enum Ordre { RAPIDE, LOURD, UPPERCUT, ESQUIVE }
     private enum Issue { TOUCHE, BLOQUE, ESQUIVE }
@@ -24,8 +30,8 @@ final class Combat {
         void feinte(int qui);
     }
     static final double PV = 100, JAUGE = 100;
-    /** Évité pendant ESQUIVE ; ratée, on reste DECOUVERT ; réussie, l'autre reste OUVERT. MEMOIRE : un ordre donné un peu trop tôt n'est pas perdu. */
-    static final double ESQUIVE = 0.34, DECOUVERT = 0.35, OUVERT = 0.75, PAR_ESQUIVE = 18, ENCAISSE = 6, FREIN = 0.12, MEMOIRE = 0.18;
+    /** Évité pendant ESQUIVE ; ratée, on reste DECOUVERT ; réussie, l'autre reste OUVERT ; une garde cassée laisse un peu plus longtemps (CASSE) : juste de quoi placer l'uppercut. MEMOIRE : un ordre donné un peu trop tôt n'est pas perdu. */
+    static final double ESQUIVE = 0.34, DECOUVERT = 0.35, OUVERT = 0.75, CASSE = 0.95, PAR_ESQUIVE = 18, ENCAISSE = 6, FREIN = 0.12, MEMOIRE = 0.18;
 
     /** La garde, de 1 à 0 : ce qu'elle perd par seconde et par coup bloqué, ce qu'elle regagne poings baissés (par seconde) et en touchant. FEINTE : jusqu'à quand un lourd s'annule. */
     static final double TENIR = 0.22, BLOQUER = 0.2, SOUFFLER = 0.3, TOUCHER = 0.1, FEINTE = 0.3;
@@ -83,12 +89,13 @@ final class Combat {
             case ESQUIVE -> {
                 autre.reussie = true;
                 autre.jauge = Math.min(JAUGE, autre.jauge + PAR_ESQUIVE);
+                if (c == Coup.UPPERCUT) q.jauge = JAUGE / 2;       // dans le vide, il n'en perd que la moitié
                 if (q.etat == Etat.FRAPPE) q.changer(Etat.OUVERT, OUVERT);
                 suites.esquive(1 - i, c);
             }
             case BLOQUE -> { autre.souffle -= BLOQUER; q.duree += FREIN; suites.bloque(1 - i); }
             case TOUCHE -> {
-                int degats = c.degats * (contre ? 2 : 1);
+                int degats = contre ? c.puni : c.degats;
                 autre.pv = Math.max(0, autre.pv - degats);
                 autre.jauge = Math.min(JAUGE, autre.jauge + ENCAISSE);
                 q.jauge = Math.min(JAUGE, q.jauge + c.gain);
@@ -103,7 +110,7 @@ final class Combat {
         Boxeur q = b[i];
         q.souffle = Math.min(1, q.souffle + (q.etat == Etat.GARDE ? -TENIR : SOUFFLER) * dt);
         if (q.souffle > 0 || q.etat != Etat.GARDE) return;
-        q.changer(Etat.OUVERT, OUVERT);
+        q.changer(Etat.OUVERT, CASSE);
         q.souffle = 0.4;                   // de quoi se couvrir un peu en se reprenant
         q.attente = null;
         suites.casse(i);

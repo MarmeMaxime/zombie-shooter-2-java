@@ -64,6 +64,7 @@ final class Relais extends Scenario {
         if (rang + 1 >= equipe.size()) return false;
         Perso suivant = equipe.get(++rang);
         repit = REPIT;
+        if (p.suivi.actif && equipe.size() == 4 && rang == 3) Progres.auMoins("relais.dernier", 1);
         p.vies = 1;
         p.joueur.releve(suivant);
         p.suivi.releve(suivant);

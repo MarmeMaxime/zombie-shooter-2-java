@@ -125,6 +125,32 @@ record Succes(String id, String nom, String description, String titre, String co
             "Un vrai ballet. Le gorille a moins aimé.", 200, 5, "", false, () -> Progres.compte("campagne.exploit.esquivesParfaites")),
         new Succes("terminus_sans_soin", "Hôpital fermé", "Réussir « Terminus » sans qu'un Infirmier ne soigne personne", "Chef de service",
             "Tous les Infirmiers sont en grève. Illimitée.", 250, 1, "", false, () -> Progres.compte("campagne.exploit.terminusSansSoin")),
+        new Succes("diplome_ring", "Diplômé du ring", "Finir l'entraînement", "Gants neufs",
+            "Tu sais tout. En théorie.", 50, 1, "", false, () -> Progres.compte("boxe.diplome")),
+        new Succes("du_vent", "Du vent", "Réussir 10 esquives dans un même combat", "Courant d'air",
+            "Il a surtout boxé la météo.", 150, 10, "", false, () -> Progres.compte("boxe.esquives")),
+        new Succes("bluffeur", "Bluffeur", "Réussir 25 feintes", "Joueur de poker",
+            "Le coup le plus fort est celui qui n'arrive pas.", 100, 25, "", false, () -> Progres.compte("boxe.feintes")),
+        new Succes("service_apres_vente", "Service après-vente", "Finir 10 combats d'un uppercut", "Ascenseur",
+            "Dernier étage. Tout le monde descend.", 200, 10, "", false, () -> Progres.compte("boxe.uppercuts")),
+        new Succes("ceinture", "La ceinture", "Gagner le championnat en hardcore", "Tenant du titre",
+            "Elle est un peu grande. Tu vas grandir.", 400, 1, "", false, () -> Championnat.ceinture(true) ? 1 : 0),
+        new Succes("insubordination", "Insubordination", "Battre le Sergent", "Chef du chef",
+            "Il dit qu'il a glissé.", 500, 1, "", false, () -> CombatSergent.battu() ? 1 : 0),
+        new Succes("zombie_boxeur", "La mort n'affaiblit pas", "Lancer un combat avec le bot parfait, dans la peau du zombie boxeur", "La mort n'affaiblit pas",
+            "", 0, 1, "", false, () -> Progres.compte("boxe.zombie")),
+        new Succes("coude_a_coude", "Coude à coude", "Finir un duel à moins de 50 points d'écart", "Mauvais perdant",
+            "Vous allez en reparler toute la soirée.", 0, 1, "", false, () -> Progres.compte("duel.serres")),
+        new Succes("sous_la_mer", "Sous la mer", "Finir un duel sous zéro", "Sous-marin",
+            "Il fallait quand même le faire.", 0, 1, "", false, () -> Progres.compte("duel.sousZero")),
+        new Succes("clavier_partage", "Clavier partagé", "Tenir 10 minutes en équipe", "Colocataire",
+            "Et vous êtes encore amis.", 0, 600, "s", false, () -> Math.max(Progres.compte("duo.tenu"), java.util.stream.Stream.of("normal", "hardcore", "cafe").mapToInt(r -> Duo.record(r, "temps")).max().getAsInt())),
+        new Succes("passage_temoin", "Passage de témoin", "Atteindre le dernier perso au Relais avec une équipe de quatre", "Dernier relayeur",
+            "Pas de pression. Mais il ne reste que toi.", 150, 1, "", false, () -> Progres.compte("relais.dernier")),
+        new Succes("a_la_chaine", "À la chaîne", "Vaincre les quatre boss à la chaîne", "Chasseur de primes",
+            "Suivant. Suivant. Suivant. Fini.", 400, 1, "", false, () -> BossALaChaine.reussi() ? 1 : 0),
+        new Succes("attention_marche", "Attention à la marche", "Se faire renverser 5 fois par le train fantôme", "Usager mécontent",
+            "Il klaxonne, pourtant.", 100, 5, "", false, () -> Progres.compte("renverse")),
         new Succes("vague_10", "Brise-lames", "Terminer la vague 10", "Brise-lames",
             "La mer est calme. Pour l'instant.", 200, 10, "", false, () -> Progres.compte("meilleureVague")),
         new Succes("baleine", "Baleine", "Ouvrir 500 caisses", "Baleine",
@@ -163,5 +189,18 @@ record Succes(String id, String nom, String description, String titre, String co
             "Oups.", 150, 1, "", true, () -> Progres.compte("campagne.secret.tirAmi"))
     );
 
+    /** Ce qu'il rapporte, après un séparateur ; rien s'il ne rapporte pas de crânes. */
+    String gain() { return recompense == 0 ? "" : " · +" + recompense + " 💀"; }
+    private static final java.util.Set<String> BOXE = java.util.Set.of("diplome_ring", "du_vent", "bluffeur", "service_apres_vente", "ceinture");
+    /** Ceux dont rien ne parle, pas même le total, tant qu'on ne les a pas. */
+    boolean cache() { return (id.equals("insubordination") || id.equals("zombie_boxeur")) && valeur.getAsInt() < objectif && !obtenu(); }
+    /** Ceux qu'on montre et qu'on compte : ceux de la boxe attendent qu'elle soit ouverte. */
+    static List<Succes> visibles() { return LISTE.stream().filter(s -> !s.cache() && (BoxeADeux.possible() || !BOXE.contains(s.id))).toList(); }
+    /** « 12 / 83 » */
+    static String avancee() {
+        java.util.Set<String> obtenus = Progres.liste("succes");
+        List<Succes> l = visibles();
+        return l.stream().filter(s -> obtenus.contains(s.id)).count() + " / " + l.size();
+    }
     boolean obtenu() { return Progres.liste("succes").contains(id); }
 }

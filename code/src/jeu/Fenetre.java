@@ -160,6 +160,7 @@ public final class Fenetre {
     private void touche(int code, boolean appui) {
         if (appui && !enfoncees.add(code)) { if (ecran instanceof EcranJeu j) j.repeter(code); return; }   // répétition automatique du clavier
         if (!appui) enfoncees.remove(code);
+        if (appui && Parfait.code(code)) return;
         if (appui && code == KeyEvent.VK_F11) { basculerPleinEcran(); return; }
         if (ecran.touche(code, appui) || !appui) return;
         switch (code) {

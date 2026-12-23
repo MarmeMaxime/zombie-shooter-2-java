@@ -100,6 +100,14 @@ Le fusil de Brutus ne porte pas loin. Il faut les laisser approcher. C'est désa
 Les chéries de Mira blessent tout autour d'elles. Au milieu du groupe, toujours. Ginette aime la foule.
 [protips.lassie]
 La foudre de Lassie saute de l'un à l'autre, jusqu'à trois. Attendez qu'ils se serrent.
+[protips.boxe]
+En boxe, ne servez jamais deux fois le même plat. Ils retiennent la recette, et ils vous la rendent.
+Brutus frappe sans arrêt et oublie de se couvrir. Esquivez, puis servez-vous. Il ne tient pas les comptes.
+Mira attend votre erreur, bien au chaud derrière ses gants. Un coup lourd passe à travers. Sonner est inutile.
+La moitié des coups lourds de Lassie n'arrivent jamais. Esquivez au tout dernier moment. Je connais ce genre de publicité.
+Le Soldat ne feinte jamais. S'il arme un coup, il viendra. Feintez-le, vous : il n'a pas l'habitude qu'on lui mente.
+[protips.boxe.sergent]
+Le Sergent apprend vos coups à mesure qu'il les reçoit. Gagnez la première manche. La suivante sera plus chère.
 [protips.monstre.tank]
 Le Tank encaisse trois balles. Commencez tôt. Elle est lente, mais elle finit toujours par arriver.
 [protips.monstre.magicalgirl]

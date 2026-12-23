@@ -71,6 +71,7 @@ final class EcranJeu implements Ecran {
     private void finir() {
         if (etat == Etat.FIN) return;
         if (scenario != null) scenario.arreter();
+        if (scenario instanceof Championnat c && c.defi()) { Progres.verifierSucces(); Sauvegarde.sauver(); f.montrer(new EcranJeu(f, new CombatSergent(c.coins.get(0), true))); return; }
         enregistrer();
         if (mission != null && mission.victoire) {
             Campagne.debloquerPersos(true);
@@ -98,7 +99,7 @@ final class EcranJeu implements Ecran {
     /** Une mission déjà gagnée garde son bilan, même si on n'écoute pas la fin. */
     private void abandonner() { if (mission != null && mission.termine()) { dialogue.fermer(); Son.pause(false); bilan(); } else quitter(); }
     /** Rien à perdre : un seul clic suffit. */
-    private boolean sansRisque() { return scenario != null && (scenario.termine() || scenario instanceof Entrainement || sansRecompense()); }
+    private boolean sansRisque() { return scenario != null && !(scenario instanceof Championnat) && !(scenario instanceof CombatDeBots b && b.pari != null) && (scenario.termine() || scenario instanceof Entrainement || sansRecompense()); }
     private boolean sansRecompense() { return scenario != null && scenario.sansRecompense(); }
     private boolean sansCranes() { return scenario != null && (scenario.sansRecompense() || scenario.sansCranes()); }
     private void recommencer() { enregistrer(); rejouer(); }
@@ -115,6 +116,8 @@ final class EcranJeu implements Ecran {
     }
     /** En solo, la manette est toujours à toi. */
     private boolean contreBot() { return duo instanceof BoxeADeux b && b.solo(); }
+    private boolean lecon() { return scenario instanceof LeconBoxe; }
+    private void quitterLecon() { scenario.arreter(); Son.ambiance(""); f.montrer(new EcranBoxe(f)); }
     private void agir(Joueur j, Commande c, boolean appui) {
         if (scenario.commande(j, c, appui)) return;
         switch (c) {
@@ -129,7 +132,7 @@ final class EcranJeu implements Ecran {
     private void reprendreLesGestes() { for (Geste c : tenues) if (c.action() == Commande.BAS || c.action() == Commande.HAUT && !p.regle().toutSeule()) agir(p.joueurs.get(c.joueur()), c.action(), true); }
     /** En pleine partie, un clic est un tir : il ne presse aucun bouton. */
     @Override public boolean souris(int bouton, boolean appui) {
-        if (duo == null) return false;
+        if (duo == null || lecon() && CommandeBoxe.de(true, bouton) == null) return false;   // (la leçon a des boutons à l'écran)
         if (!appui) { aDeux(bouton, false); return false; }
         if (etat == Etat.PAUSE) return ageFin < ATTENTE_PAUSE;
         if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
@@ -139,7 +142,7 @@ final class EcranJeu implements Ecran {
     private static final double ATTENTE_DUO = 1.2;     // on mitraillait encore : l'écran de fin attend un peu
     private static final double ATTENTE_PAUSE = 0.6;   // l'un met en pause, l'autre cliquait encore
     /** À deux, la souris reste dans la fenêtre tant qu'on joue. */
-    boolean tientLaSouris() { return duo != null && (etat == Etat.JEU || etat == Etat.DECOMPTE); }
+    boolean tientLaSouris() { return duo != null && !lecon() && (etat == Etat.JEU || etat == Etat.DECOMPTE); }
     /** La manette sert-elle dans cette partie ? */
     boolean aLaManette() { return duo == null || contreBot() || Duo.manette() >= 0; }
 
@@ -163,6 +166,13 @@ final class EcranJeu implements Ecran {
         if (etat == Etat.DECOMPTE) return code != KeyEvent.VK_ESCAPE;
         if (etat != Etat.JEU) return false;
         if (dialogue.ouvert()) { if (appui) dialogue.touche(code); return code != KeyEvent.VK_ESCAPE; }
+        if (appui && scenario instanceof LeconBoxe b) switch (code) {
+            case KeyEvent.VK_LEFT -> b.fleche(-1, 0);
+            case KeyEvent.VK_RIGHT -> b.fleche(1, 0);
+            case KeyEvent.VK_UP -> b.fleche(0, -1);
+            case KeyEvent.VK_DOWN -> b.fleche(0, 1);
+            default -> { }
+        }
         if (c == null || duo != null) return code != KeyEvent.VK_ESCAPE;   // (Entrée ne doit pas presser le bouton pause)
         if (p.regle().commande(c, appui)) return true;
         switch (c) {
@@ -196,6 +206,13 @@ final class EcranJeu implements Ecran {
     /** … et ce qui vient d'être pressé. */
     @Override public boolean manette(Manette.Bouton b) {
         if (etat == Etat.JEU && dialogue.ouvert() && dialogue.manette(b)) return true;
+        if (etat == Etat.JEU && scenario instanceof LeconBoxe q) switch (b) {
+            case GAUCHE -> { q.fleche(-1, 0); return true; }
+            case DROITE -> { q.fleche(1, 0); return true; }
+            case LB -> { q.fleche(0, -1); return true; }
+            case RB -> { q.fleche(0, 1); return true; }
+            default -> { }
+        }
         switch (etat) {
             case JEU -> { if (!aLaManette() && b != Manette.Bouton.START) return true; switch (b) { case X, LB, RB -> { if (duo != null) agir(manetteDe(), Commande.POUVOIR, true); else if (!p.regle().commande(Commande.POUVOIR, true)) p.pouvoir.activer(); } case Y -> { if (duo != null) agir(manetteDe(), Commande.VIE, true); else acheterVie(); } case START -> pause(); default -> { } } }
             case DECOMPTE -> { if (b == Manette.Bouton.START) pause(); }
@@ -217,6 +234,7 @@ final class EcranJeu implements Ecran {
         if (Triche.infos) infos(ui);
         if (etat == Etat.JEU && p.ageBandeau < 2.4) bandeau(ui);
         if (etat == Etat.JEU && scenario instanceof Entrainement) passerEntrainement(ui);
+        if (etat == Etat.JEU && scenario instanceof LeconBoxe b) b.interfaceLecon(ui, this::quitterLecon);
         if (scenario != null && etat != Etat.FIN) sousTitre(ui);
         if (etat == Etat.JEU) dialogue.dessiner(ui, false);
         switch (etat) {
@@ -569,7 +587,8 @@ final class EcranJeu implements Ecran {
     private void finBoxe(Ui ui, BoxeADeux b) {
         ui.voile(0, 0, 0, 0.8);
         int v = Math.max(0, b.vainqueur());
-        double y = ui.carte(740, 292, b.titreFin(), 34, 24, Duo.COULEURS[v], Duo.COULEURS[v], Ui.BLANC), x = ui.cx() - 348;
+        double plus = b instanceof Championnat c && c.champion() && c.propre() ? 62 : 0;   // la place de la ceinture
+        double y = ui.carte(740, 292 + plus, b.titreFin(), 34, 24, Duo.COULEURS[v], Duo.COULEURS[v], Ui.BLANC), x = ui.cx() - 348;
         ui.texte(b.manches[0] + " - " + b.manches[1], ui.cx(), y + 74, 22, true, Ui.BLANC);
         for (int i = 0; i < 2; i++) {
             double cx = x + i * 352;
@@ -581,10 +600,15 @@ final class EcranJeu implements Ecran {
             ui.gauche("Esquives : " + b.esquives(i), cx + 96, y + 152, 12.8, false, Ui.BLANC);
             ui.gauche("Contres : " + b.contres(i), cx + 96, y + 172, 12.8, false, Ui.BLANC);
         }
-        ui.morceaux(ui.cx(), y + 216, 16, true, "COMBATS GAGNÉS : ", "#aaaaaa", "" + b.victoires(0), Duo.COULEURS[0], " - ", Ui.BLANC, "" + b.victoires(1), Duo.COULEURS[1]);
+        if (b instanceof Championnat c) {
+            ui.texte(c.bilan(), ui.cx(), y + 216 + plus, 15, true, c.champion() ? Ui.OR : "#aaaaaa");
+            if (c.champion() && c.propre()) Championnat.dessiner(ui.g, c.hardcore, ui.cx(), y + 228, 140);
+        } else if (b instanceof CombatDeBots c && c.pari != null) ui.texte(c.bilan(), ui.cx(), y + 216, 16, true, c.gagne() ? Ui.OR : "#aaaaaa");
+        else ui.morceaux(ui.cx(), y + 216, 16, true, "COMBATS GAGNÉS : ", "#aaaaaa", "" + b.victoires(0), Duo.COULEURS[0], " - ", Ui.BLANC, "" + b.victoires(1), Duo.COULEURS[1]);
         ui.parDefaut();
-        ui.bouton("REVANCHE", "Entrée", x, y + 230, 342, 46, 17.6, Ui.Style.PLEIN, this::rejouer);
-        ui.bouton("RETOUR MENU", "Échap", x + 354, y + 230, 342, 46, 17.6, Ui.Style.CONTOUR, this::quitter);
+        boolean paris = b instanceof CombatDeBots;                  // la suite se décide dans l'arène
+        ui.bouton(b instanceof Championnat c ? c.suite() : paris ? "NOUVEAU COMBAT" : "REVANCHE", "Entrée", x, y + 230 + plus, 342, 46, 17.6, Ui.Style.PLEIN, paris ? () -> { Son.ambiance("menu"); f.montrer(new EcranBots(f)); } : this::rejouer);
+        ui.bouton("RETOUR MENU", "Échap", x + 354, y + 230 + plus, 342, 46, 17.6, Ui.Style.CONTOUR, this::quitter);
     }
     private void joueurDuel(Ui ui, Duel d, int i, double x, double y) {
         Joueur j = p.joueurs.get(i);

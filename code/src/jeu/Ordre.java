@@ -84,7 +84,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
 
     private static void tenues() { for (Tenue t : Tenue.LISTE) for (Perso p : t.perso() != null ? new Perso[] { t.perso() } : Perso.values()) Progres.ajouter("tenues", t.cle(p)); }
     private static void bestiaire() { for (Fiche f : Fiche.LISTE) Progres.ajouter("bestiaire", f.espece().id()); }
-    private static void succes() { for (Succes s : Succes.LISTE) Progres.ajouter("succes", s.id()); }
+    private static void succes() { for (Succes s : Succes.LISTE) if (!s.cache()) Progres.ajouter("succes", s.id()); }
 
     static final List<Ordre> LISTE = List.of(
         titre("Progression"),
@@ -285,8 +285,14 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
     );
     // Les noms d'avant marchent encore
     private static final Map<String, String> ANCIENS = Map.of("tout", "debloquer", "annuler", "restaurer", "sauter", "avancer", "perso", "jouer", "seul", "espece", "normal", "stop", "zones", "contacts", "pluie", "chiens");
+    /** Celles qu'on ne montre pas dans la liste. */
+    private static final List<Ordre> CACHEES = List.of(
+        triche("sergent", "[battu]", "", (c, a) -> {
+            if (a.length > 0) { if (!a[0].equals("battu")) throw non("Au choix : sergent, ou sergent battu."); CombatSergent.debloquer(); return "Il dit qu'il a glissé."; }
+            c.partir(() -> c.f.montrer(new EcranJeu(c.f, new CombatSergent(BoxeADeux.boxeurs(true).getFirst(), true, true))));
+            return ""; }));
     static Ordre trouver(String nom) {
         String n = ANCIENS.getOrDefault(nom, nom);
-        return LISTE.stream().filter(o -> o.faire != null && o.nom.equals(n)).findFirst().orElse(null);
+        return java.util.stream.Stream.concat(LISTE.stream(), CACHEES.stream()).filter(o -> o.faire != null && o.nom.equals(n)).findFirst().orElse(null);
     }
 }

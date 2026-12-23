@@ -314,7 +314,16 @@ final class Ui {
     /** plus : de combien la descendre. */
     void annonce(double dt, double plus) {
         ageAnnonce += dt;
-        if (annonce.isEmpty() || ageAnnonce > 3.5) {
+        if (Parfait.actif) {               // on doit toujours savoir s'il est allumé
+            g.setTransform(origine);
+            String t = "🥊 BOT PARFAIT";
+            double lt = largeur(g, t, police(10, true, 0));
+            alpha(g, 0.8); arrondi(g, 6, Monde.HAUTEUR - 24, lt + 16, 18, 4, "#1a1a1a"); alpha(g, 1);
+            texte(t, 14 + lt / 2, Monde.HAUTEUR - 11.5, 10, true, "#ffd700");
+        }
+        if (annonce.isEmpty() || ageAnnonce > 3.5 || Progres.presse) {
+            if (Progres.presse && !annonce.isEmpty() && ageAnnonce < 1.5) { String apres = Progres.ANNONCES.poll(); Progres.ANNONCES.addFirst(annonce); Progres.ANNONCES.addFirst(apres); }   // à peine vue : elle repassera
+            Progres.presse = false;
             annonce = Progres.ANNONCES.isEmpty() ? "" : Progres.ANNONCES.poll();
             if (annonce.isEmpty()) return;
             ageAnnonce = 0;

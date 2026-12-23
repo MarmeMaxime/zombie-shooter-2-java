@@ -11,7 +11,7 @@ final class Duel extends Duo {
     private record Perte(Joueur joueur, double quand) { }
     private final int[] manches;                       // gagnées par chacun, tant qu'on enchaîne les revanches
     private final List<Perte> pertes = new ArrayList<>();
-    private boolean fini;
+    private boolean fini, marque;                      // marque : au moins un point a été gagné
 
     Duel(List<Perso> equipe, boolean hardcore, boolean cafe) { this(equipe, hardcore, cafe, new int[2]); }
     private Duel(List<Perso> equipe, boolean hardcore, boolean cafe, int[] manches) { super(equipe, hardcore, cafe); this.manches = manches; }
@@ -29,6 +29,9 @@ final class Duel extends Duo {
         fini = true;
         p.enCours = false;
         if (vainqueur() >= 0) manches[vainqueur()]++;
+        if (!p.suivi.actif) return;                    // (partie trichée)
+        if (marque && ecart() < 50) Progres.plus("duel.serres", 1);
+        if (Math.min(points(0), points(1)) < 0) Progres.plus("duel.sousZero", 1);
     }
     boolean fini() { return fini; }
     int points(int i) { return p.joueurs.get(i).points; }
@@ -40,6 +43,7 @@ final class Duel extends Duo {
     /* ---------- Les points ---------- */
     /** À celui qui donne le coup final ; ceux d'un boss se partagent selon les dégâts de chacun. */
     @Override void marquer(Monstre z, Joueur auteur, int points) {
+        marque |= points > 0;
         double total = p.joueurs.stream().mapToDouble(j -> j.surBoss).sum();
         if (z != p.boss || total <= 0) { auteur.points += points; return; }
         Joueur un = p.joueurs.get(0), deux = p.joueurs.get(1);

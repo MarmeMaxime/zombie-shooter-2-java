@@ -15,14 +15,15 @@ final class EcranDuo extends Menu {
         Duo.Mode mode = Duo.mode();
         boolean duel = mode == Duo.Mode.DUEL, boxe = mode == Duo.Mode.BOXE;
         String[] noms = { "EN ÉQUIPE", "EN DUEL", "BOXE" };
-        int n = BoxeADeux.possible() ? 3 : 2;     // (tant que personne ne sait boxer au camp, on n'en parle pas)
+        int n = BoxeADeux.possible() ? 3 : 2;     // (tant que la boxe est fermée, on n'en parle pas)
         double l = (596 - 8 * (n - 1)) / (double) n;
         for (int i = 0; i < n; i++) {
             Duo.Mode m = Duo.Mode.values()[i];
             ui.bouton(noms[i], x + i * (l + 8), y + 57, l, 28, 14, m == mode ? Ui.Style.PLEIN : Ui.Style.CONTOUR, () -> Sauvegarde.ecrire("duo.mode", m.name()));
         }
-        List<Perso> equipe = boxe ? BoxeADeux.boxeurs(false) : Duo.equipeChoisie();
-        for (int i = 0; i < 2; i++) carte(ui, equipe.get(i), i, x + i * (LARGE + 8), y + 91);
+        List<Pugiliste> gants = boxe ? BoxeADeux.boxeurs(false) : List.of();
+        List<Perso> equipe = Duo.equipeChoisie();
+        for (int i = 0; i < 2; i++) carte(ui, equipe.get(i), boxe ? gants.get(i) : null, i, x + i * (LARGE + 8), y + 91);
         int temps = Duo.record(f.regles(), "temps");
         ui.texte(boxe ? "Trois manches : le premier à en gagner deux l'emporte." : duel ? "Cinq minutes, chacun ses points : le plus riche gagne. Un coup reçu : -" + Duel.PERTE + " points." : Duo.VIES + " vies et des points pour l'équipe, deux fois plus de zombies.", ui.cx(), y + 284, 11.5, false, Ui.BLANC);
         ui.texte(boxe ? "Esquive au bon moment, puis contre : le coup fait le double." : duel ? "On n'y meurt pas. Ni crânes, ni records." : temps == 0 ? "Pas encore de record à 2" : "🏅 Record à 2 : " + Campagne.duree(temps) + " · " + Duo.record(f.regles(), "score") + " pts", ui.cx(), y + 299, 12, true, Ui.OR);
@@ -40,16 +41,17 @@ final class EcranDuo extends Menu {
             case BOXE -> new BoxeADeux(BoxeADeux.boxeurs(false));
         }));
     }
-    private void carte(Ui ui, Perso p, int i, double x, double y) {
+    /** gants : celui qui boxe, ou null dans les autres modes. */
+    private void carte(Ui ui, Perso p, Pugiliste gants, int i, double x, double y) {
         String c = Duo.COULEURS[i];
         arrondi(ui.g, x, y, LARGE, HAUT, 6, c);
         arrondi(ui.g, x + 2, y + 2, LARGE - 4, HAUT - 4, 4, "#222222");
         ui.texte("JOUEUR " + (i + 1), x + 80, y + 21, 13, true, c);
-        boolean boxe = Duo.mode() == Duo.Mode.BOXE;
+        boolean boxe = gants != null;
         Tenue tenue = Tenue.portee(p);
-        if (boxe) BoxeADeux.habille(ui.g, tenue, BoxeADeux.enGarde(p), true, x + 42, y + 22, 88, 88, temps());
+        if (boxe) BoxeADeux.enGarde(ui.g, gants, x + 42, y + 22, 88, temps());
         else Tenue.dessiner(ui.g, tenue, Tenue.sprites(p, tenue).arret(), x + 44, y + 28, 72, 0, temps());
-        ui.texte(p.nom.toUpperCase(), x + 80, y + 118, 15, true, Ui.BLANC);
+        ui.texte((boxe ? gants.nom : p.nom).toUpperCase(), x + 80, y + 118, 15, true, Ui.BLANC);
         if (!boxe || BoxeADeux.choix()) {
             ui.bouton("◀", x + 12, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> { if (boxe) BoxeADeux.choisir(false, i, -1); else Duo.changer(i, -1); });
             ui.bouton("▶", x + 84, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> { if (boxe) BoxeADeux.choisir(false, i, 1); else Duo.changer(i, 1); });

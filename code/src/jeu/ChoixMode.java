@@ -7,7 +7,8 @@ class ChoixMode extends Menu {
     ChoixMode(Fenetre f) { super(f); }
     @Override public void dessiner(Ui ui) {
         ui.voile(0, 0, 0, 0.8);
-        double y = ui.carte(660, 454, "MODE DE JEU", 38), x = ui.cx() - 298;
+        boolean boxe = BoxeADeux.possible();
+        double y = ui.carte(660, boxe ? 454 : 428, "MODE DE JEU", 38), x = ui.cx() - 298;
         int score = record("score", false), temps = record("temps", false), vague = record("vague", true);
         String aucun = "Pas encore de record pour " + f.perso.nom;
         int boss = BossALaChaine.record(f.perso, f.regles());
@@ -24,8 +25,8 @@ class ChoixMode extends Menu {
         int duo = Duo.record(f.regles(), "temps");
         petit(ui, x, y + 302, "🎮 À DEUX", "Sur le même écran : en équipe, ou en duel.", duo == 0 ? "Pas encore de record à 2" : "🏅 Record à 2 : " + Campagne.duree(duo) + " · " + Duo.record(f.regles(), "score") + " pts", () -> f.montrer(new EcranDuo(f)));
         petit(ui, x + 302, y + 302, "⚙ PARTIE SUR MESURE", "Choisis le décor, la nuit, la vitesse et les monstres.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranSurMesure(f)));
-        petit(ui, x, y + 374, "🥊 BOXE", "Seul contre un bot, sur le ring de Gégé.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranBoxe(f)));
-        ui.bouton("RETOUR", x + 302, y + 374, 294, 66, 19.2, Ui.Style.CONTOUR, this::retour);
+        if (boxe) petit(ui, x, y + 374, "🥊 BOXE", "Seul contre un bot, sur le ring de Gégé.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranBoxe(f)));
+        ui.bouton("RETOUR", boxe ? x + 302 : x, y + 374, boxe ? 294 : 596, boxe ? 66 : 40, 19.2, Ui.Style.CONTOUR, this::retour);
     }
     @Override public boolean manette(Manette.Bouton b) { if (b == Manette.Bouton.X) f.jouer(true); return b == Manette.Bouton.X; }
     private int record(String quoi, boolean vagues) { return Sauvegarde.nombre(Sauvegarde.cle(f.perso, f.regles(), vagues, quoi), 0); }

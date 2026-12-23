@@ -36,7 +36,7 @@ class EcranStats extends EcranListe {
         if (p == null) {
             l.add(new Chiffre("📦", "Caisses ouvertes", nombre(Progres.compte("ouvertes")), Caisse.cafeOuvert() ? "Les caisses douteuses et les cafés moulus." : "Les caisses douteuses ouvertes."));
             l.add(new Chiffre("📖", "Monstres croisés", Fiche.connues() + " / " + Fiche.LISTE.size(), "Les monstres vus au moins une fois. Pas besoin de les tuer."));
-            l.add(new Chiffre("🏆", "Succès", Progres.liste("succes").size() + " / " + Succes.LISTE.size(), "Les succès débloqués, tous persos confondus."));
+            l.add(new Chiffre("🏆", "Succès", Succes.avancee(), "Les succès débloqués, tous persos confondus."));
         } else {
             l.add(new Chiffre("💥", "D'un seul coup", nombre(Progres.compte(p, "coupMax")), "Le plus de zombies tués par un seul tir, une seule explosion ou un seul pouvoir."));
             l.add(new Chiffre("★", "Pouvoirs lancés", nombre(Progres.compte(p, "pouvoirs")), "Le nombre de fois où ce perso a lancé son pouvoir spécial."));

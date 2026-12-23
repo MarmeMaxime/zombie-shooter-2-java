@@ -24,6 +24,8 @@ le second avec ↑ ↓ et la souris (clic gauche pour tirer, clic droit pour le 
 La boxe (seul contre un bot, en normal ou en hardcore, ou à deux) a ses propres touches : Espace pour le coup rapide, D pour le coup lourd, Z pour esquiver, S pour se garder, E pour l'uppercut ;
 à deux, le second frappe à la souris (clic gauche, clic droit pour le coup lourd, clic molette pour l'uppercut), esquive avec ↑ et se garde avec ↓. Une garde trop longue finit par casser, et se garder au début d'un coup lourd l'annule : c'est la feinte.
 
+La boxe s'ouvre en avançant dans la campagne : avant, le jeu n'en parle pas. Un entraînement y apprend chaque geste en huit leçons courtes, puis laisse un mannequin libre : on choisit ce qu'il fait, la jauge et le ralenti. On peut aussi regarder deux bots se battre, et miser des crânes sur l'un d'eux (`Pari` : les cotes viennent de combats simulés ; si un style de bot change, il faut les remesurer). Le championnat, en solo, fait affronter les trois autres personnages à la suite, chacun avec ses habitudes ; il y a une ceinture à gagner par difficulté.
+
 La progression est dans `.zombie-shooter-2` (dossier de l'utilisateur). Le bouton 💾 du menu la copie dans un fichier,
 et sait aussi lire une sauvegarde téléchargée depuis la version navigateur.
 
@@ -53,6 +55,7 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.
 - `Reglable` (interface) : une action dont on choisit la touche ou le bouton de souris, `Commande` pour le jeu, `CommandeDuo` pour le mode à deux et `CommandeBoxe` pour la boxe.
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
+- `Combat` : les règles de la boxe, sans rien d'affiché. `Adversaire` (interface) : celui qui tient un côté tout seul, `Bot` ou le mannequin de `LeconBoxe`. `BoxeADeux` montre le combat ; `Championnat`, `CombatDeBots` et `LeconBoxe` en héritent. `Pugiliste` : qui peut boxer, avec ses images et son style de bot.
 - `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
 - `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).
 - `Confort` : l'option qui adoucit les secousses et les flashs ; tout nouvel effet de ce genre passe par `Confort.doux`.

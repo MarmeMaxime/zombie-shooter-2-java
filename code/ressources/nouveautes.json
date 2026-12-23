@@ -1,4 +1,15 @@
 [
+  { "version": "1.1.5", "textes": [
+    "La boxe se débloque maintenant dans la campagne. Si tu ne l'as plus, avance dans l'histoire : tes réglages t'attendent.",
+    "En boxe, chaque geste se reconnaît d'un coup d'œil : la garde, l'esquive, l'élan du coup lourd et celui de l'uppercut ont leur propre pose, et les coups sont mieux animés.",
+    "L'uppercut sert à punir : plus rapide, il fait 45 de dégâts à un adversaire étourdi, et s'il est esquivé, tu ne perds que la moitié de ta jauge.",
+    "La boxe a son entraînement : huit leçons courtes, puis un mannequin libre qui fait ce que tu lui demandes, au ralenti si tu veux.",
+    "Nouveau championnat de boxe, en solo : trois adversaires à la suite, chacun avec sa façon de se battre, et une ceinture à gagner par difficulté.",
+    "En boxe, chaque personnage a maintenant son style quand c'est un bot. Si tu ne joues pas le Soldat, c'est lui qui t'attend à la fin du championnat.",
+    "On peut aussi regarder deux bots se battre : choisis qui monte sur le ring, et leur niveau.",
+    "Dans l'arène des bots, on peut miser ses crânes : la cote dépend des vraies chances de chacun, et il n'y a pas de limite. Tant pis pour toi.",
+    "De nouveaux succès à débloquer, à deux, au Relais, face aux boss à la chaîne… et sous le train."
+  ] },
   { "version": "1.1.4", "textes": [
     "Nouveau mode à deux joueurs, sur le même ordinateur : le mode Classique ensemble, avec cinq vies et des points pour l'équipe, deux fois plus de zombies, et chacun son arme et son pouvoir.",
     "À deux, l'un joue au clavier et l'autre avec les flèches et la souris. Tout se change dans les options, et une manette peut remplacer l'un des deux.",

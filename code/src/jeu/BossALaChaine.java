@@ -45,6 +45,11 @@ final class BossALaChaine extends Scenario {
     private static String cle(Perso perso, String regles) { return "record." + perso.name().toLowerCase() + "." + regles + ".boss.temps"; }
     /** Le meilleur temps, en dixièmes de seconde (0 : aucun). */
     static int record(Perso perso, String regles) { return Sauvegarde.nombre(cle(perso, regles), 0); }
+    /** Au moins une fois, avec n'importe qui : il en reste un record. */
+    static boolean reussi() {
+        for (Perso q : Perso.values()) for (String r : new String[] { "normal", "hardcore", "cafe" }) if (record(q, r) > 0) return true;
+        return false;
+    }
     /** 2:07,4 */
     static String duree(int dixiemes) { return Campagne.duree(dixiemes / 10) + "," + dixiemes % 10; }
 
