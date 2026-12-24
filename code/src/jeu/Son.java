@@ -73,10 +73,13 @@ final class Son {
         short[] tampon = {};
         double position;
         boolean finie;
+        double presence = 1, montee = MONTEE;       // elle s'éteint et revient en fondu, jamais d'un coup
         Musique(DecodeurMp3 mp3, double volume) { this.mp3 = mp3; this.volume = volume; }
 
+        void aller(double secondes) { tampon = mp3.aller(secondes); position = 0; presence = 0; montee = 0.012; }
         // Ajoute la musique au mélange (rapprochée de 48 kHz par interpolation)
-        void meler(double[] m, double gain) {
+        void meler(double[] m, double volume, boolean seTait) {
+            double vitesse = seTait ? -1 / (EXTINCTION * FREQUENCE) : 1 / (montee * FREQUENCE);
             int c = mp3.canaux;
             double pas = (double) mp3.frequence / FREQUENCE;
             for (int i = 0; i < BLOC; i++) {
@@ -92,20 +95,24 @@ final class Son {
                     position -= k;
                     k = 0;
                 }
-                double f = position - k;
+                presence = Monde.borner(presence + vitesse, 0, 1);
+                double f = position - k, gain = volume * presence * presence * (3 - 2 * presence);
                 for (int cote = 0; cote < 2; cote++) {
                     int d = cote % c;
                     m[i * 2 + cote] += gain * (tampon[k * c + d] * (1 - f) + tampon[(k + 1) * c + d] * f);
                 }
                 position += pas;
             }
+            if (presence == 1) montee = MONTEE;
         }
     }
 
+    private static final double EXTINCTION = 0.35, MONTEE = 0.25;     // secondes
     static volatile double volumeMusique = 0.8, volumeEffets = 0.8;
     static volatile boolean actif = true;
     static volatile boolean muet;                  // la console avance la partie d'un coup : pas des centaines de bruits à la fois
     private static volatile boolean enPause;
+    private static double retenue;                  // secondes pendant lesquelles la musique se tait encore (protégée par VOIX)
     private static final Map<String, Bruitage> BRUITAGES = new ConcurrentHashMap<>();
     private static final List<Voix> VOIX = new ArrayList<>();
     private static final ExecutorService CHARGEUR = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "chargeur"); t.setDaemon(true); return t; });
@@ -177,6 +184,7 @@ final class Son {
     /** "menu", "normal", "hardcore" (playlists), ou "" pour le silence. */
     static void ambiance(String nom) {
         enPause = false;
+        retenir(0);
         if (nom.equals(ambiance)) return;
         ambiance = nom;
         indexHardcore = (int) (Math.random() * PLAYLIST_HARDCORE.length);
@@ -195,8 +203,8 @@ final class Son {
                     case "normal" -> { List<String> l = new ArrayList<>(List.of(PLAYLIST_NORMALE)); l.remove(derniere); yield derniere = l.get((int) (Math.random() * l.size())); }
                     default -> "musiques/" + nom;
                 };
-                // Mêmes volumes que la version web ; le 5e morceau hardcore est enregistré moins fort
-                double volume = !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
+                // Mêmes volumes que la version web ; le 5e morceau hardcore est enregistré moins fort, celui du duel beaucoup plus fort
+                double volume = nom.equals(DuelSpectacle.MUSIQUE) ? 0.06 : !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
                 try { neuve = new Musique(new DecodeurMp3(octets(chemin)), volume); }
                 catch (RuntimeException | IOException e) { System.err.println("Musique ignorée, " + chemin + " : " + e.getMessage()); }
             }
@@ -208,6 +216,17 @@ final class Son {
 
     /** Écran PAUSE : la musique et les bruitages en cours s'arrêtent, et reprendront où ils en étaient. */
     static void pause(boolean valeur) { enPause = valeur; }
+
+    /** La musique se tait, sans rien perdre, pour ces quelques secondes : à redemander tant que le silence doit durer. */
+    static void retenir(double secondes) { synchronized (VOIX) { retenue = secondes; } }
+
+    /** Fin du silence : si c'est bien ce morceau qui joue, il repart de cet instant, tout de suite. */
+    static void reprendre(String nom, double secondes) {
+        synchronized (VOIX) {
+            retenue = 0;
+            if (musique != null && nom.equals(ambiance)) musique.aller(secondes);
+        }
+    }
 
     /* ---------- Le mélangeur ---------- */
     /** Si la sortie son disparaît (casque débranché…), on réessaie toutes les deux secondes. */
@@ -228,10 +247,7 @@ final class Son {
                 Arrays.fill(m, 0);
                 boolean suivante = false;
                 synchronized (VOIX) {
-                    if (musique != null && !enPause && actif) {
-                        musique.meler(m, musique.volume * volumeMusique);
-                        if (musique.finie) { suivante = true; Musique vieille = musique; musique = null; CHARGEUR.execute(vieille.mp3::close); }
-                    }
+                    suivante = melerMusique(m);
                     for (Voix v : VOIX) if (!enPause || !v.boucle && !v.nom.equals("chant")) meler(m, v);
                     VOIX.removeIf(v -> v.finie);
                 }
@@ -246,6 +262,20 @@ final class Son {
         } catch (LineUnavailableException | RuntimeException e) {
             System.err.println("Pas de sortie son : " + e.getMessage());
         }
+    }
+
+    /** Rend true quand le morceau est fini. (VOIX est déjà prise) */
+    private static boolean melerMusique(double[] m) {
+        if (enPause) return false;
+        boolean seTait = retenue > 0;
+        if (seTait) retenue -= (double) BLOC / FREQUENCE;
+        if (musique == null || !actif || seTait && musique.presence == 0) return false;
+        musique.meler(m, musique.volume * volumeMusique, seTait);
+        if (!musique.finie) return false;
+        Musique vieille = musique;
+        musique = null;
+        CHARGEUR.execute(vieille.mp3::close);
+        return true;
     }
 
     private static void meler(double[] m, Voix v) {

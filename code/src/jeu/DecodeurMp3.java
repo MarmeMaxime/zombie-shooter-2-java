@@ -17,6 +17,7 @@ final class DecodeurMp3 implements AutoCloseable {
     private final boolean un;                                     // MPEG 1 : deux granules par trame, sinon un seul
     private final int[] longues, courtes;                         // limites des bandes, selon la fréquence
     private int position;
+    private final int premiere;                                   // où commence la première trame
     private int mode;                                             // stéréo : 1 intensité, 2 somme et différence (3 : les deux)
     // Les données d'une trame peuvent commencer dans les trames d'avant : on garde la fin de celles-ci
     private byte[] reserve = new byte[8192];
@@ -32,6 +33,7 @@ final class DecodeurMp3 implements AutoCloseable {
         this.mp3 = mp3;
         position = trameSuivante(mp3.length > 10 && mp3[0] == 'I' && mp3[1] == 'D' && mp3[2] == '3' ? 10 + (mp3[6] << 21 | mp3[7] << 14 | mp3[8] << 7 | mp3[9]) : 0, -1);
         if (position < 0) throw new IllegalStateException("pas un MP3");
+        premiere = position;
         version = mp3[position + 1] >> 3 & 3;
         un = version == 3;
         int f = mp3[position + 2] >> 2 & 3;
@@ -63,6 +65,17 @@ final class DecodeurMp3 implements AutoCloseable {
         return (v == 3 ? 144 : 72) * 1000 * (v == 3 ? DEBITS1 : DEBITS2)[debit] / FREQUENCES[v][f] + (b2 >> 1 & 1);
     }
 
+    /** Va à cet instant du morceau. Rend les échantillons de la trame où il se trouve, à partir de lui. */
+    short[] aller(double secondes) {
+        int parTrame = (un ? 2 : 1) * LIGNES, voulu = (int) (secondes * frequence), trame = voulu / parTrame;
+        position = premiere;
+        rempli = 0;
+        for (int c = 0; c < 2; c++) { Arrays.fill(recouvrement[c], 0); Arrays.fill(memoire[c], 0); tete[c] = 0; }
+        for (int k = 0; k < trame - 10 && position >= 0; k++) position = trameSuivante(position + longueurTrame(position), position);
+        for (int k = Math.max(0, trame - 10); k < trame; k++) suivants();   // les trames d'avant remplissent la réserve et les filtres
+        short[] s = suivants();
+        return s == null ? new short[0] : Arrays.copyOfRange(s, voulu % parTrame * canaux, s.length);
+    }
     /** Les échantillons suivants (canaux entrelacés), ou null à la fin du morceau. */
     short[] suivants() {
         if (position < 0) return null;

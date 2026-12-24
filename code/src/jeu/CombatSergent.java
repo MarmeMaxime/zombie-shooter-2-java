@@ -10,7 +10,10 @@ import java.util.List;
 final class CombatSergent extends BoxeADeux {
     private enum Etape { CEINTURE, SILENCE, MONTE, CHAPEAU, PAROLE }
     private static final List<Etape> PREMIERE = List.of(Etape.values()), DEFI = List.of(Etape.MONTE, Etape.CHAPEAU);
-    private static final String VU = "boxe.sergent.vu", BATTU = "boxe.sergent";
+    private static final String VU = "boxe.sergent.vu", BATTU = "boxe.sergent", RACONTE = "boxe.sergent.raconte";
+    /** Ce que lui répétait son entraîneur : pour qui a tout gagné sur le ring (Affiche). */
+    private static final List<String> METHODE = List.of("Mon vieil entraîneur répétait toujours : deux en haut, deux en bas, gauche, droite, gauche, droite.",
+        "B, A, et tu entres. J'ai jamais compris.", "Il le récitait aussi à l'envers. Il disait que ça réveillait les morts.");
 
     private final boolean essai;           // lancé par la console : rien n'est retenu
     private final boolean arrivee;         // il interrompt la remise de la ceinture ; sinon, c'est toi qui viens le chercher
@@ -18,6 +21,7 @@ final class CombatSergent extends BoxeADeux {
     private int rang = -1;                 // l'étape en cours
     private double depuis;
     private Son.Voix fanfare;
+    private int conte = -1;                // où il en est de cette histoire, ou -1
 
     CombatSergent(Pugiliste moi, boolean arrivee) { this(moi, arrivee, false); }
     CombatSergent(Pugiliste moi, boolean arrivee, boolean essai) { this(moi, arrivee, essai, new int[2]); }
@@ -40,19 +44,32 @@ final class CombatSergent extends BoxeADeux {
     @Override Duo avec(boolean hardcore) { return nouveau(); }
     @Override String nom(int i) { return i == 0 ? "TOI" : "SERGENT"; }
     @Override String titreFin() { return vainqueur() == 0 ? "TU GAGNES !" : "LE SERGENT GAGNE !"; }
-    @Override String musique() { return arrivee ? "" : "hardcore"; }
+    @Override String musique() { return arrivee ? "" : musiqueDuCombat(); }
+    private String musiqueDuCombat() { return duel() ? DuelSpectacle.MUSIQUE : "hardcore"; }
     @Override boolean compte() { return false; }
-    @Override double apres() { return vainqueur() < 0 ? super.apres() : 5; }
+    @Override double apres() { return vainqueur() < 0 ? super.apres() : conte >= 0 ? Double.MAX_VALUE : 5; }
+    @Override void maj(double dt) {
+        super.maj(dt);
+        if (conte < 0 || !sousTitre.isEmpty()) return;
+        conte = conte + 1 < METHODE.size() ? conte + 1 : -1;
+        if (conte >= 0) parler(METHODE.get(conte));
+    }
     @Override void arreter() { couper(); }
     private void couper() { if (fanfare != null) fanfare.arreter(0); fanfare = null; }
 
     @Override void mancheCommence(int numero) {
-        if (numero == 1) { couper(); Son.ambiance("hardcore"); }
+        if (numero == 1) { couper(); Son.ambiance(musiqueDuCombat()); }
         if (numero == 2) parler("Bien. J'arrête de m'échauffer.");
         if (numero == 3) parler("Celle-là, je ne l'ai apprise à personne.");
     }
     /** Gardé aussitôt, comme une ceinture. */
     @Override void combatFini() {
+        if (!essai && Affiche.permise() && (Sauvegarde.nombre(RACONTE, 0) == 0 || Math.random() < 0.2)) {
+            Sauvegarde.ecrire(RACONTE, 1);
+            conte = 0;
+            parler(METHODE.getFirst());
+            return;                                                    // (il est déjà battu : rien d'autre à retenir)
+        }
         if (vainqueur() == 1) { parler("La ceinture est à toi. Le ring est à moi. Reviens quand tu veux."); return; }
         parler("J'ai glissé. … Bien joué, recrue.");
         if (essai || !propre || battu()) return;
@@ -92,6 +109,7 @@ final class CombatSergent extends BoxeADeux {
     }
     /** Un coup rapide passe à la suite. */
     @Override boolean commande(Joueur j, Commande c, boolean appui) {
+        if (conte >= 0 && appui && c == Commande.TIR) { if (ageSousTitre > 0.8) taire(); return true; }
         if (etape() != null && appui && c == Commande.TIR) { depuis = 99; return true; }
         return super.commande(j, c, appui);
     }

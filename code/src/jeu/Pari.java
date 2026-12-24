@@ -4,9 +4,9 @@ import java.util.List;
 
 /** Des crânes misés sur un combat de bots. La mise part, et la sauvegarde avec, avant le premier coup : fermer le jeu ne la rend pas. */
 record Pari(int cote, int mise, double taux) {
-    /** Les chances du premier sur le second, en centièmes, mesurées sur 18 000 combats simulés par affiche ; à refaire si un style de bot change. */
-    private static final double[][] NORMAL = { { 50, 94.6, 75.6, 58.8, 40.7 }, { 5.4, 50, 48.1, 17, 13.4 }, { 24.4, 51.9, 50, 24.4, 19.6 }, { 41.2, 83, 75.6, 50, 42.2 }, { 59.3, 86.6, 80.4, 57.8, 50 } },
-        HARDCORE = { { 50, 92.1, 71, 56.2, 45 }, { 7.9, 50, 28.4, 15.8, 10.5 }, { 29, 71.6, 50, 31.7, 23.8 }, { 43.8, 84.2, 68.3, 50, 42.6 }, { 55, 89.5, 76.2, 57.4, 50 } };
+    /** Les chances du premier sur le second, en centièmes, mesurées sur plus de 28 000 combats simulés par affiche ; à refaire si un style de bot change. */
+    private static final double[][] NORMAL = { { 50, 94.2, 75.6, 67.2, 34.9 }, { 5.8, 50, 49.1, 18.1, 11.1 }, { 24.4, 50.9, 50, 33.9, 16.6 }, { 32.8, 81.9, 66.1, 50, 29.5 }, { 65.1, 88.9, 83.4, 70.5, 50 } },
+        HARDCORE = { { 50, 91.8, 71.8, 65.7, 34.8 }, { 8.2, 50, 28.5, 23.4, 6.9 }, { 28.2, 71.5, 50, 38.9, 16.7 }, { 34.3, 76.6, 61.1, 50, 28.2 }, { 65.2, 93.1, 83.3, 71.8, 50 } };
     private static final double RENDU = 0.9, MOINS = 1.02;   // la maison garde un dixième ; un grand favori rapporte tout de même un peu
 
     // Ce qu'on prépare, gardé d'un combat à l'autre

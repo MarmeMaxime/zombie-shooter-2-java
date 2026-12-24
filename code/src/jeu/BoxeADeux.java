@@ -15,6 +15,7 @@ class BoxeADeux extends Duo implements Combat.Suites {
     private enum Phase { ENTREE, ANNONCE, COMBAT, APRES, FINI }
 
     private final Parfait parfait = new Parfait();
+    private final DuelSpectacle duel = new DuelSpectacle(new ParolesDuel(this));   // le zombie et le Sergent, quand ils se rencontrent
     private final Combat.Adversaire bot;   // celui d'en face, ou null à deux
     final List<Pugiliste> coins;           // qui boxe, de chaque côté
     final int[] victoires;                 // les combats gagnés, tant qu'on enchaîne les revanches
@@ -89,7 +90,7 @@ class BoxeADeux extends Duo implements Combat.Suites {
 
     @Override BoxeADeux nouveau() { return new BoxeADeux(coins, victoires, hardcore, solo() ? coins.get(1).bot(hardcore) : null); }
     @Override Duo avec(boolean hardcore) { return solo() ? solo(coins, hardcore) : nouveau(); }
-    @Override String musique() { return hardcore ? "hardcore" : "normal"; }
+    @Override String musique() { return duel() ? DuelSpectacle.MUSIQUE : hardcore ? "hardcore" : "normal"; }
     @Override String decor() { return "arene"; }
     @Override Regle regle() { return regle; }
     @Override boolean sansRecompense() { return true; }
@@ -114,14 +115,18 @@ class BoxeADeux extends Duo implements Combat.Suites {
     private void passer(Phase q) { phase = q; age = 0; }
     /** Chacun garde sa jauge d'une manche à l'autre. */
     private void manche(double jauge1, double jauge2) {
-        combat = new Combat(this, jauge1, jauge2);
+        combat = duel() ? new Combat(this, jauge1, jauge2, DuelSpectacle.PV, DuelSpectacle.FORCE) : new Combat(this, jauge1, jauge2);
         if (bot != null) bot.oublier();
         parfait.oublier();
+        duel.oublier(numero, manches[0] == manches[1] ? -1 : manches[0] < manches[1] ? 0 : 1);
         if (spectateur()) aGauche().oublier();
         if (!enMatch()) { passer(Phase.COMBAT); return; }
         mancheCommence(numero);
+        if (duel() && numero == 1) duel.paroles.ensemble(ParolesDuel.Moment.ENTREE);
+        else if (duel() && manches[0] + manches[1] == 2) duel.paroles.ensemble(ParolesDuel.Moment.DERNIERE);
+        else if (duel() && numero == 2) duel.paroles.ensemble(ParolesDuel.Moment.DEUXIEME);
         passer(Phase.ANNONCE);
-        ring.mot("MANCHE " + numero, Monde.largeur / 2, 190, "#ffd060", 26, ANNONCE - 0.1);
+        if (!arrive()) ring.mot("MANCHE " + numero, Monde.largeur / 2, 190, "#ffd060", 26, ANNONCE - 0.1);
     }
 
     /* ---------- Les commandes ---------- */
@@ -153,12 +158,18 @@ class BoxeADeux extends Duo implements Combat.Suites {
 
     /** Le bot parfait tient les gants du joueur : en solo, jamais à l'entraînement. */
     boolean remplace() { return Parfait.actif && solo() && enMatch(); }
+    /** Le vrai zombie Boxeur, avec le bot parfait, contre le Sergent : lui seul sait boxer aussi bien que lui. */
+    boolean duel() { return zombie(0) && remplace() && coins.get(1) == Pugiliste.SERGENT; }
+    /** Leur entrée, avant la première manche ; le Sergent a déjà la sienne quand on vient le défier. */
+    private boolean arrive() { return duel() && numero == 1 && !entree(); }
+    @Override double dureeSousTitre() { return duel() && duel.paroles.enCours() ? ParolesDuel.DUREE : super.dureeSousTitre(); }
     private int humains() { return spectateur() ? 0 : solo() ? 1 : 2; }
 
     /* ---------- Le déroulement ---------- */
     @Override void maj(double dt) {
         propre &= !Triche.actives();
         majSousTitre(dt);
+        if (duel()) { duel.paroles.maj(dt); dt = duel.temps(combat, dt); double s = duel.secousse(); if (s > 1) p.secouer(s, 0.22); if (s > 0) { Manette.vibrer(Math.min(1, s / 6), 120); } }
         t += dt;
         age += dt;
         choc = Math.max(0, choc - dt);
@@ -167,21 +178,33 @@ class BoxeADeux extends Duo implements Combat.Suites {
         switch (phase) {
             case ENTREE -> { if (entre(dt)) manche(0, 0); }
             case ANNONCE -> {
-                if (age < ANNONCE) return;
+                if (arrive()) {
+                    if (duel.entrer(age - dt, age)) { p.secouer(4, 0.25); Son.effet("explosion"); ring.chauffer(0.5); }
+                    if (age - dt < 1.9 && age >= 1.9) ring.mot("MANCHE 1", Monde.largeur / 2, 190, "#ffd060", 26, 1.4);
+                }
+                if (age < (arrive() ? DuelSpectacle.ENTREE : ANNONCE)) return;
                 passer(Phase.COMBAT);
                 Son.effet("cloche");
                 ring.mot("COMBAT !", Monde.largeur / 2, 190, "#ffd060", 26, 0.9);
             }
             case COMBAT -> {
                 if ((arret -= dt) > 0) return;     // un gros coup fige tout un instant
-                if (bot != null) bot.jouer(combat, 1, dt);
-                if (remplace()) parfait.jouer(combat, 0, dt); else if (spectateur()) aGauche().jouer(combat, 0, dt);
+                if (duel.compte()) { if (duel.compte(combat, ring, dt) && !duel.compte()) p.secouer(5, 0.25); return; }
+                if (duel.finale()) { if (!duel.finale(combat, ring, dt)) finManche(); return; }
+                if (duel()) {
+                    if (duel.rafale(combat, ring, dt)) return;
+                    duel.jouer(combat, dt);
+                }
+                else {
+                    if (bot != null) bot.jouer(combat, 1, dt);
+                    if (remplace()) parfait.jouer(combat, 0, dt); else if (spectateur()) aGauche().jouer(combat, 0, dt);
+                }
                 combat.maj(dt);
-                if (combat.fini) finManche();
+                if (combat.fini && !(duel() && (manches[0] == manches[1] && decisif() && duel.compte(combat, ring, 0) || decisif() && duel.finale(combat, ring, 0)))) finManche();
             }
             case APRES -> {
                 combat.maj(dt);
-                if (age < apres()) return;
+                if (age < (duel() && vainqueur() >= 0 ? Math.max(apres(), 2 * ParolesDuel.DUREE) : apres())) return;   // le temps de se dire au revoir
                 if (vainqueur() < 0) { numero++; manche(combat.b[0].jauge, combat.b[1].jauge); return; }
                 victoires[vainqueur()]++;
                 passer(Phase.FINI);
@@ -190,60 +213,72 @@ class BoxeADeux extends Duo implements Combat.Suites {
             case FINI -> { }
         }
     }
+    /** Cette manche décide du match. */
+    private boolean decisif() { int v = combat.vainqueur(); return v >= 0 && manches[v] == POUR_GAGNER - 1; }
     private void finManche() {
         int v = combat.vainqueur();
         if (v >= 0) manches[v]++;
         if (vainqueur() >= 0) combatFini();
+        if (duel()) { duel.fini(); if (vainqueur() >= 0) duel.paroles.finir(vainqueur()); }
+        if (duel() && propre && vainqueur() == 1) { Progres.auMoins("boxe.zombieBattu", 1); Progres.verifierSucces(); }
         passer(Phase.APRES);
         Son.effet("cloche");
         Son.effet("foule");
         ring.chauffer(1);
-        ring.mot(v < 0 ? "DOUBLE K.-O. !" : "K.-O. !", Monde.largeur / 2, 245, v < 0 ? "#ffffff" : COULEURS[v], 30, APRES - 0.3);
+        ring.mot(v < 0 ? "DOUBLE K.-O. !" : "K.-O. !", Monde.largeur / 2, duel() ? 200 : 245, v < 0 ? "#ffffff" : COULEURS[v], 30, APRES - 0.3);
         if (v < 0) ring.mot("La manche est à refaire", Monde.largeur / 2, 271, "#ffffff", 13, APRES - 0.3);
     }
 
     /* ---------- Ce que donne un coup ---------- */
     /** Où est sa tête : à gauche pour le premier, à droite pour le second. */
     private double visage(int i) { return Monde.largeur / 2 + cote(i) * (ECART - 6); }
-    private static int cote(int i) { return i == 0 ? -1 : 1; }
+    /** Au même endroit, là où ils ont glissé pendant le duel. */
+    private double ici(int i) { return visage(i) + (duel() ? duel.centre : 0); }
+    /** -1 : à gauche ; 1 : à droite. Le zombie et le Sergent échangent parfois leurs places ; leurs jauges, elles, ne bougent pas. */
+    private int cote(int i) { return duel() ? duel.cote(i) : i == 0 ? -1 : 1; }
     @Override public void lance(int qui, Combat.Ordre o) {
         if (o == Combat.Ordre.ESQUIVE) Son.effet("esquive");
         if (o == Combat.Ordre.UPPERCUT) Son.effet("pouvoirPret");
     }
     @Override public void touche(int qui, Combat.Coup c, int degats, boolean contre) {
         boolean gros = contre || c != Combat.Coup.RAPIDE;
-        double x = visage(qui), y = SOL - 122;
+        double x = ici(qui), y = SOL - 122;
         coups[1 - qui]++;
         if (qui == 1) dernier = c;
         arret = Math.max(arret, c == Combat.Coup.UPPERCUT ? 0.12 : gros ? 0.07 : 0);
+        if (duel() && duel.touche(qui, c, contre, x, y)) ring.chauffer(0.4);
         Son.effet(gros ? "coupFort" : "coupPoing");
         Manette.vibrer(gros ? 1 : 0.5, 120);
         ring.eclat(x, y, gros);
         ring.mot("-" + degats, x + cote(qui) * 26, y - 6, contre ? "#ffd060" : "#ffffff", gros ? 17 : 13, 0.9);
         if (contre) { contres[1 - qui]++; ring.mot("CONTRE !", x, y - 40, "#ffd060", 16, 1); }
         ring.chauffer(gros ? 0.25 : 0.08);
-        if (gros) p.secouer(c == Combat.Coup.UPPERCUT ? 4 : 2);
+        if (gros && !duel()) p.secouer(c == Combat.Coup.UPPERCUT ? 4 : 2);
         if (c == Combat.Coup.UPPERCUT) { choc = 0.5; cogneur = 1 - qui; if (effets() == Pugiliste.MIRA) Son.effet(teto() ? "artifice" : "explosion"); if (effets() == Pugiliste.LASSIE) Son.effet("foudreImpact"); if (!contre) ring.mot("UPPERCUT !", x, y - 40, "#ffb040", 16, 1); }
     }
+    @Override public double marge() { return duel() ? DuelSpectacle.RESTE : 0; }
+    @Override public boolean sauve(int qui, Combat.Coup c) { return duel() && duel.sauve(qui); }
+    @Override public boolean intouchable(int qui, Combat.Coup c, int degats) { return duel() && (duel.intouchable(qui) || c == Combat.Coup.RAPIDE && combat.b[qui].pv <= degats + marge()); }   // seul un gros coup finit quelqu'un
     @Override public void bloque(int qui) {
         Son.effet("coupBloque");
-        ring.mot("BLOQUÉ", visage(qui) + cote(qui) * 10, SOL - 140, "#b8b8c0", 11, 0.6);
+        ring.mot("BLOQUÉ", ici(qui) + cote(qui) * 10, SOL - 140, "#b8b8c0", 11, 0.6);
     }
     @Override public void casse(int qui) {
         Son.effet("coupFort");
-        ring.mot("GARDE CASSÉE !", visage(qui) + cote(qui) * 20, SOL - 162, "#ff6a5a", 15, 1);
+        ring.mot("GARDE CASSÉE !", ici(qui) + cote(qui) * 20, SOL - 162, "#ff6a5a", 15, 1);
         ring.chauffer(0.2);
     }
     @Override public void feinte(int qui) {
         if (qui == 0) compter("boxe.feintes", false);
         Son.effet("esquive");
-        ring.mot("FEINTE", visage(qui) + cote(qui) * 10, SOL - 150, "#b8b8c0", 11, 0.6);
+        ring.mot("FEINTE", ici(qui) + cote(qui) * 10, SOL - 150, "#b8b8c0", 11, 0.6);
     }
     @Override public void esquive(int qui, Combat.Coup c) {
         esquives[qui]++;
         if (qui == 0) compter("boxe.esquives", true);
-        ring.mot("ESQUIVÉ !", visage(qui) + cote(qui) * 40, SOL - 140, "#7aff9a", 14, 0.8);
+        ring.mot("ESQUIVÉ !", ici(qui) + cote(qui) * 40, SOL - 140, "#7aff9a", 14, 0.8);
         ring.chauffer(0.12);
+        if (duel()) duel.esquive(qui, c);
     }
 
     /* ---------- Dessin ---------- */
@@ -308,9 +343,9 @@ class BoxeADeux extends Duo implements Combat.Suites {
     private void boxeur(Graphics2D g, int i) {
         if (!present(i)) return;
         Combat.Boxeur q = combat.b[i];
-        double cx = Monde.largeur / 2, x = cx - ECART + elan(q) + decalage(i), bas = baisse(q);
+        double cx = Monde.largeur / 2, x = cx - ECART + elan(q) + decalage(i) + (duel() ? duel.pas(i) : 0), bas = baisse(q);
         AffineTransform droit = g.getTransform();
-        if (i == 1) { g.translate(2 * cx, 0); g.scale(-1, 1); }
+        if (cote(i) > 0) { g.translate(2 * cx, 0); g.scale(-1, 1); }
         g.setColor(new java.awt.Color(Integer.parseInt(COULEURS[i].substring(1), 16) | 0x99000000, true));
         ovale(g, x - 4, SOL, 44, 9);
         teinte(g, 0, 0.45); ovale(g, x - 4, SOL, 38, 6.5);
@@ -319,8 +354,11 @@ class BoxeADeux extends Duo implements Combat.Suites {
             alpha(g, 0.8 * (1 - h / 90)); pave(g, x - 42 + k * 13, SOL - h, 4, 12, k % 2 == 0 ? "#ffd060" : "#ff8a2a");
         }
         alpha(g, 1);
-        BufferedImage img = image(q, zombie(i) ? ZOMBIE : coins.get(i).dossier());
-        double tx = Math.round(x - 29 * ECH), ty = Math.round(SOL - 71 * ECH + bas);
+        String dossier = zombie(i) ? ZOMBIE : coins.get(i).dossier(), pose = !duel() ? null : phase == Phase.ANNONCE && arrive() && duel.accroupi(i, age) ? "accroupi" : duel.pose(i);
+        BufferedImage img = pose == null ? image(q, dossier) : Images.une(dossier + pose);
+        double tx = Math.round(x - 29 * ECH), ty = Math.round(SOL - 71 * ECH + bas - (duel() ? duel.hauteur(i) : 0));
+        if (duel() && duel.impact()) { duel.silhouette(g, img, tx, ty, 80 * ECH, 80 * ECH - bas); g.setTransform(droit); return; }
+        if (duel()) duel.derriere(g, i, q, img, tx, ty, 80 * ECH, 80 * ECH - bas, elan(q));
         habille(g, zombie(i) ? null : coins.get(i).tenue(), img, q.etat != Combat.Etat.KO, tx, ty, 80 * ECH, 80 * ECH - bas, t);
         if (coins.get(i) == Pugiliste.SERGENT && !zombie(i)) cigare(g, q, img, tx, ty);
         parer(g, i, tx, ty);
@@ -330,7 +368,7 @@ class BoxeADeux extends Duo implements Combat.Suites {
             trait(g, 3); ligne(g, x + 42, SOL - 132, x + 49, SOL - 112); ligne(g, x + 49, SOL - 112, x + 49, SOL - 84); ligne(g, x + 49, SOL - 84, x + 42, SOL - 64);
         }
         g.setTransform(droit);
-        double vrai = i == 0 ? x : 2 * cx - x;
+        double vrai = cote(i) < 0 ? x : 2 * cx - x;
         if (q.etat == Combat.Etat.OUVERT) ring.etoiles(g, vrai - cote(i) * 12, SOL - 142);
         else if (q.etat == Combat.Etat.KO && q.age > CHUTE) ring.etoiles(g, vrai + cote(i) * 45, SOL - 44);
         if (q.etat == Combat.Etat.FRAPPE && q.coup != Combat.Coup.RAPIDE && q.age < q.coup.impact)
@@ -470,7 +508,11 @@ class BoxeADeux extends Duo implements Combat.Suites {
         alpha(g, 1);
     }
     @Override void dessinerDessus(Graphics2D g) {
+        boolean duel = duel();
+        AffineTransform cadre = g.getTransform();
+        if (duel) { this.duel.cadrer(g); if (this.duel.pres()) Partie.dessinerDecor(g, p.decor()); }
         ring.derriere(g);
+        if (duel) { this.duel.feux(g, false); this.duel.sol(g); this.duel.salle(g); if (this.duel.impact()) this.duel.choc(g); g.translate(this.duel.centre, 0); }
         if (choc > 0 && effets() == Pugiliste.BRUTUS) {   // l'uppercut de Brutus : le sol en tremble
             double r = (0.5 - choc) * 420;
             for (int k = 0; k < 2; k++) { alpha(g, Confort.doux(choc * 1.6)); trait(g, 4); g.setColor(java.awt.Color.WHITE); g.draw(forme(Monde.largeur / 2, SOL + 2, Math.max(4, r - k * 34), Math.max(1, (r - k * 34) * 0.16))); }
@@ -483,22 +525,27 @@ class BoxeADeux extends Duo implements Combat.Suites {
         if (choc > 0 && effets() == Pugiliste.MIRA) boum(g);
         if (choc > 0 && effets() == Pugiliste.LASSIE) etincelles(g);
         if (choc > 0 && effets() == Pugiliste.SERGENT) braises(g);
-        ring.devant(g);
+        if (duel) { g.translate(-this.duel.centre, 0); this.duel.devant(g); }
+        if (!duel || !this.duel.impact()) ring.devant(g);
+        if (duel) this.duel.feux(g, true);
         decorer(g);
         ring.eclats(g);
         ring.mots(g);
+        g.setTransform(cadre);
         if (phase == Phase.ENTREE) return;
-        for (int i = 0; i < 2; i++) jauges(g, i);
+        boolean cache = duel && this.duel.finale();                      // rien ne doit couvrir leurs deux poings
+        if (!cache) for (int i = 0; i < 2; i++) jauges(g, i);
         if (!enMatch()) return;
         if (solo() && !spectateur() && phase == Phase.ANNONCE) Championnat.ceintures(g, 26 + largeur(g, nom(0), police(12, true, 0)), 113, 38, false);   // à côté de son nom
-        cerne(g, manches[0] + " - " + manches[1], Monde.largeur / 2, 134, 20, 4, "#ffffff", 0);
+        if (!cache) cerne(g, manches[0] + " - " + manches[1], Monde.largeur / 2, 134, 20, 4, "#ffffff", 0);
         if (phase == Phase.ANNONCE || phase == Phase.COMBAT && numero == 1 && age < 9) for (int i = 0; i < humains(); i++) touches(g, i, phase == Phase.ANNONCE ? 1 : Math.min(1, (9 - age) / 1.5));
+        if (duel) this.duel.blanc(g);
     }
     private void jauges(Graphics2D g, int i) {
         Combat.Boxeur q = combat.b[i];
         double l = Math.min(260, Monde.largeur * 0.36), y = 124, x = i == 0 ? 16 : Monde.largeur - 16 - l, l2 = l * 0.6, x2 = i == 0 ? x : x + l - l2, part = q.jauge / Combat.JAUGE;
         boolean pret = q.jauge >= Combat.JAUGE;
-        Ring.jauge(g, x, l, q.pv / Combat.PV, q.pv > 35 ? "#4ad060" : "#e83a3a", nom(i), i == 1);
+        Ring.jauge(g, x, l, combat.vie(i), combat.vie(i) > 0.35 ? "#4ad060" : "#e83a3a", zombie(i) ? "ZOMBIE BOXEUR" : nom(i), i == 1);
         rect(g, i == 0 ? x : x + l - 40, y + 13, 40, 3, COULEURS[i]);
         teinte(g, 0, 0.6); rect(g, x2 - 2, y + 18, l2 + 4, 8);
         rect(g, i == 0 ? x2 : x2 + l2 * (1 - part), y + 20, l2 * part, 4, pret && (int) (t * 6) % 2 == 1 ? "#fff0a0" : "#ff8a2a");

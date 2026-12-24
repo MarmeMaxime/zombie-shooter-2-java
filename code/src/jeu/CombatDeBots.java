@@ -11,7 +11,7 @@ final class CombatDeBots extends BoxeADeux {
 
     CombatDeBots(List<Pugiliste> coins, boolean hardcore) { this(coins, hardcore, null); }
     CombatDeBots(List<Pugiliste> coins, boolean hardcore, Pari pari) { this(coins, new int[2], hardcore, pari); }
-    private CombatDeBots(List<Pugiliste> coins, int[] victoires, boolean hardcore, Pari pari) { super(coins, victoires, hardcore, coins.get(1).bot(hardcore)); gauche = coins.get(0).bot(hardcore); this.pari = pari; }
+    private CombatDeBots(List<Pugiliste> coins, int[] victoires, boolean hardcore, Pari pari) { super(coins, victoires, hardcore, coins.get(1).entreBots(hardcore)); gauche = coins.get(0).entreBots(hardcore); this.pari = pari; }
     /** Ceux qu'on peut y envoyer : ceux qu'on joue, et ceux qu'on peut affronter. */
     static List<Pugiliste> arene() {
         List<Pugiliste> l = new java.util.ArrayList<>(Pugiliste.disponibles());

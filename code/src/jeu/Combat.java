@@ -28,6 +28,13 @@ final class Combat {
         void lance(int qui, Ordre o);
         void casse(int qui);
         void feinte(int qui);
+        /* Pour un combat à part ; jamais dans les autres. */
+        /** Ce coup devait le mettre K.-O. ; rend true s'il s'accroche à son dernier point de vie. */
+        default boolean sauve(int qui, Coup c) { return false; }
+        /** Sauvé aussi s'il ne devait lui rester que cela. */
+        default double marge() { return 0; }
+        /** Ce coup allait le toucher ; rend true s'il le bloque ou l'esquive quand même. */
+        default boolean intouchable(int qui, Coup c, int degats) { return false; }
     }
     static final double PV = 100, JAUGE = 100;
     /** Évité pendant ESQUIVE ; ratée, on reste DECOUVERT ; réussie, l'autre reste OUVERT ; une garde cassée laisse un peu plus longtemps (CASSE) : juste de quoi placer l'uppercut. MEMOIRE : un ordre donné un peu trop tôt n'est pas perdu. */
@@ -56,8 +63,14 @@ final class Combat {
     private final Suites suites;
     boolean fini;                          // au moins un K.-O.
 
-    Combat(Suites s, double jauge1, double jauge2) { suites = s; b[0].jauge = jauge1; b[1].jauge = jauge2; }
+    private final double pvMax, force;     // ceux de tout le monde, sauf pour un combat à part
 
+    Combat(Suites s, double jauge1, double jauge2) { this(s, jauge1, jauge2, PV, 1); }
+    /** Un combat plus long : d'autres points de vie, et des coups plus ou moins forts ; les mêmes des deux côtés. */
+    Combat(Suites s, double jauge1, double jauge2, double pvMax, double force) { suites = s; this.pvMax = pvMax; this.force = force; b[0].pv = b[1].pv = pvMax; b[0].jauge = jauge1; b[1].jauge = jauge2; }
+
+    /** Ce qu'il lui reste, de 0 à 1. */
+    double vie(int i) { return b[i].pv / pvMax; }
     void ordonner(int i, Ordre o) { b[i].attente = o; b[i].depuis = 0; }
     /** 0 ou 1, ou -1 : le combat continue, ou les deux sont tombés. */
     int vainqueur() { return !fini || b[0].pv <= 0 && b[1].pv <= 0 ? -1 : b[0].pv > 0 ? 0 : 1; }
@@ -72,6 +85,11 @@ final class Combat {
             if (fini || q.etat != Etat.FRAPPE || q.porte || q.age < q.coup.impact) continue;
             issues[i] = autre.etat == Etat.ESQUIVE && autre.age <= ESQUIVE + 1e-9 ? Issue.ESQUIVE : autre.etat == Etat.GARDE && q.coup == Coup.RAPIDE ? Issue.BLOQUE : Issue.TOUCHE;
             contre[i] = autre.etat == Etat.OUVERT;
+            if (issues[i] == Issue.TOUCHE && suites.intouchable(1 - i, q.coup, degats(q.coup, contre[i]))) {
+                boolean rapide = q.coup == Coup.RAPIDE;
+                autre.changer(rapide ? Etat.GARDE : Etat.ESQUIVE, rapide ? 0 : ESQUIVE);
+                issues[i] = rapide ? Issue.BLOQUE : Issue.ESQUIVE;
+            }
         }
         Coup[] coups = { b[0].coup, b[1].coup };
         for (int i = 0; i < 2; i++) if (issues[i] != null) b[i].porte = true;
@@ -83,6 +101,7 @@ final class Combat {
         for (Boxeur q : b) finir(q);
         if (!fini) for (int i = 0; i < 2; i++) { obeir(i); user(i, dt); }
     }
+    private int degats(Coup c, boolean contre) { return (int) Math.round((contre ? c.puni : c.degats) * force); }
     private void resoudre(int i, Coup c, Issue issue, boolean contre) {
         Boxeur q = b[i], autre = b[1 - i];
         switch (issue) {
@@ -95,8 +114,10 @@ final class Combat {
             }
             case BLOQUE -> { autre.souffle -= BLOQUER; q.duree += FREIN; suites.bloque(1 - i); }
             case TOUCHE -> {
-                int degats = contre ? c.puni : c.degats;
-                autre.pv = Math.max(0, autre.pv - degats);
+                int degats = degats(c, contre);
+                boolean sauve = autre.pv <= degats + suites.marge() && suites.sauve(1 - i, c);
+                autre.pv = sauve ? 1 : Math.max(0, autre.pv - degats);
+                if (sauve) autre.attente = null;                       // il ne pense plus qu'à se défendre
                 autre.jauge = Math.min(JAUGE, autre.jauge + ENCAISSE);
                 q.jauge = Math.min(JAUGE, q.jauge + c.gain);
                 q.souffle = Math.min(1, q.souffle + TOUCHER);

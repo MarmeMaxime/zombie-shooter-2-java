@@ -5,7 +5,6 @@ import java.awt.Graphics2D;
 /** Un écran dont le milieu défile (à la molette, ou en descendant au clavier) : succès, défis, bestiaire, stats. */
 abstract class EcranListe extends Menu {
     double defile;
-    private double fond = Double.MAX_VALUE;   // jusqu'où on peut défiler
 
     EcranListe(Fenetre f) { super(f); }
     @Override public void molette(double crans) { defile += crans * 45; }

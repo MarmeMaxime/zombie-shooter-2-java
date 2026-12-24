@@ -45,14 +45,28 @@ class Orage extends Regle {
         return false;
     }
 
+    /* Une goutte, dessinée une fois à la taille de l'écran : des centaines de traits penchés coûtent bien plus cher que la même image. */
+    private static java.awt.image.BufferedImage goutte;
+    private static double taille;
+    private static void preparer(double echelle) {
+        if (goutte != null && echelle == taille) return;
+        taille = echelle;
+        goutte = Images.vide((int) Math.ceil(5 * echelle), (int) Math.ceil(14 * echelle));
+        Graphics2D g = goutte.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_STROKE_CONTROL, java.awt.RenderingHints.VALUE_STROKE_PURE);
+        g.scale(echelle, echelle);
+        couleur(g, "#b8c8d8"); trait(g, 1); ligne(g, 4, 1, 1, 13);
+        g.dispose();
+    }
     static void gouttes(Graphics2D g, double l, double h, double t, int n) {
-        couleur(g, "#b8c8d8");
-        trait(g, 1);
+        preparer(Math.max(0.25, Math.abs(g.getTransform().getScaleX())));
+        double large = goutte.getWidth() / taille, haut = goutte.getHeight() / taille;
         alpha(g, 0.55);
         for (int k = 0; k < Math.min(n, 220); k++) {
             double v = 480 + Decors.hasard(k + 0.5) * 240, y = (Decors.hasard(k) * (h + 40) + t * v) % (h + 40) - 20;
             double x = ((Decors.hasard(k * 3.1) * (l + 60) - t * v * 0.18) % (l + 60) + l + 60) % (l + 60) - 30;
-            ligne(g, x, y, x - 3, y + 12);
+            image(g, goutte, x - 4, y - 1, large, haut);
         }
         alpha(g, 1);
     }

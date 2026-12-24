@@ -32,6 +32,7 @@ final class Andree {
         if (nom.equals("protips")) for (String m : Progres.liste("bestiaire")) l.addAll(TEXTES.getOrDefault("protips.monstre." + m, List.of()));
         if (nom.equals("protips") && BoxeADeux.possible()) l.addAll(TEXTES.get("protips.boxe"));
         if (nom.equals("protips") && CombatSergent.rencontre()) l.addAll(TEXTES.get("protips.boxe.sergent"));
+        if (nom.equals("protips") && Affiche.permise()) l.addAll(TEXTES.get("protips.boxe.methode"));
         return l;
     }
     /** Pioche sans se répéter avant la fin de la liste ; l'accueil d'abord. */

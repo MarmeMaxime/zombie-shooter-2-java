@@ -54,7 +54,6 @@ final class Mission extends Scenario {
     void raconter(List<Dialogue.Replique> lignes, Runnable ensuite) { dialogue.raconter(lignes, ensuite); }
     /** La fin secrète : ni gagnée, ni perdue. */
     void finSecrete() { fini = finSecrete = true; fin.run(); }
-    boolean dialogueOuvert() { return dialogue != null && dialogue.ouvert(); }
     static void exploit(String nom, int valeur) { Sauvegarde.poser("campagne.exploit." + nom, valeur); }
 
     /* ---------- Déroulement ---------- */

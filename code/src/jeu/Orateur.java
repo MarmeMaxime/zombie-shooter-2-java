@@ -14,6 +14,7 @@ enum Orateur {
     GORILLE_INCONNU("???", "Brutus", "gege/portrait-repos", "gege/portrait-parle"), GORILLE("Gégé", "Brutus", "gege/portrait-repos", "gege/portrait-parle"),
     COMMANDANT("Commandant", "Commandant", "commandant/portrait-repos", "commandant/portrait-parle"),
     ODETTE("Odette", "Odette", "odette/portrait-repos", "odette/portrait-parle"),
+    BOXEUR("Le Boxeur", "", "", ""),                                                   // au bas de l'écran seulement : jamais de portrait
     MEGAPHONE("Mégaphone", "Radio", "megaphone1", "megaphone2"), SONO("La sono", "Commandant", "sono1", "sono2");
 
     final String nom, voix;                 // voix vide : il ne dit jamais rien

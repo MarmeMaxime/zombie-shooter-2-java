@@ -23,6 +23,8 @@ enum Pugiliste {
     static List<Perso> persos(List<Pugiliste> l) { return l.stream().map(q -> q.perso == null ? Perso.SOLDAT : q.perso).toList(); }
 
     Bot bot(boolean hardcore) { return new Bot(hardcore, habitude, new java.util.Random()); }
+    /** Face à un autre bot. */
+    Bot entreBots(boolean hardcore) { return new Bot(hardcore, habitude.entreBots(), new java.util.Random()); }
     Orateur orateur() { return Orateur.valueOf(name()); }
     Tenue tenue() { return perso == null ? null : Tenue.portee(perso); }
     /** Ses images ; une tenue qui n'en a pas laisse la place à la tenue d'origine. */

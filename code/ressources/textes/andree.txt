@@ -108,6 +108,8 @@ La moitié des coups lourds de Lassie n'arrivent jamais. Esquivez au tout dernie
 Le Soldat ne feinte jamais. S'il arme un coup, il viendra. Feintez-le, vous : il n'a pas l'habitude qu'on lui mente.
 [protips.boxe.sergent]
 Le Sergent apprend vos coups à mesure qu'il les reçoit. Gagnez la première manche. La suivante sera plus chère.
+[protips.boxe.methode]
+L'entraîneur du Sergent récitait sa méthode à mon comptoir. À l'envers aussi, mais il entrait toujours en dernier. Un soir, un mort s'est mis en garde.
 [protips.monstre.tank]
 Le Tank encaisse trois balles. Commencez tôt. Elle est lente, mais elle finit toujours par arriver.
 [protips.monstre.magicalgirl]

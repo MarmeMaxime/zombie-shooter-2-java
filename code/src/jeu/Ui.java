@@ -177,8 +177,7 @@ final class Ui {
             reduction = h * 0.96 / hauteur;
             g.translate(cx(), cy()); g.scale(reduction, reduction); g.translate(-cx(), -cy());
         }
-        for (int i = 10; i > 0; i--) { alpha(g, 0.07); arrondi(g, x - i * 2, y + 10 - i * 2, largeur + i * 4, hauteur + i * 4, i * 2, "#000000"); }
-        alpha(g, 1);
+        ombre(x, y, largeur, hauteur);
         rect(g, x, y, largeur, hauteur, "#444444");
         rect(g, x + 2, y + 4, largeur - 4, hauteur - 6, "#1a1a1a");
         rect(g, x, y, largeur, 4, bord);
@@ -186,6 +185,24 @@ final class Ui {
         double marge = largeur == 640 ? 20 : largeur >= 720 ? 22 : 32;
         rect(g, x + marge, y + yTitre + taille * 0.65, largeur - 2 * marge, 1, souligne);
         return y;
+    }
+
+    /** L'ombre douce autour d'une carte. La carte la cache presque toute : on ne peint que les quatre bandes qui dépassent. */
+    private void ombre(double x, double y, double largeur, double hauteur) {
+        AffineTransform t = g.getTransform();
+        Shape avant = g.getClip();
+        double x0 = t.getTranslateX() + x * t.getScaleX(), y0 = t.getTranslateY() + y * t.getScaleY();
+        int gauche = (int) Math.ceil(x0) + 1, haut = (int) Math.ceil(y0) + 1, droite = (int) (x0 + largeur * t.getScaleX()) - 1, bas = (int) (y0 + hauteur * t.getScaleY()) - 1, loin = 100_000;
+        int[][] bandes = { { -loin, -loin, 2 * loin, loin + haut }, { -loin, bas, 2 * loin, loin }, { -loin, haut, loin + gauche, bas - haut }, { droite, haut, loin, bas - haut } };
+        alpha(g, 0.07);
+        for (int[] b : bandes) {
+            g.setTransform(new AffineTransform());
+            g.clipRect(b[0], b[1], b[2], b[3]);
+            g.setTransform(t);
+            for (int i = 10; i > 0; i--) arrondi(g, x - i * 2, y + 10 - i * 2, largeur + i * 4, hauteur + i * 4, i * 2, "#000000");
+            g.setClip(avant);
+        }
+        alpha(g, 1);
     }
 
     /* ---------- Boutons ---------- */
@@ -316,13 +333,6 @@ final class Ui {
     /** plus : de combien la descendre. */
     void annonce(double dt, double plus) {
         ageAnnonce += dt;
-        if (Parfait.actif) {               // on doit toujours savoir s'il est allumé
-            g.setTransform(origine);
-            String t = "🥊 BOT PARFAIT";
-            double lt = largeur(g, t, police(10, true, 0));
-            alpha(g, 0.8); arrondi(g, 6, Monde.HAUTEUR - 24, lt + 16, 18, 4, "#1a1a1a"); alpha(g, 1);
-            texte(t, 14 + lt / 2, Monde.HAUTEUR - 11.5, 10, true, "#ffd700");
-        }
         if (annonce.isEmpty() || ageAnnonce > 3.5 || Progres.presse) {
             if (Progres.presse && !annonce.isEmpty() && ageAnnonce < 1.5) { String apres = Progres.ANNONCES.poll(); Progres.ANNONCES.addFirst(annonce); Progres.ANNONCES.addFirst(apres); }   // à peine vue : elle repassera
             Progres.presse = false;

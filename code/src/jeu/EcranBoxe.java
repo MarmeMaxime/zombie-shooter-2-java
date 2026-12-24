@@ -11,7 +11,11 @@ final class EcranBoxe extends Menu {
 
     @Override public void dessiner(Ui ui) {
         ui.voile(0, 0, 0, 0.8);
+        double marge = ui.cx() - 330 * Math.min(1, ui.h * 0.96 / 430), large = Math.min(78, marge - 16);
+        boolean affiche = Affiche.permise(), mur = large >= 44;        // à côté de la carte s'il y a la place, sinon dans son coin
+        if (affiche && mur) Affiche.accrocher(ui, (marge - large) / 2, 70, large, () -> f.montrer(new Affiche(f, this)));
         double y = ui.carte(660, 430, "BOXE", 38), x = ui.cx() - 298;
+        if (affiche && !mur) Affiche.accrocher(ui, x + 560, y + 7, 32, () -> f.montrer(new Affiche(f, this)));
         ui.bouton("Normal", x, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.CONTOUR : Ui.Style.PLEIN, () -> f.difficulte(false));
         ui.bouton("Hardcore", x + 302, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.PLEIN : Ui.Style.CONTOUR, () -> f.difficulte(true));
         List<Pugiliste> l = BoxeADeux.boxeurs(true);

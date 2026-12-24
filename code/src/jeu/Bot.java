@@ -17,7 +17,8 @@ final class Bot implements Combat.Adversaire {
     private static final Force NORMAL = new Force(0.32, 0.46, 0.5, 0.12, 0.6, 1.5, 0.12, 0.45, 0.65, 2, 0.25, 0.3, 0.25), HARDCORE = new Force(0.25, 0.7, 0.7, 0.07, 0.35, 1.1, 0.3, 0.6, 0.85, 2, 0.45, 0.3, 0.25);
     /** Sa façon de se battre. Elle ne change que ses choix : les règles, le temps de réaction et la précision restent ceux de la difficulté. */
     enum Habitude {
-        AUCUNE, FONCEUR, GUETTEUR, FEINTEUR, METHODIQUE, RENARD;   // le renard : patient, menteur, et il apprend (acquis)
+        AUCUNE, FONCEUR, GUETTEUR, FEINTEUR, METHODIQUE, RENARD,   // le renard : patient, menteur, et il apprend (acquis)
+        FEINTEUR_ENTRE_BOTS, RENARD_ENTRE_BOTS;                    // l'un moins sûr de lui, l'autre plus : contre un joueur, rien ne change
         private Force force(boolean dur) {
             Force b = dur ? HARDCORE : NORMAL;
             return switch (this) {
@@ -25,10 +26,14 @@ final class Bot implements Combat.Adversaire {
                 case FONCEUR -> dur ? b.choix(0.5, 0.55, 0.1, 0.45, 0.08, 0.2, 0.3, 0.2, 0.02) : b.choix(0.18, 0.25, 0.3, 0.9, 0.04, 0.1, 0.1, 0.3, 0.02);
                 case GUETTEUR -> dur ? b.choix(0.6, 0.66, 1.2, 2.2, 0.1, 0.6, 0.3, 0.35, 0.7) : b.choix(0.55, 0.65, 1.2, 2.2, 0.05, 0.6, 0.3, 0.35, 0.65);
                 case FEINTEUR -> dur ? b.choix(0.76, 0.9, 0.2, 0.6, 0.45, 0.7, 0.75, 0.45, 0.12) : b.choix(0.62, 0.75, 0.3, 0.9, 0.4, 0.6, 0.55, 0.45, 0.12);
+                case FEINTEUR_ENTRE_BOTS -> dur ? b.choix(0.68, 0.9, 0.2, 0.6, 0.45, 0.7, 0.62, 0.45, 0.12) : b.choix(0.54, 0.75, 0.3, 0.9, 0.4, 0.6, 0.55, 0.25, 0.12);
+                case RENARD_ENTRE_BOTS -> dur ? b.choix(0.7, 0.75, 0.35, 1.1, 0.5, 0.75, 0.8, 0.8, 0.25) : b.choix(0.68, 0.57, 0.35, 1.21, 0.5, 0.85, 0.72, 0.61, 0.31);
                 case METHODIQUE -> dur ? b.choix(0.8, 0.78, 0.86, 1.16, 0, 0.8, 0.85, 0.35, 0.45) : b.choix(0.75, 0.78, 0.6, 1.2, 0, 0.7, 0.65, 0.4, 0.42);   // rien pour rire : il lit, il pare, il punit
                 case RENARD -> dur ? b.choix(0.64, 0.9, 0.35, 1.1, 0.5, 0.75, 0.8, 0.8, 0.25) : b.choix(0.64, 0.57, 0.35, 1.21, 0.5, 0.85, 0.61, 0.61, 0.31);
             };
         }
+        /** Sa version pour un combat où personne ne joue. */
+        Habitude entreBots() { return this == FEINTEUR ? FEINTEUR_ENTRE_BOTS : this == RENARD ? RENARD_ENTRE_BOTS : this; }
     }
     /** reponse : c'était pour répondre à un gros coup du bot déjà bien parti, pas une habitude (un rapide ne laisse pas le temps de réagir). */
     private record Vu(double quand, Combat.Etat etat, Combat.Coup coup, boolean reponse) { }
@@ -57,7 +62,7 @@ final class Bot implements Combat.Adversaire {
     private String tout = "";              // tous les gestes de l'autre, même ses réponses
 
     Bot(boolean hardcore, Random r) { this(hardcore, Habitude.AUCUNE, r); }
-    Bot(boolean hardcore, Habitude h, Random r) { f = h.force(hardcore); attentif = h != Habitude.AUCUNE; apprend = h == Habitude.RENARD; this.r = r; oublier(); }
+    Bot(boolean hardcore, Habitude h, Random r) { f = h.force(hardcore); attentif = h != Habitude.AUCUNE; apprend = h == Habitude.RENARD || h == Habitude.RENARD_ENTRE_BOTS; this.r = r; oublier(); }
     /** Une nouvelle manche. */
     @Override public void oublier() { vus.clear(); enGarde = false; annuler = 0; etatAvant = Combat.Etat.REPOS; ageAvant = garde = 0; prevu = null; passe = tout = ""; sonne = franc = false; dernier = null; serie = 0; prochain = t + entre(f.de, f.a); }
 

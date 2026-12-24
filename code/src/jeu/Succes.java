@@ -135,10 +135,6 @@ record Succes(String id, String nom, String description, String titre, String co
             "Dernier étage. Tout le monde descend.", 200, 10, "", false, () -> Progres.compte("boxe.uppercuts")),
         new Succes("ceinture", "La ceinture", "Gagner le championnat en hardcore", "Tenant du titre",
             "Elle est un peu grande. Tu vas grandir.", 400, 1, "", false, () -> Championnat.ceinture(true) ? 1 : 0),
-        new Succes("insubordination", "Insubordination", "Battre le Sergent", "Chef du chef",
-            "Il dit qu'il a glissé.", 500, 1, "", false, () -> CombatSergent.battu() ? 1 : 0),
-        new Succes("zombie_boxeur", "La mort n'affaiblit pas", "Lancer un combat avec le bot parfait, dans la peau du zombie boxeur", "La mort n'affaiblit pas",
-            "", 0, 1, "", false, () -> Progres.compte("boxe.zombie")),
         new Succes("coude_a_coude", "Coude à coude", "Finir un duel à moins de 50 points d'écart", "Mauvais perdant",
             "Vous allez en reparler toute la soirée.", 0, 1, "", false, () -> Progres.compte("duel.serres")),
         new Succes("sous_la_mer", "Sous la mer", "Finir un duel sous zéro", "Sous-marin",
@@ -186,14 +182,21 @@ record Succes(String id, String nom, String description, String titre, String co
         new Succes("legende", "Légende vivante", "Réussir les 80 défis", "Légende vivante",
             "Le camp chantera ton nom. Faux, mais avec cœur.", 1500, 80, "", false, Defi::reussis),
         new Succes("tir_ami", "Tir ami", "Trouver la fin secrète de « La Débandade »", "Gâchette facile",
-            "Oups.", 150, 1, "", true, () -> Progres.compte("campagne.secret.tirAmi"))
+            "Oups.", 150, 1, "", true, () -> Progres.compte("campagne.secret.tirAmi")),
+        // Ceux dont rien ne parle avant de les avoir : toujours les derniers
+        new Succes("insubordination", "Insubordination", "Battre le Sergent", "Chef du chef",
+            "Il dit qu'il a glissé.", 500, 1, "", false, () -> CombatSergent.battu() ? 1 : 0),
+        new Succes("zombie_boxeur", "La mort n'affaiblit pas", "Lancer un combat avec le bot parfait, dans la peau du zombie boxeur", "La mort n'affaiblit pas",
+            "", 0, 1, "", false, () -> Progres.compte("boxe.zombie")),
+        new Succes("bot_imparfait", "C'était pas un bot parfait ?", "Voir le Sergent battre le zombie boxeur", "C'était pas un bot parfait ?",
+            "", 0, 1, "", false, () -> Progres.compte("boxe.zombieBattu"))
     );
 
     /** Ce qu'il rapporte, après un séparateur ; rien s'il ne rapporte pas de crânes. */
     String gain() { return recompense == 0 ? "" : " · +" + recompense + " 💀"; }
     private static final java.util.Set<String> BOXE = java.util.Set.of("diplome_ring", "du_vent", "bluffeur", "service_apres_vente", "ceinture");
     /** Ceux dont rien ne parle, pas même le total, tant qu'on ne les a pas. */
-    boolean cache() { return (id.equals("insubordination") || id.equals("zombie_boxeur")) && valeur.getAsInt() < objectif && !obtenu(); }
+    boolean cache() { return (id.equals("insubordination") || id.equals("zombie_boxeur") || id.equals("bot_imparfait")) && valeur.getAsInt() < objectif && !obtenu(); }
     /** Ceux qu'on montre et qu'on compte : ceux de la boxe attendent qu'elle soit ouverte. */
     static List<Succes> visibles() { return LISTE.stream().filter(s -> !s.cache() && (BoxeADeux.possible() || !BOXE.contains(s.id))).toList(); }
     /** « 12 / 83 » */

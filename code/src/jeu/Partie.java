@@ -107,6 +107,8 @@ final class Partie {
         fumee.decaler(dx);
     }
 
+    /** Une secousse brève : force en pixels, durée en secondes. */
+    void secouer(double force, double duree) { forceTremble = Confort.doux(force); tremble = dureeTremble = duree; }
     /** Tremblement de l'écran, de 1 (léger) à 4 (fort). */
     void secouer(int force) {
         int niveau = Math.min(4, force);

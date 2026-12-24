@@ -1,4 +1,9 @@
 [
+  { "version": "1.1.5.3", "textes": [
+    "En hardcore, dans deux missions du chapitre 2, les zombies n'arrivent plus coup sur coup aux deux bouts de l'écran.",
+    "Boxe entre bots : les combats sont plus équilibrés, et les cotes des paris ont été recalculées.",
+    "La pluie demande moins de travail à ton ordinateur."
+  ] },
   { "version": "1.1.5.2", "textes": [
     "Le succès « Recruteur » se débloque enfin quand toute l'équipe est là. Si tu as déjà tout le monde, il arrive tout seul.",
     "Dans la mission « Averse », la pluie ne couvre plus la musique ni les voix."
