@@ -358,6 +358,7 @@
      "min": 0.5,
      "acceleration": 0.008,
      "groupe": 0.42,
+     "ecart": 120,
      "joggeur": 0.2,
      "tank": 0.14
     }
@@ -605,6 +606,7 @@
      "min": 0.54,
      "acceleration": 0.009,
      "groupe": 0.32,
+     "ecart": 120,
      "tank": 0.15,
      "joggeur": 0.15,
      "infirmier": 0.1,

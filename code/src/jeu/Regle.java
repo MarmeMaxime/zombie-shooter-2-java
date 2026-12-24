@@ -53,8 +53,16 @@ class Regle {
     boolean toutSeule() { return false; }
     /** Une commande du joueur ; rend true si la règle s'en est servie. */
     boolean commande(Commande c, boolean appui) { return false; }
-    /** Un monstre vient d'arriver. */
-    void apparu(Monstre z, Donnees apparition) { }
+    /** Un monstre vient d'arriver. « ecart » : jamais plus loin du précédent que ça, plus ce que le joueur a eu le temps de parcourir
+     *  (avec une arme lente, deux arrivées aux deux bouts de l'écran ne laissaient aucune chance). */
+    void apparu(Monstre z, Donnees apparition) {
+        if (!apparition.a("ecart")) return;
+        double loin = apparition.nombre("ecart") + p.joueur.vitesse * (p.temps - dernier);
+        if (dernier > 0) z.y = Monde.hasard(Math.max(Monde.Y_MIN, hauteur - loin), Math.min(Monde.Y_MAX, hauteur + loin));
+        hauteur = z.y;
+        dernier = p.temps;
+    }
+    private double hauteur, dernier;   // celle de la dernière arrivée, et quand
     /** Rend true si les victimes ne comptent pas (le but est ailleurs). */
     boolean tue(Monstre z) { return false; }
     /** Rend true si la règle s'occupe de la suite (sinon la mission est gagnée). */
