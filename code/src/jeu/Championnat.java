@@ -21,14 +21,16 @@ final class Championnat extends BoxeADeux {
         return switch (moi) {
             case SOLDAT -> List.of(Pugiliste.BRUTUS, Pugiliste.MIRA, Pugiliste.LASSIE);
             case BRUTUS -> List.of(Pugiliste.MIRA, Pugiliste.LASSIE, Pugiliste.SOLDAT);
-            case LASSIE, SERGENT -> List.of(Pugiliste.BRUTUS, Pugiliste.MIRA, Pugiliste.SOLDAT);
+            case LASSIE, SERGENT, GEGE -> List.of(Pugiliste.BRUTUS, Pugiliste.MIRA, Pugiliste.SOLDAT);
             case MIRA -> List.of(Pugiliste.BRUTUS, Pugiliste.LASSIE, Pugiliste.SOLDAT);
         };
     }
 
-    private static String cle(boolean hardcore) { return "boxe.ceinture." + (hardcore ? "hardcore" : "normal"); }
-    static boolean ceinture(boolean hardcore) { return Sauvegarde.nombre(cle(hardcore), 0) > 0; }
+    private static String cleCeinture(boolean hardcore) { return "boxe.ceinture." + (hardcore ? "hardcore" : "normal"); }
+    static boolean ceinture(boolean hardcore) { return Sauvegarde.nombre(cleCeinture(hardcore), 0) > 0; }
 
+    /** Les adversaires viennent dans leur tenue de tous les jours. */
+    @Override String garderobe(int i) { return i == 0 ? super.garderobe(i) : null; }
     boolean gagne() { return vainqueur() == 0; }
     boolean champion() { return gagne() && rang == COMBATS - 1; }
     boolean neuve() { return neuve; }
@@ -55,7 +57,7 @@ final class Championnat extends BoxeADeux {
             case BRUTUS -> "Je vais y aller doucement. Non, je plaisante.";
             case MIRA -> "Sans explosifs ? Bon. Je vais improviser.";
             case LASSIE -> "Essaie de me toucher, pour voir.";
-            case SERGENT -> "";
+            case SERGENT, GEGE -> "";
         };
     }
     @Override void demarrer() { super.demarrer(); dire(coins.get(1).orateur(), replique(coins.get(1))); ring.mot("Combat " + (rang + 1) + " / " + COMBATS + " · " + coins.get(1).nom, Monde.largeur / 2, 209, "#ffffff", 13, 1.4); }
@@ -64,7 +66,7 @@ final class Championnat extends BoxeADeux {
         super.combatFini();
         if (!champion() || !propre) return;
         neuve = !ceinture(hardcore);
-        Sauvegarde.ecrire(cle(hardcore), 1);
+        Sauvegarde.ecrire(cleCeinture(hardcore), 1);
         if (defi()) CombatSergent.rencontrer();
     }
     /** Le hardcore gagné, il reste quelqu'un. */

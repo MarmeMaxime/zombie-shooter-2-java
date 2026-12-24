@@ -12,8 +12,7 @@ final class EcranBots extends Menu {
     @Override public void dessiner(Ui ui) {
         ui.voile(0, 0, 0, 0.8);
         double y = ui.carte(660, 432, "BOT CONTRE BOT", 34), x = ui.cx() - 298;
-        ui.bouton("Normal", x, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.CONTOUR : Ui.Style.PLEIN, () -> f.difficulte(false));
-        ui.bouton("Hardcore", x + 302, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.PLEIN : Ui.Style.CONTOUR, () -> f.difficulte(true));
+        difficultes(ui, x, y + 57);
         List<Pugiliste> l = CombatDeBots.choisis();
         for (int i = 0; i < 2; i++) carte(ui, l.get(i), l.get(1 - i), i, x + i * (LARGE + 8), y + 93);
         mise(ui, l, x, y + 301);
@@ -37,12 +36,13 @@ final class EcranBots extends Menu {
         arrondi(ui.g, x + 2, y + 2, LARGE - 4, HAUT - 4, 4, "#222222");
         java.awt.geom.AffineTransform droit = ui.g.getTransform();
         if (i == 1) { ui.g.translate(2 * x + LARGE, 0); ui.g.scale(-1, 1); }   // face à face
-        BoxeADeux.enGarde(ui.g, p, x + 100, y + 8, 110, temps());
+        BoxeADeux.enGarde(ui.g, p, Garderobe.tenue(CombatDeBots.CLE, i, p), x + 101, y + 6, 96, temps());
         ui.g.setTransform(droit);
-        ui.texte(p.nom.toUpperCase(), x + LARGE / 2, y + 136, 16, true, Ui.BLANC);
-        ui.texte(p.style, x + LARGE / 2, y + 153, 11, false, Ui.GRIS);
+        ui.texte(p.nom.toUpperCase(), x + LARGE / 2, y + 113, 16, true, Ui.BLANC);
+        tenues(ui, CombatDeBots.CLE, i, p, x + 62, y + 118, 170);
+        ui.texte(p.style, x + LARGE / 2, y + 156, 11, false, Ui.GRIS);
         if (Pari.ouverts()) ui.bouton("Miser " + Pari.ecrire(Pari.taux(p, autre, f.hardcore)), x + 82, y + 162, 130, 28, 13, Pari.choix == i ? Ui.Style.PLEIN : Ui.Style.DORE, () -> Pari.choix = Pari.choix == i ? -1 : i);
-        ui.bouton("◀", x + 12, y + 60, 48, 32, 14, Ui.Style.CONTOUR, () -> CombatDeBots.changer(i, -1));
-        ui.bouton("▶", x + LARGE - 60, y + 60, 48, 32, 14, Ui.Style.CONTOUR, () -> CombatDeBots.changer(i, 1));
+        ui.bouton("◀", x + 12, y + 46, 48, 32, 14, Ui.Style.CONTOUR, () -> CombatDeBots.changer(i, -1));
+        ui.bouton("▶", x + LARGE - 60, y + 46, 48, 32, 14, Ui.Style.CONTOUR, () -> CombatDeBots.changer(i, 1));
     }
 }

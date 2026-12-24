@@ -43,18 +43,15 @@ final class EcranDuo extends Menu {
     }
     /** gants : celui qui boxe, ou null dans les autres modes. */
     private void carte(Ui ui, Perso p, Pugiliste gants, int i, double x, double y) {
-        String c = Duo.COULEURS[i];
-        arrondi(ui.g, x, y, LARGE, HAUT, 6, c);
-        arrondi(ui.g, x + 2, y + 2, LARGE - 4, HAUT - 4, 4, "#222222");
-        ui.texte("JOUEUR " + (i + 1), x + 80, y + 21, 13, true, c);
+        carteDe(ui, i, "JOUEUR " + (i + 1), x, y, LARGE, HAUT);
         boolean boxe = gants != null;
-        Tenue tenue = Tenue.portee(p);
-        if (boxe) BoxeADeux.enGarde(ui.g, gants, x + 42, y + 22, 88, temps());
-        else Tenue.dessiner(ui.g, tenue, Tenue.sprites(p, tenue).arret(), x + 44, y + 28, 72, 0, temps());
-        ui.texte((boxe ? gants.nom : p.nom).toUpperCase(), x + 80, y + 118, 15, true, Ui.BLANC);
-        if (!boxe || BoxeADeux.choix()) {
-            ui.bouton("◀", x + 12, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> { if (boxe) BoxeADeux.choisir(false, i, -1); else Duo.changer(i, -1); });
-            ui.bouton("▶", x + 84, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> { if (boxe) BoxeADeux.choisir(false, i, 1); else Duo.changer(i, 1); });
+        if (boxe) boxeurDe(ui, false, i, gants, x, y);
+        else {
+            Tenue tenue = Tenue.portee(p);
+            Tenue.dessiner(ui.g, tenue, Tenue.sprites(p, tenue).arret(), x + 44, y + 28, 72, 0, temps());
+            ui.texte(p.nom.toUpperCase(), x + 80, y + 118, 15, true, Ui.BLANC);
+            ui.bouton("◀", x + 12, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> Duo.changer(i, -1));
+            ui.bouton("▶", x + 84, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> Duo.changer(i, 1));
         }
         double lx = x + 162, ly = y + 21;
         boolean manette = Manette.branchee() && Duo.manette() == i;

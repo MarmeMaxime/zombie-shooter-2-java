@@ -14,11 +14,11 @@ class EcranVestiaire extends Menu {
     private Caisse.Dechet dechet;
     private double age;
 
-    private final EcranCaisses boutique;   // celle d'où on vient
-    EcranVestiaire(Fenetre f) { this(f, null); }
-    EcranVestiaire(Fenetre f, EcranCaisses boutique) { super(f); this.boutique = boutique; choisir(f.perso); }
+    private final Ecran avant;             // celui d'où on vient
+    EcranVestiaire(Fenetre f) { this(f, new MenuPrincipal(f)); }
+    EcranVestiaire(Fenetre f, Ecran avant) { super(f); this.avant = avant; choisir(f.perso); }
     @Override public void dessinerFond(Graphics2D g, double dt) { super.dessinerFond(g, dt); age += dt; }
-    @Override public void retour() { f.montrer(boutique != null ? boutique : new EcranCaisses(f)); }
+    @Override public void retour() { f.montrer(avant); }
     private void choisir(Perso p) { perso = p; essayer(Tenue.portee(p)); }
     private void essayer(Tenue t) { if (t != essai || dechet != null) age = 0; essai = t; dechet = null; }
     private boolean connue(Tenue t) { return t == null || t.possedee(perso); }

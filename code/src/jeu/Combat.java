@@ -48,6 +48,7 @@ final class Combat {
         Etat etat = Etat.REPOS;
         Coup coup;
         boolean garde;                     // la touche est tenue
+        boolean solide;                    // sa garde ne s'use pas, et arrête tout
         boolean droite;                    // un poing, puis l'autre
         boolean reussie;                   // son esquive a servi
         private boolean porte;             // son coup est déjà arrivé
@@ -83,7 +84,7 @@ final class Combat {
         for (int i = 0; i < 2; i++) {
             Boxeur q = b[i], autre = b[1 - i];
             if (fini || q.etat != Etat.FRAPPE || q.porte || q.age < q.coup.impact) continue;
-            issues[i] = autre.etat == Etat.ESQUIVE && autre.age <= ESQUIVE + 1e-9 ? Issue.ESQUIVE : autre.etat == Etat.GARDE && q.coup == Coup.RAPIDE ? Issue.BLOQUE : Issue.TOUCHE;
+            issues[i] = autre.etat == Etat.ESQUIVE && autre.age <= ESQUIVE + 1e-9 ? Issue.ESQUIVE : autre.etat == Etat.GARDE && (q.coup == Coup.RAPIDE || autre.solide) ? Issue.BLOQUE : Issue.TOUCHE;
             contre[i] = autre.etat == Etat.OUVERT;
             if (issues[i] == Issue.TOUCHE && suites.intouchable(1 - i, q.coup, degats(q.coup, contre[i]))) {
                 boolean rapide = q.coup == Coup.RAPIDE;
@@ -112,7 +113,7 @@ final class Combat {
                 if (q.etat == Etat.FRAPPE) q.changer(Etat.OUVERT, OUVERT);
                 suites.esquive(1 - i, c);
             }
-            case BLOQUE -> { autre.souffle -= BLOQUER; q.duree += FREIN; suites.bloque(1 - i); }
+            case BLOQUE -> { if (!autre.solide) autre.souffle -= BLOQUER; q.duree += FREIN; suites.bloque(1 - i); }
             case TOUCHE -> {
                 int degats = degats(c, contre);
                 boolean sauve = autre.pv <= degats + suites.marge() && suites.sauve(1 - i, c);
@@ -129,7 +130,7 @@ final class Combat {
     }
     private void user(int i, double dt) {
         Boxeur q = b[i];
-        q.souffle = Math.min(1, q.souffle + (q.etat == Etat.GARDE ? -TENIR : SOUFFLER) * dt);
+        q.souffle = Math.min(1, q.souffle + (q.etat == Etat.GARDE && !q.solide ? -TENIR : SOUFFLER) * dt);
         if (q.souffle > 0 || q.etat != Etat.GARDE) return;
         q.changer(Etat.OUVERT, CASSE);
         q.souffle = 0.4;                   // de quoi se couvrir un peu en se reprenant

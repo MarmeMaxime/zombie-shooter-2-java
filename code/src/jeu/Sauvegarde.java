@@ -9,22 +9,31 @@ import java.util.*;
 
 /** Les réglages et les records, dans un petit fichier texte du dossier de l'utilisateur. */
 final class Sauvegarde {
-    private static final Path FICHIER = Path.of(System.getProperty("sauvegarde",
+    private static final Path PREMIER = Path.of(System.getProperty("sauvegarde",
         System.getProperty("user.home") + "/.zombie-shooter-2/sauvegarde.properties"));
+    /** Trois parties séparées. La première garde le fichier de toujours : une version plus ancienne du jeu la retrouve. */
+    static final int EMPLACEMENTS = 3;
+    private static int emplacement = 1;
+    private static Path FICHIER = PREMIER;
     private static final Properties DONNEES = new Properties();
     private static boolean aEcrire;
 
     static void charger() {
+        try { placer(Integer.parseInt(Files.readString(MARQUE).strip())); } catch (IOException | NumberFormatException e) { placer(1); }
+        if (!Files.exists(FICHIER)) placer(1);
+        lire();
+    }
+    private static void lire() {
         if (!Files.exists(FICHIER)) return;
         try (Reader r = Files.newBufferedReader(FICHIER, StandardCharsets.UTF_8)) { DONNEES.load(r); }
         catch (IOException | IllegalArgumentException e) { System.err.println("Sauvegarde illisible : " + e.getMessage()); DONNEES.clear(); }
         if (!DONNEES.isEmpty()) return;
         // Fichier abîmé ou vide : on le met de côté, et on repart du dernier point de restauration
-        try { Files.copy(FICHIER, FICHIER.resolveSibling("sauvegarde-abimee.properties"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { System.err.println(e.getMessage()); }
+        try { Files.copy(FICHIER, FICHIER.resolveSibling(emplacement == 1 ? "sauvegarde-abimee.properties" : "sauvegarde-abimee-" + emplacement + ".properties"), StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { System.err.println(e.getMessage()); }
         List<Point> points = points();
         if (!points.isEmpty()) { DONNEES.putAll(points.getFirst().donnees); aEcrire = true; }
     }
-    static Path erreurs() { return FICHIER.resolveSibling("erreurs.txt"); }
+    static Path erreurs() { return PREMIER.resolveSibling("erreurs.txt"); }
     /** Une erreur du jeu, avec la date, dans erreurs.txt à côté de la sauvegarde. */
     static void noter(Throwable erreur) {
         erreur.printStackTrace();
@@ -33,7 +42,7 @@ final class Sauvegarde {
         erreur.printStackTrace(new PrintWriter(t));
         try {
             Files.createDirectories(FICHIER.toAbsolutePath().getParent());
-            Files.writeString(FICHIER.resolveSibling("erreurs.txt"), LocalDateTime.now() + "\n" + t + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(erreurs(), LocalDateTime.now() + "\n" + t + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) { System.err.println(e.getMessage()); }
     }
     static String lire(String cle, String defaut) { return DONNEES.getProperty(cle, defaut); }
@@ -72,7 +81,8 @@ final class Sauvegarde {
 
     /* ---------- Points de restauration : des copies datées, à côté de la sauvegarde ---------- */
     record Point(Path fichier, String date, String raison, Properties donnees) { }
-    private static final Path HISTORIQUE = FICHIER.resolveSibling("historique");
+    private static Path HISTORIQUE = historique(1);
+    private static Path historique(int n) { return PREMIER.resolveSibling(n == 1 ? "historique" : "historique-" + n); }
     private static final String RAISON = "point.raison";
     private static final int POINTS_MAX = 15;
 
@@ -80,14 +90,70 @@ final class Sauvegarde {
         sauver();
         List<Point> points = points();
         if (DONNEES.isEmpty() || !points.isEmpty() && points.getFirst().donnees.equals(DONNEES)) return;   // rien n'a changé
-        Properties copie = copie();
-        copie.setProperty(RAISON, raison);
         try {
-            Files.createDirectories(HISTORIQUE);
-            ecrireDans(HISTORIQUE.resolve(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS")) + ".properties"), copie);
+            garder(HISTORIQUE, copie(), raison);
             for (int i = POINTS_MAX - 1; i < points.size(); i++) Files.deleteIfExists(points.get(i).fichier);
         } catch (IOException e) { System.err.println("Point de restauration impossible : " + e.getMessage()); }
     }
+    private static void garder(Path historique, Properties copie, String raison) throws IOException {
+        copie.setProperty(RAISON, raison);
+        Files.createDirectories(historique);
+        ecrireDans(historique.resolve(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS")) + ".properties"), copie);
+    }
+
+    /* ---------- Les emplacements : une partie chacun, avec son historique ; les réglages, eux, suivent le joueur ---------- */
+    private static final java.util.regex.Pattern REGLAGE = java.util.regex.Pattern.compile("langue|son|volume\\..*|pleinEcran|vibrations|conseils|confort|maj|versionVue|touche\\..*|duo\\.manette");
+    private static final Path MARQUE = PREMIER.resolveSibling(racine() + "-emplacement.txt");   // celui de la dernière fois
+    private static String racine() { return PREMIER.getFileName().toString().replaceFirst("\\.properties$", ""); }
+    private static Path fichier(int n) { return n == 1 ? PREMIER : PREMIER.resolveSibling(racine() + "-" + n + ".properties"); }
+    private static void placer(int n) {
+        emplacement = n >= 1 && n <= EMPLACEMENTS ? n : 1;
+        FICHIER = fichier(emplacement);
+        HISTORIQUE = historique(emplacement);
+        AVANT_TRICHES = PREMIER.resolveSibling(emplacement == 1 ? "avant-triches.properties" : "avant-triches-" + emplacement + ".properties");
+    }
+    static int emplacement() { return emplacement; }
+    /** Ce que contient cet emplacement ; null s'il est libre. */
+    static Properties contenu(int n) {
+        if (n == emplacement) return copie();
+        if (!Files.exists(fichier(n))) return null;
+        try { return lireDans(fichier(n)); } catch (IOException | IllegalArgumentException e) { return new Properties(); }   // (abîmé : pris quand même)
+    }
+    /** Passe à une autre partie, neuve si l'emplacement est libre. Rend false, sans rien changer, si celle en cours n'a pas pu être écrite. */
+    static boolean aller(int n) {
+        if (n == emplacement || n < 1 || n > EMPLACEMENTS) return false;
+        point("Avant de changer de partie");
+        if (aEcrire) return false;
+        Properties reglages = copie(), avant = copie();
+        reglages.keySet().removeIf(c -> !REGLAGE.matcher(c.toString()).matches());
+        int ancien = emplacement;
+        placer(n);
+        DONNEES.clear();
+        lire();
+        DONNEES.keySet().removeIf(c -> REGLAGE.matcher(c.toString()).matches());
+        DONNEES.putAll(reglages);
+        aEcrire = true;
+        sauver();
+        try {
+            if (aEcrire) throw new IOException("emplacement " + n + " impossible à écrire");
+            Files.writeString(MARQUE, "" + n);
+            return true;
+        } catch (IOException e) {
+            System.err.println("Changement de partie impossible : " + e.getMessage());
+            placer(ancien);
+            DONNEES.clear();
+            DONNEES.putAll(avant);
+            aEcrire = false;
+            return false;
+        }
+    }
+    /** Libère un emplacement où l'on n'est pas ; ce qu'il contenait reste dans son historique. */
+    static boolean vider(int n) {
+        if (n == emplacement || !Files.exists(fichier(n))) return false;
+        try { garder(historique(n), lireDans(fichier(n)), "Avant de supprimer la partie"); Files.delete(fichier(n)); return true; }
+        catch (IOException | IllegalArgumentException e) { return false; }
+    }
+
     /** Du plus récent au plus ancien ; un fichier illisible est ignoré. */
     static List<Point> points() {
         List<Point> l = new ArrayList<>();
@@ -103,7 +169,7 @@ final class Sauvegarde {
         return l;
     }
     /* ---------- Les triches : la vraie progression est mise de côté à la première, hors de l'historique ---------- */
-    private static final Path AVANT_TRICHES = FICHIER.resolveSibling("avant-triches.properties");
+    private static Path AVANT_TRICHES = FICHIER.resolveSibling("avant-triches.properties");
     static boolean garderAvantTriches() {
         if (DONNEES.containsKey("triche")) return true;
         try {

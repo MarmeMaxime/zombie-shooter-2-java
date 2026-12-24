@@ -4,9 +4,9 @@ import java.util.List;
 
 /** Des crânes misés sur un combat de bots. La mise part, et la sauvegarde avec, avant le premier coup : fermer le jeu ne la rend pas. */
 record Pari(int cote, int mise, double taux) {
-    /** Les chances du premier sur le second, en centièmes, mesurées sur plus de 28 000 combats simulés par affiche ; à refaire si un style de bot change. */
-    private static final double[][] NORMAL = { { 50, 94.2, 75.6, 67.2, 34.9 }, { 5.8, 50, 49.1, 18.1, 11.1 }, { 24.4, 50.9, 50, 33.9, 16.6 }, { 32.8, 81.9, 66.1, 50, 29.5 }, { 65.1, 88.9, 83.4, 70.5, 50 } },
-        HARDCORE = { { 50, 91.8, 71.8, 65.7, 34.8 }, { 8.2, 50, 28.5, 23.4, 6.9 }, { 28.2, 71.5, 50, 38.9, 16.7 }, { 34.3, 76.6, 61.1, 50, 28.2 }, { 65.2, 93.1, 83.3, 71.8, 50 } };
+    /** Les chances du premier sur le second, en centièmes, mesurées sur plus de 27 000 combats simulés par affiche ; à refaire si un style de bot change. */
+    private static final double[][] NORMAL = { { 50, 94.2, 75.6, 67.2, 34.9, 59.1 }, { 5.8, 50, 49.1, 18.1, 11.1, 88.7 }, { 24.4, 50.9, 50, 33.9, 16.6, 34.6 }, { 32.8, 81.9, 66.1, 50, 29.5, 16 }, { 65.1, 88.9, 83.4, 70.5, 50, 78.4 }, { 40.9, 11.3, 65.4, 84, 21.6, 50 } },
+        HARDCORE = { { 50, 91.8, 71.8, 65.7, 34.8, 66 }, { 8.2, 50, 28.5, 23.4, 6.9, 82.6 }, { 28.2, 71.5, 50, 38.9, 16.7, 16.3 }, { 34.3, 76.6, 61.1, 50, 28.2, 36 }, { 65.2, 93.1, 83.3, 71.8, 50, 71.2 }, { 34, 17.4, 83.7, 64, 28.8, 50 } };
     private static final double RENDU = 0.9, MOINS = 1.02;   // la maison garde un dixième ; un grand favori rapporte tout de même un peu
 
     // Ce qu'on prépare, gardé d'un combat à l'autre

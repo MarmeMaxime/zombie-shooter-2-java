@@ -5,13 +5,53 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Télécharger, importer (aussi depuis la version navigateur) ou revenir en arrière. */
+/** Changer de partie, télécharger, importer (aussi depuis la version navigateur) ou revenir en arrière. */
 class EcranSauvegarde extends EcranListe {
     private String message = "", couleur = Ui.BLANC, question = "";
     private Runnable oui;
     private List<Sauvegarde.Point> points = Sauvegarde.points();
+    private final Properties[] parties = new Properties[Sauvegarde.EMPLACEMENTS];   // ce que contient chaque emplacement, ou null
 
-    EcranSauvegarde(Fenetre f) { super(f); }
+    EcranSauvegarde(Fenetre f) { super(f); regarder(); }
+    private void regarder() {
+        points = Sauvegarde.points();
+        for (int n = 1; n <= parties.length; n++) parties[n - 1] = Sauvegarde.contenu(n);
+    }
+
+    /* ---------- Les emplacements ---------- */
+    private static int missions(Properties d) {
+        return (int) Campagne.MISSIONS.stream().map(m -> "campagne." + m.texte("id") + ".").filter(c -> d.containsKey(c + "normal") || d.containsKey(c + "hardcore")).count();
+    }
+    private void aller(int n) {
+        if (Sauvegarde.aller(n)) {
+            Triche.toutArreter();                       // rien de l'autre partie ne déborde sur celle-ci
+            Parfait.actif = Parfait.peau = false;
+            Progres.ANNONCES.clear();
+            f.relire();
+            Progres.verifierSucces();
+            dire(parties[n - 1] == null ? "Nouvelle partie. L'autre t'attend dans son emplacement." : "C'est fait : l'autre partie t'attend dans son emplacement.", true);
+        } else dire("Impossible de changer de partie : rien n'a bougé.", false);
+        regarder();
+    }
+    private void vider(int n) {
+        boolean bien = Sauvegarde.vider(n);
+        dire(bien ? "Partie supprimée." : "Impossible de supprimer cette partie.", bien);
+        regarder();
+    }
+    private void emplacement(Ui ui, int n, double x, double y) {
+        Properties d = parties[n - 1];
+        boolean ici = n == Sauvegarde.emplacement(), libre = d == null;
+        String c = ici ? Ui.OR : libre ? "#555555" : "#999999";
+        boolean survol = !ici && ui.zone(x, y, 196, 66, true, () -> demander(libre ? "Commencer une nouvelle partie dans cet emplacement ? Celle en cours reste dans le sien." : "Passer à cette partie ? Celle en cours reste dans son emplacement.", () -> aller(n)));
+        arrondi(ui.g, x, y, 196, 66, 5, survol ? Ui.BLANC : c);
+        arrondi(ui.g, x + 2, y + 2, 192, 62, 4, ici ? "#2a2416" : "#1a1a1a");
+        ui.gauche("PARTIE " + n, x + 11, y + 19, 13, true, ici ? Ui.OR : Ui.BLANC);
+        if (libre) { ui.gauche("Emplacement libre", x + 11, y + 37, 11, false, Ui.GRIS); ui.gauche("Nouvelle partie", x + 11, y + 54, 11.5, true, survol ? Ui.BLANC : "#7dff6a"); return; }
+        if (ici) ui.droite("EN COURS", x + 185, y + 19, 10, true, Ui.OR);
+        else ui.bouton("Supprimer", x + 118, y + 7, 70, 18, 10, Ui.Style.DISCRET, () -> demander("Supprimer la partie de cet emplacement (" + resume(d) + ") ? Une copie reste dans son historique.", () -> vider(n)));
+        ui.gauche("Missions : " + missions(d) + " / " + Campagne.MISSIONS.size(), x + 11, y + 37, 11, false, "#dddddd");
+        ui.gauche(nombre(d, "cranes") + " 💀", x + 11, y + 54, 11, false, "#ffb04a");
+    }
 
     private static String resume(Properties d) {
         String tenues = d.getProperty("tenues", "");
@@ -45,7 +85,7 @@ class EcranSauvegarde extends EcranListe {
         Sauvegarde.remplacer(d, raison);
         f.relire();
         Progres.verifierSucces();
-        points = Sauvegarde.points();
+        regarder();
     }
 
     @Override public void retour() { if (question.isEmpty()) super.retour(); else demander("", null); }
@@ -61,15 +101,14 @@ class EcranSauvegarde extends EcranListe {
             return;
         }
         double y = ui.carte(640, 385, "SAUVEGARDE", 41);
-        String etat = "Actuellement : " + resume(Sauvegarde.copie());
-        ui.texte(etat, ui.cx(), y + 70, Math.min(14.4, 14.4 * 600 / largeur(ui.g, etat, police(14.4, true, 0))), true, "#ffb04a");
-        ui.bouton("TÉLÉCHARGER", x, y + 84.7, 296, 40, 14.4, Ui.Style.CONTOUR, this::telecharger);
-        ui.bouton("IMPORTER", x + 304, y + 84.7, 296, 40, 14.4, Ui.Style.CONTOUR, this::importer);
-        ui.texte(message, ui.cx(), y + 142, 11.5, false, couleur);
-        ui.gauche("Historique (points de restauration automatiques)", x, y + 164, 12.8, true, "#aaaaaa");
-        arrondi(ui.g, x, y + 170.7, 600, 150, 4, "#333333");
-        arrondi(ui.g, x + 1, y + 171.7, 598, 148, 3, "#111111");
-        liste(ui, x + 5, y + 174, 593, 143);
+        for (int n = 1; n <= parties.length; n++) emplacement(ui, n, x + (n - 1) * 202, y + 54);
+        ui.bouton("TÉLÉCHARGER", x, y + 128, 296, 30, 13, Ui.Style.CONTOUR, this::telecharger);
+        ui.bouton("IMPORTER", x + 304, y + 128, 296, 30, 13, Ui.Style.CONTOUR, this::importer);
+        ui.texte(message, ui.cx(), y + 173, 11.5, false, couleur);
+        ui.gauche("Historique (points de restauration automatiques)", x, y + 192, 12.8, true, "#aaaaaa");
+        arrondi(ui.g, x, y + 198.7, 600, 122, 4, "#333333");
+        arrondi(ui.g, x + 1, y + 199.7, 598, 120, 3, "#111111");
+        liste(ui, x + 5, y + 202, 593, 115);
         fermer(ui, x, y + 330.7);
     }
     @Override double contenu(Ui ui, double x, double y, double l) {

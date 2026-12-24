@@ -47,6 +47,7 @@ class MenuPrincipal extends Menu {
             new Petit("🏆 SUCCÈS", "", "#c9a227", "#ffe38a", () -> f.montrer(new EcranSucces(f)), false));
         rangee(ui, y + 167.5, new Petit("📖 BESTIAIRE", "", "#3aa86a", "#8fe0b0", () -> f.montrer(new EcranBestiaire(f)), Progres.liste("nouveautes").stream().anyMatch(n -> n.startsWith("monstre:"))),
             new Petit("📊 STATS", "", "#a06ae0", "#cdb0f5", () -> f.montrer(new EcranStats(f)), false),
+            new Petit("👕 VESTIAIRE", "", "#d0608a", "#f5b0c8", () -> f.montrer(new EcranVestiaire(f, this)), Progres.liste("nouveautes").stream().anyMatch(n -> !n.startsWith("monstre:"))),
             new Petit("QUITTER", "", "#888888", "#cccccc", f::quitter, false));
         ui.rond("?", 20, 20, 40, 19, new Color(0, 0, 0, 102), Color.WHITE, () -> f.montrer(new EcranBriefing(f)));
         ui.rond("u1f4be", 70, 20, 40, 17.6, new Color(0, 0, 0, 102), Color.WHITE, () -> f.montrer(new EcranSauvegarde(f)));

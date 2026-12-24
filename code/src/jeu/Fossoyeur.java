@@ -7,7 +7,7 @@ import java.awt.image.BufferedImage;
 /** Jette des pelletées là où est le joueur et creuse des tombes. */
 class Fossoyeur extends Boss {
     private static final BufferedImage[] LANCER = Images.serie("monstres/fossoyeur/lancer", 4);
-    private static final double RAYON = 38;
+    private static final double RAYON = 38, PIEDS_X = -16, PIEDS_Y = 27;   // du milieu de son image à ses pieds (le fusil prend la moitié droite)
     private double pelletee = 2.5, seconde, tombes = 3.5, lancer;
 
     Fossoyeur(Partie p) { super(p, Espece.FOSSOYEUR, 5, 46); }
@@ -17,19 +17,19 @@ class Fossoyeur extends Boss {
         etape = 0;
         Joueur vise = p.vise(cy());
         p.attaques.add(new Attaque() {
-            final double x0 = x + 20, y0 = y + 30, x1 = vise.cx(), y1 = vise.cy();
+            final double x0 = x + 20, y0 = y + 30, x1 = vise.cx() + PIEDS_X, y1 = vise.cy() + PIEDS_Y;
             double t;
             @Override public boolean maj(double dt) {
                 if ((t += dt) < 1) return true;
                 Son.effet("impactTerre");
-                p.frapper(j -> Math.hypot((j.cx() - x1) / Monde.echelleX, j.cy() - y1) < RAYON + 14);
+                p.frapper(j -> Math.hypot((j.cx() + PIEDS_X - x1) / Monde.echelleX, j.cy() + PIEDS_Y - y1) < RAYON);   // les pieds dans le cercle, et rien d'autre
                 return false;
             }
             @Override public void dessiner(Graphics2D g) {
                 alpha(g, (0.35 + 0.45 * t) * 0.35);
-                couleur(g, "#5a4026"); ovale(g, x1, y1 + 18, RAYON * Monde.echelleX, RAYON * 0.45);
+                couleur(g, "#5a4026"); ovale(g, x1, y1, RAYON * Monde.echelleX, RAYON);
                 alpha(g, 0.35 + 0.45 * t);
-                couleur(g, "#ff3a3a"); contour(g, x1, y1 + 18, RAYON * Monde.echelleX, RAYON * 0.45, 2);
+                couleur(g, "#ff3a3a"); contour(g, x1, y1, RAYON * Monde.echelleX, RAYON, 2);
                 alpha(g, 1);
                 double mx = x0 + (x1 - x0) * t, my = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 120;
                 couleur(g, "#5a4026"); ovale(g, mx, my, 7, 7);

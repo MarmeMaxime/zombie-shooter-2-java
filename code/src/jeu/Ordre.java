@@ -76,9 +76,11 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
     /** Géants, minis, ou de nouveau normaux si on redemande la même taille (aussi pour ceux déjà là). */
     private static String tailler(Console c, double facteur, String message) {
         Triche.taille = Triche.taille == facteur ? 1 : facteur;
-        if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(c.jeu().partie().facteur(z));
+        retailler(c);
         return Triche.taille == 1 ? "Taille normale." : message;
     }
+    /** Remet ceux déjà là à la taille du moment. */
+    private static void retailler(Console c) { if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(c.jeu().partie().facteur(z)); }
     private static boolean fini(Partie p) { return p.scenario != null && p.scenario.termine(); }
     private static void toutTuer(Partie p, Monstre sauf) { for (Monstre z : List.copyOf(p.monstres)) if (z != sauf && !fini(p)) p.toucher(z, 1e6, p.tirs.nouveauTir()); }
 
@@ -215,7 +217,7 @@ record Ordre(String nom, String args, String description, boolean libre, BiFunct
         titre("Régler le jeu"),
         libre("stop", "", "Arrêter d'un coup toutes les commandes qui durent", (c, a) -> {
             Triche.toutArreter();
-            if (c.jeu() != null) for (Monstre z : c.jeu().partie().monstres) if (!z.espece.estBoss()) z.tailler(c.jeu().partie().facteur(z));
+            retailler(c);
             return Vertige.sousCafe() ? "Tout est redevenu normal, sauf le café : seul Monsieur Andrée a l'antidote." : "Tout est redevenu normal."; }),
         libre("difficulte", "[normal ou hardcore]", "Changer de difficulté ; la partie en cours recommence dedans", (c, a) -> {
             if (a.length > 0 && !List.of("normal", "hardcore").contains(a[0])) throw non("Au choix : normal, hardcore.");

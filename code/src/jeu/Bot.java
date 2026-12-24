@@ -18,12 +18,14 @@ final class Bot implements Combat.Adversaire {
     /** Sa façon de se battre. Elle ne change que ses choix : les règles, le temps de réaction et la précision restent ceux de la difficulté. */
     enum Habitude {
         AUCUNE, FONCEUR, GUETTEUR, FEINTEUR, METHODIQUE, RENARD,   // le renard : patient, menteur, et il apprend (acquis)
-        FEINTEUR_ENTRE_BOTS, RENARD_ENTRE_BOTS;                    // l'un moins sûr de lui, l'autre plus : contre un joueur, rien ne change
+        FEINTEUR_ENTRE_BOTS, RENARD_ENTRE_BOTS,                    // l'un moins sûr de lui, l'autre plus : contre un joueur, rien ne change
+        FONCEUR_CONTRE_GEGE;                                       // il ne tape jamais dans sa garde : il attend son coup, l'esquive, et le fait payer
         private Force force(boolean dur) {
             Force b = dur ? HARDCORE : NORMAL;
             return switch (this) {
                 case AUCUNE -> b;
                 case FONCEUR -> dur ? b.choix(0.5, 0.55, 0.1, 0.45, 0.08, 0.2, 0.3, 0.2, 0.02) : b.choix(0.18, 0.25, 0.3, 0.9, 0.04, 0.1, 0.1, 0.3, 0.02);
+                case FONCEUR_CONTRE_GEGE -> dur ? b.choix(0.8, 0.8, 0.3, 0.9, 0, 0, 0.9, 1, 0) : b.choix(0.7, 0.7, 0.4, 1.2, 0, 0, 0.8, 1, 0);
                 case GUETTEUR -> dur ? b.choix(0.6, 0.66, 1.2, 2.2, 0.1, 0.6, 0.3, 0.35, 0.7) : b.choix(0.55, 0.65, 1.2, 2.2, 0.05, 0.6, 0.3, 0.35, 0.65);
                 case FEINTEUR -> dur ? b.choix(0.76, 0.9, 0.2, 0.6, 0.45, 0.7, 0.75, 0.45, 0.12) : b.choix(0.62, 0.75, 0.3, 0.9, 0.4, 0.6, 0.55, 0.45, 0.12);
                 case FEINTEUR_ENTRE_BOTS -> dur ? b.choix(0.68, 0.9, 0.2, 0.6, 0.45, 0.7, 0.62, 0.45, 0.12) : b.choix(0.54, 0.75, 0.3, 0.9, 0.4, 0.6, 0.55, 0.25, 0.12);
@@ -58,11 +60,15 @@ final class Bot implements Combat.Adversaire {
     private static final String GESTES = "rleg";
     private final int[] connus = new int[Combat.Coup.values().length];   // combien de fois il a vu chacun de ses coups, toutes manches confondues
     private final boolean apprend;         // plus il voit un coup, mieux il y répond
+    private double lucide = 1;             // moins de 1 : cet adversaire le déroute
+    private final boolean patient;         // il n'attaque pas : il attend l'erreur de l'autre
     private final boolean attentif;        // il remarque aussi une suite qui tourne en rond
     private String tout = "";              // tous les gestes de l'autre, même ses réponses
 
     Bot(boolean hardcore, Random r) { this(hardcore, Habitude.AUCUNE, r); }
-    Bot(boolean hardcore, Habitude h, Random r) { f = h.force(hardcore); attentif = h != Habitude.AUCUNE; apprend = h == Habitude.RENARD || h == Habitude.RENARD_ENTRE_BOTS; this.r = r; oublier(); }
+    Bot(boolean hardcore, Habitude h, Random r) { f = h.force(hardcore); attentif = h != Habitude.AUCUNE; patient = h == Habitude.FONCEUR_CONTRE_GEGE; apprend = h == Habitude.RENARD || h == Habitude.RENARD_ENTRE_BOTS; this.r = r; oublier(); }
+    /** Face à Gégé, qui n'a qu'un coup : il n'en retient rien, et réagit moins souvent. */
+    Bot perplexe(double lucide) { this.lucide = lucide; return this; }
     /** Une nouvelle manche. */
     @Override public void oublier() { vus.clear(); enGarde = false; annuler = 0; etatAvant = Combat.Etat.REPOS; ageAvant = garde = 0; prevu = null; passe = tout = ""; sonne = franc = false; dernier = null; serie = 0; prochain = t + entre(f.de, f.a); }
 
@@ -86,6 +92,7 @@ final class Bot implements Combat.Adversaire {
         // Il sent son esquive passer, et la garde céder sous son poing : s'il a sa jauge, il n'attend pas de le voir
         boolean servi = moi.etat == Combat.Etat.ESQUIVE && moi.reussie, cede = lui.etat == Combat.Etat.OUVERT && moi.etat == Combat.Etat.FRAPPE;
         if ((servi && !esquivait || cede && !casse) && moi.jauge >= Combat.JAUGE && chance(f.punir)) { garde = 0; prevoir(Combat.Ordre.UPPERCUT, cede ? t + Math.max(0, moi.duree - moi.age) : t + entre(0.04, 0.16)); }
+        else if (servi && !esquivait && patient) prevoir(Combat.Ordre.LOURD, t + entre(0.02, 0.1));
         esquivait = servi;
         casse = cede;
         boolean touche = moi.etat == Combat.Etat.SONNE;
@@ -115,8 +122,8 @@ final class Bot implements Combat.Adversaire {
                 serie = v.coup == dernier && v.quand - vuA < 1.6 ? serie + 1 : 1;
                 dernier = v.coup;
                 vuA = v.quand;
-                boolean habitude = serie >= 3;                             // toujours le même coup : il finit par le voir venir
-                if (!chance(f.lecture + acquis(v.coup) + (habitude ? 0.3 : 0) - (v.coup == Combat.Coup.LOURD ? Math.min(0.35, 0.07 * feintes) : 0))) return;
+                boolean habitude = serie >= 3 && lucide == 1;                             // toujours le même coup : il finit par le voir venir
+                if (!chance(lucide * (f.lecture + acquis(v.coup) + (habitude ? 0.3 : 0) - (v.coup == Combat.Coup.LOURD ? Math.min(0.35, 0.07 * feintes) : 0)))) return;
                 double contact = v.quand + v.coup.impact;
                 prochain = Math.max(prochain, contact + (habitude ? 0.8 : 0.25));
                 if (v.coup == Combat.Coup.RAPIDE) {
@@ -129,7 +136,7 @@ final class Bot implements Combat.Adversaire {
                 }
             }
             case OUVERT -> { if (prevu != Combat.Ordre.UPPERCUT && moi.etat != Combat.Etat.FRAPPE && chance(f.riposte)) { garde = 0; prevoir(Combat.Ordre.RAPIDE, t); } }
-            case GARDE -> { if (chance(f.riposte)) prevoir(contreGarde(moi), t + entre(0, 0.3)); }
+            case GARDE -> { if (!patient && chance(f.riposte)) prevoir(contreGarde(moi), t + entre(0, 0.3)); }
             case ESQUIVE -> {                                              // dans le vide : il sera à découvert
                 if (v.reponse) esquives++;
                 if (moi.etat != Combat.Etat.FRAPPE && chance(f.riposte)) { garde = 0; prevoir(Combat.Ordre.RAPIDE, t); }
@@ -137,7 +144,7 @@ final class Bot implements Combat.Adversaire {
             case SONNE -> { if (chance(f.riposte * 0.5)) prevoir(Combat.Ordre.RAPIDE, t); }   // il enchaîne
             default -> { }
         }
-        deviner(v);
+        if (lucide == 1) deviner(v);
     }
     /** Ce qu'il a appris de ce coup : de rien, la première fois, à 0,5 de chances en plus. */
     private double acquis(Combat.Coup c) { return apprend ? Math.min(0.5, 0.02 * connus[c.ordinal()]++) : 0; }
@@ -195,6 +202,7 @@ final class Bot implements Combat.Adversaire {
     /** Rien ne se passe : il attaque, ou il se couvre. */
     private void initiative(Combat.Boxeur moi) {
         prochain = t + entre(f.de, f.a);
+        if (patient) return;
         if (enGarde) prevoir(contreGarde(moi), t);
         else if (chance(f.abri)) garde = t + entre(0.3, 0.8);
         else prevoir(chance(moi.jauge >= Combat.JAUGE ? 2 * f.fort : f.fort) ? fort(moi) : Combat.Ordre.RAPIDE, t);

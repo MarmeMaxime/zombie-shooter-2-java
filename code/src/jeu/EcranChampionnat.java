@@ -20,9 +20,10 @@ final class EcranChampionnat extends Menu {
         Pugiliste moi = BoxeADeux.boxeurs(true).get(0);
         boxeur(ui, moi, "TOI", x, y + 95, Duo.COULEURS[0], false);
         if (BoxeADeux.choix()) {
-            ui.bouton("◀", x + 14, y + 255, 60, 26, 13, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, 0, -1));
-            ui.bouton("▶", x + 82, y + 255, 60, 26, 13, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, 0, 1));
+            ui.bouton("◀", x + 14, y + 226, 60, 26, 13, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, 0, -1));
+            ui.bouton("▶", x + 82, y + 226, 60, 26, 13, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, 0, 1));
         }
+        tenues(ui, BoxeADeux.cle(true), 0, moi, x + 14, y + 258, 128);
         List<Pugiliste> l = Championnat.adversaires(moi);
         for (int i = 0; i < l.size(); i++) {
             double cx = x + (i + 1) * 166.7;
@@ -43,8 +44,8 @@ final class EcranChampionnat extends Menu {
         ui.texte(titre, x + 78, y + 20, 12, true, c);
         java.awt.geom.AffineTransform droit = ui.g.getTransform();
         if (enFace) { ui.g.translate(2 * x + 156, 0); ui.g.scale(-1, 1); }   // ils te regardent
-        BoxeADeux.enGarde(ui.g, p, x + 36, y + 22, 100, temps());
+        BoxeADeux.enGarde(ui.g, p, enFace ? p.tenue() : Garderobe.tenue(BoxeADeux.cle(true), 0, p), x + (enFace ? 36 : 40), y + (enFace ? 22 : 18), enFace ? 100 : 88, temps());
         ui.g.setTransform(droit);
-        ui.texte(p.nom.toUpperCase(), x + 78, y + 140, 14, true, Ui.BLANC);
+        ui.texte(p.nom.toUpperCase(), x + 78, y + (enFace ? 140 : 123), 14, true, Ui.BLANC);
     }
 }

@@ -16,8 +16,7 @@ final class EcranBoxe extends Menu {
         if (affiche && mur) Affiche.accrocher(ui, (marge - large) / 2, 70, large, () -> f.montrer(new Affiche(f, this)));
         double y = ui.carte(660, 430, "BOXE", 38), x = ui.cx() - 298;
         if (affiche && !mur) Affiche.accrocher(ui, x + 560, y + 7, 32, () -> f.montrer(new Affiche(f, this)));
-        ui.bouton("Normal", x, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.CONTOUR : Ui.Style.PLEIN, () -> f.difficulte(false));
-        ui.bouton("Hardcore", x + 302, y + 57, 294, 28, 14, f.hardcore ? Ui.Style.PLEIN : Ui.Style.CONTOUR, () -> f.difficulte(true));
+        difficultes(ui, x, y + 57);
         List<Pugiliste> l = BoxeADeux.boxeurs(true);
         for (int i = 0; i < 2; i++) carte(ui, l.get(i), i, x + i * (LARGE + 8), y + 91);
         ui.texte("Trois manches : le premier à en gagner deux l'emporte.", ui.cx(), y + 284, 11.5, false, Ui.BLANC);
@@ -32,17 +31,9 @@ final class EcranBoxe extends Menu {
         ui.texte("Feinte : garde-toi au début d'un coup lourd. Trop longue, la garde casse.", ui.cx(), y + 412, 11, false, Ui.GRIS);
     }
     private void carte(Ui ui, Pugiliste p, int i, double x, double y) {
-        String c = Duo.COULEURS[i];
-        arrondi(ui.g, x, y, LARGE, HAUT, 6, c);
-        arrondi(ui.g, x + 2, y + 2, LARGE - 4, HAUT - 4, 4, "#222222");
-        ui.texte(BoxeADeux.SOLO[i], x + 80, y + 21, 13, true, c);
-        BoxeADeux.enGarde(ui.g, p, x + 42, y + 22, 88, temps());
-        ui.texte(p.nom.toUpperCase(), x + 80, y + 118, 15, true, Ui.BLANC);
+        carteDe(ui, i, BoxeADeux.SOLO[i], x, y, LARGE, HAUT);
+        boxeurDe(ui, true, i, p, x, y);
         if (i == 0) Championnat.ceintures(ui.g, x + 10, y + 50, 40, true);
-        if (BoxeADeux.choix()) {
-            ui.bouton("◀", x + 12, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, i, -1));
-            ui.bouton("▶", x + 84, y + 128, 64, 30, 14, Ui.Style.CONTOUR, () -> BoxeADeux.choisir(true, i, 1));
-        }
         double lx = x + 162, ly = y + 27;
         if (i == 0) for (Commande k : BoxeADeux.ACTIONS) {
             ui.gauche(BoxeADeux.action(k), lx, ly, 10.5, false, Ui.GRIS);

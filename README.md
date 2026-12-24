@@ -56,7 +56,7 @@ Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/const
 - `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.
 - `Reglable` (interface) : une action dont on choisit la touche ou le bouton de souris, `Commande` pour le jeu, `CommandeDuo` pour le mode à deux et `CommandeBoxe` pour la boxe.
 - `Scenario` (abstraite) : une partie guidée, `Entrainement` ou `Mission`. `Regle` (abstraite) : ce qu'une mission a de spécial (`Camion`, `Boxe`, `Tapis`…).
-- `Combat` : les règles de la boxe, sans rien d'affiché. `Adversaire` (interface) : celui qui tient un côté tout seul, `Bot` ou le mannequin de `LeconBoxe`. `BoxeADeux` montre le combat ; `Championnat`, `CombatDeBots` et `LeconBoxe` en héritent. `Pugiliste` : qui peut boxer, avec ses images et son style de bot.
+- `Combat` : les règles de la boxe, sans rien d'affiché. `Adversaire` (interface) : celui qui tient un côté tout seul, `Bot` ou le mannequin de `LeconBoxe`. `BoxeADeux` montre le combat ; `Championnat`, `CombatDeBots` et `LeconBoxe` en héritent. `Pugiliste` : qui peut boxer, avec ses images et son style de bot. `Colosse` : le bot de Gégé, dans l'arène des bots seulement. `Garderobe` : la tenue choisie pour chaque coin du ring.
 - `Campagne` : les missions, les persos à débloquer. `EcranScene` : les discussions ; `Lieu` (interface) : leurs décors.
 - `Langue` (abstraite) : le jeu est écrit en français, `Dessin` traduit chaque texte juste avant de l'écrire (`Dictionnaire` : anglais et espagnol).
 - `Confort` : l'option qui adoucit les secousses et les flashs ; tout nouvel effet de ce genre passe par `Confort.doux`.

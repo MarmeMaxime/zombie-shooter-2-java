@@ -79,10 +79,7 @@ class Options extends EcranListe {
         ui.bouton("Signaler un problème", x + 22 + (l - 38) / 2, y, (l - 38) / 2, 27, 12.8, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
 
         sousTitre(ui, "TOUCHES", y += 54);
-        ui.texte("Clique sur une action, puis appuie sur la touche ou le bouton de la souris.", ui.cx(), y += 19, 11.2, false, "#888888");
-        y += 10;
-        for (Commande c : Commande.values()) { ligne(ui, c, x, y, l); y += 36; }
-        ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Commande.toutParDefaut(); });
+        y = actions(ui, Commande.values(), Commande::toutParDefaut, x, y, l);
 
         y = touches(ui, "TOUCHES À DEUX", CommandeDuo.values(), x, y, l, haut);
         if (BoxeADeux.possible()) {
@@ -105,10 +102,13 @@ class Options extends EcranListe {
     private double touches(Ui ui, String titre, Reglable[] famille, double x, double y, double l, double haut) {
         sousTitre(ui, titre, y += 60);
         if (vers == famille[0]) { defile = y - haut - 16; vers = null; }
+        return actions(ui, famille, () -> Reglable.toutParDefaut(famille), x, y, l);
+    }
+    private double actions(Ui ui, Reglable[] famille, Runnable parDefaut, double x, double y, double l) {
         ui.texte("Clique sur une action, puis appuie sur la touche ou le bouton de la souris.", ui.cx(), y += 19, 11.2, false, "#888888");
         y += 10;
         for (Reglable c : famille) { ligne(ui, c, x, y, l); y += 36; }
-        ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; Reglable.toutParDefaut(famille); });
+        ui.bouton("Touches par défaut", x + l / 2 - 85, y + 4, 170, 27, 12.8, Ui.Style.CONTOUR, () -> { attente = null; parDefaut.run(); });
         return y;
     }
     /** Montre où est erreurs.txt : le joueur l'envoie lui-même, rien ne part tout seul. */

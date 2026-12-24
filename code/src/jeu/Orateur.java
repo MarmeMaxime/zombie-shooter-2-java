@@ -30,8 +30,10 @@ enum Orateur {
     }
 
     boolean parRadio() { return repos.startsWith("radio/"); }
+    /** Un perso, dans cette tenue-là. */
+    BufferedImage visage(Tenue t) { return perso == null ? visage(false) : Tenue.sprites(perso, t).arret().getSubimage(x, y, 22, 22); }
     BufferedImage visage(boolean ouvert) {
-        if (perso != null) return Tenue.sprites(perso, Tenue.portee(perso)).arret().getSubimage(x, y, 22, 22);
+        if (perso != null) return visage(Tenue.portee(perso));
         BufferedImage i = Images.une("campagne/" + (ouvert ? parle : repos));
         return this == GORILLE || this == GORILLE_INCONNU ? i.getSubimage(10, 9, 37, 37) : i;
     }
