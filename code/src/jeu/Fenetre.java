@@ -9,13 +9,38 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.locks.LockSupport;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import jeu.base.Confort;
+import jeu.base.Images;
+import jeu.base.Langue;
+import jeu.base.MiseAJour;
+import jeu.base.Monde;
+import jeu.base.Son;
+import jeu.boxe.Parfait;
+import jeu.campagne.Bebe;
+import jeu.campagne.Campagne;
+import jeu.commandes.Manette;
+import jeu.commandes.Reglable;
+import jeu.ecrans.Ecran;
+import jeu.ecrans.EcranJeu;
+import jeu.ecrans.EcranTitre;
+import jeu.ecrans.FondMenu;
+import jeu.ecrans.Menu;
+import jeu.ecrans.MenuPrincipal;
+import jeu.ecrans.Ui;
+import jeu.modes.Entrainement;
+import jeu.partie.Conseils;
+import jeu.partie.Partie;
+import jeu.partie.Vertige;
+import jeu.persos.Perso;
+import jeu.progression.Progres;
+import jeu.progression.Sauvegarde;
 
 /** La fenêtre de l'appli et la boucle de jeu : lire les commandes, avancer, dessiner, recommencer. */
 public final class Fenetre {
-    final Ui ui = new Ui();
-    final FondMenu fond;
-    Perso perso;
-    boolean hardcore, pleinEcran;
+    public final Ui ui = new Ui();
+    public final FondMenu fond;
+    public Perso perso;
+    public boolean hardcore, pleinEcran;
     private final Vertige vertige = new Vertige();
     private final Manette manette = new Manette(new Manette.XInput());
     private Ecran ecran;
@@ -33,11 +58,11 @@ public final class Fenetre {
         ecran = new EcranTitre(this);
     }
 
-    Ecran ecran() { return ecran; }
+    public Ecran ecran() { return ecran; }
     /** Les règles de la prochaine partie : normal, hardcore ou cafe. */
-    String regles() { return Vertige.sousCafe() ? "cafe" : hardcore ? "hardcore" : "normal"; }
+    public String regles() { return Vertige.sousCafe() ? "cafe" : hardcore ? "hardcore" : "normal"; }
     /** Reprend les réglages de la sauvegarde (au lancement, et après un import). */
-    void relire() {
+    public void relire() {
         Campagne.migrer();
         Langue.choisir(Sauvegarde.lire("langue", "fr"));
         String nom = Sauvegarde.lire("perso", "SOLDAT");
@@ -54,7 +79,7 @@ public final class Fenetre {
         MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
     }
     /** Ouvre la fenêtre « Enregistrer sous » ou « Ouvrir » de Windows ; la suite est appelée avec le fichier choisi. */
-    void choisirFichier(boolean ouvrir, String nom, java.util.function.Consumer<java.nio.file.Path> suite) {
+    public void choisirFichier(boolean ouvrir, String nom, java.util.function.Consumer<java.nio.file.Path> suite) {
         EventQueue.invokeLater(() -> {
             FileDialog d = new FileDialog(cadre, ouvrir ? "Importer une sauvegarde" : "Enregistrer la sauvegarde", ouvrir ? FileDialog.LOAD : FileDialog.SAVE);
             d.setFile(nom);
@@ -64,17 +89,18 @@ public final class Fenetre {
     }
 
     /* ---------- Navigation ---------- */
-    void montrer(Ecran e) {
+    public void montrer(Ecran e) {
         ecran = e;
         ui.changerEcran();
         if (e instanceof MenuPrincipal) Son.ambiance("menu");
 
     }
-    void jouer(boolean vagues) { montrer(new EcranJeu(this, vagues)); }
-    void entrainer() { montrer(new EcranJeu(this, new Entrainement())); }
-    void choisir(Perso p) { perso = p; Sauvegarde.ecrire("perso", p.name()); }
-    void difficulte(boolean h) { hardcore = h; Sauvegarde.ecrire("hardcore", h); }
-    void quitter() { Sauvegarde.sauver(); ouverte = false; }
+    public void jouer(boolean vagues) { montrer(new EcranJeu(this, vagues)); }
+    public void entrainer() { montrer(new EcranJeu(this, new Entrainement())); }
+    public void choisir(Perso p) { perso = p; Sauvegarde.ecrire("perso", p.name()); }
+    /** Normal ou hardcore : l'un comme l'autre retire la difficulté Bébé. */
+    public void difficulte(boolean h) { Bebe.choisir(false); hardcore = h; Sauvegarde.ecrire("hardcore", h); }
+    public void quitter() { Sauvegarde.sauver(); ouverte = false; }
 
     /* ---------- La fenêtre ---------- */
     private void ouvrir() {
@@ -123,7 +149,7 @@ public final class Fenetre {
         toile.requestFocus();
     }
 
-    void basculerPleinEcran() {
+    public void basculerPleinEcran() {
         pleinEcran = !pleinEcran;
         Sauvegarde.ecrire("pleinEcran", pleinEcran);
         surLeFilGraphique(this::ouvrir);

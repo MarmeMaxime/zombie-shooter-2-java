@@ -39,16 +39,35 @@ powershell -ExecutionPolicy Bypass -File code\publier.ps1 1.2
 ```
 
 GitHub fabrique alors le jeu et le publie dans les « releases », quelques minutes plus tard. Les jeux déjà installés n'y prennent que les paquets
-qui ont changé (`jeu`, `decors`, `sons`). Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
+qui ont changé : `jeu` (le code et les textes), `interface`, `personnages`, `monstres`, `campagne`, `decors`, `musique`, `musique-hardcore` et `bruitages`
+(la liste est dans `construire.ps1`). Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
 
 ## Le code
 
 Java pur, sans bibliothèque. Tout est dans le dossier `code`, inutile pour jouer.
 Après une modification dans `code/src/jeu`, fermer le jeu et lancer `code/construire.ps1` pour refaire l'appli.
 
+Une classe va dans le paquet de son sujet, et n'est `public` que si un autre paquet s'en sert :
+
+| Paquet | Ce qu'il contient |
+|---|---|
+| `jeu` | `Fenetre` seulement : c'est elle que le lanceur appelle, elle ne doit changer ni de nom ni de place |
+| `jeu.base` | les outils communs : dessin, images, son, langues, données, mises à jour |
+| `jeu.commandes` | le clavier, la souris, la manette et leurs réglages |
+| `jeu.progression` | la sauvegarde, les succès, les défis, les statistiques |
+| `jeu.persos` | les personnages, leurs armes, leurs pouvoirs et leurs tenues |
+| `jeu.monstres` | les espèces de zombies et les boss |
+| `jeu.partie` | les règles d'une partie, les vagues, les dialogues, les effets |
+| `jeu.modes` | les modes à part : à deux, relais, sur mesure, boss à la chaîne, entraînement |
+| `jeu.campagne` | les missions, les scènes et leurs lieux ; `regles` : ce que chaque mission a de spécial |
+| `jeu.boxe` | le ring, ses règles et ses bots |
+| `jeu.boutique` | le magasin de Monsieur Andrée |
+| `jeu.ecrans` | l'interface, les menus et l'écran de jeu |
+
 - `lanceur.Lanceur` : ce que le `.exe` ouvre ; il démarre le jeu, et revient à la version d'avant si une mise à jour ne marche pas. `MiseAJour` : cherche et télécharge la suivante. `QuoiDeNeuf` : ce qu'elle apporte, écrit dans `code/ressources/nouveautes.json` (à compléter avant de publier).
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
 - `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
+- `Pilote` : le Sergent qui joue tout seul en difficulté Bébé (`Bebe` : ce qu'elle ouvre, ce qu'il raconte).
 - `Habitants` : les persos débloqués qui se promènent dans le camp du menu, et leurs répliques (`code/ressources/camp.json` ; « apres » : seulement une fois cette mission réussie).
 - `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard) ; le train passe aussi en Classique et à deux. `BossALaChaine`, `SurMesure` (réglée dans `EcranSurMesure`, avec les règles de `Bizarrerie` cochées dans `EcranBizarre`) et `Relais` (toute l'équipe à la suite, son ordre choisi dans `EcranRelais`, ce que chacun dit en entrant dans `code/ressources/relais.json`) `Duo` (deux joueurs en équipe, préparé dans `EcranDuo`) et `Duel` (les mêmes, chacun ses points), et `BoxeADeux` (le ring, à deux ou contre un `Bot` choisi dans `EcranBoxe` ; ses règles sont dans `Combat`, son décor dans `Ring`) sont des `Scenario`, comme les missions.
 - `Tenue` : les habits. Trois tenues uniques ont leurs propres animations : `Veteran`, `Prototype`, `Celeste`.

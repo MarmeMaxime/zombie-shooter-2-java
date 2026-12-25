@@ -37,14 +37,31 @@ function Get-Fichiers($dossier) {
 if (Test-Path construction) { Remove-Item -Recurse -Force construction }
 New-Item -ItemType Directory construction\classes, construction\lanceur, construction\jar, construction\paquets | Out-Null
 $java = @('--release', '25', '-encoding', 'UTF-8', '-d')
-Invoke-Outil javac ($java + 'construction\classes' + (Get-ChildItem src\jeu\*.java | ForEach-Object { $_.FullName }))
+Invoke-Outil javac ($java + 'construction\classes' + (Get-ChildItem src\jeu -Recurse -Filter *.java | ForEach-Object { $_.FullName }))
 Invoke-Outil javac ($java + 'construction\lanceur' + 'src\lanceur\Lanceur.java')
 Copy-Item version.txt construction\classes
-$ressources = Get-Fichiers 'ressources'
-$manifeste = @("version=$version", 'lanceur=1',
-    (New-Paquet 'jeu' (@(Get-Fichiers 'construction\classes') + ($ressources | Where-Object { $_ -notmatch '\|(decors|son)/' })) @()),
-    (New-Paquet 'decors' ($ressources | Where-Object { $_ -match '\|decors/' }) @('--no-compress')),
-    (New-Paquet 'sons' ($ressources | Where-Object { $_ -match '\|son/' }) @('--no-compress')))
+# Les paquets, du plus precis au plus general : chaque fichier va dans le premier qui le reconnait, et le reste avec le code.
+# Un paquet deja publie qui ne change pas n'est jamais retelecharge : ne pas renommer ni melanger sans raison.
+$paquets = @(
+    @{ nom = 'decors'; ou = '^decors/'; options = @('--no-compress') },
+    @{ nom = 'musique-hardcore'; ou = '^son/hardcore_'; options = @('--no-compress') },
+    @{ nom = 'musique'; ou = '^son/musiques/'; options = @('--no-compress') },
+    @{ nom = 'bruitages'; ou = '^son/'; options = @('--no-compress') },
+    @{ nom = 'personnages'; ou = '^(persos|tenues)/'; options = @() },
+    @{ nom = 'monstres'; ou = '^monstres/'; options = @() },
+    @{ nom = 'campagne'; ou = '^campagne/.*\.png$'; options = @() },
+    @{ nom = 'interface'; ou = '\.png$'; options = @() })
+$contenu = @{}
+$reste = foreach ($f in Get-Fichiers 'ressources') {
+    $chemin = $f.Substring($f.IndexOf('|') + 1)
+    $p = $paquets | Where-Object { $chemin -match $_.ou } | Select-Object -First 1
+    if ($p) { $contenu[$p.nom] += @($f) } else { $f }
+}
+$manifeste = @("version=$version", 'lanceur=1', (New-Paquet 'jeu' (@(Get-Fichiers 'construction\classes') + $reste) @()))
+foreach ($p in $paquets) {
+    if (-not $contenu[$p.nom]) { throw "le paquet $($p.nom) est vide" }
+    $manifeste += New-Paquet $p.nom $contenu[$p.nom] $p.options
+}
 Write-Texte 'construction\version.properties' $manifeste
 
 Invoke-Outil jar @('--create', '--file', 'construction\jar\lanceur.jar', '--main-class', 'lanceur.Lanceur', '-C', 'construction\lanceur', '.')

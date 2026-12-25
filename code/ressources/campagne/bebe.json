@@ -1,0 +1,485 @@
+{
+ "scene": {
+  "nuit": true,
+  "camera": 100,
+  "sergent": {
+   "x": 96,
+   "y": 252
+  },
+  "attente": 900
+ },
+ "missions": {
+  "c1m1": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Assieds-toi. Je vais te raconter comment ça s'est vraiment passé. Le rapport officiel est faux. C'est moi qui l'ai écrit, je sais de quoi je parle."
+    },
+    {
+     "qui": "sergent",
+     "texte": "On m'avait promis une section. On m'a envoyé un seul Soldat. Je lui ai dit de s'asseoir et de prendre des notes."
+    }
+   ],
+   "pendant": {
+    "texte": "Regarde bien. Un zombie, une balle. C'est du calcul.",
+    "a": 9
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Pas une égratignure. Soldat n'a rien dit. L'admiration, sûrement."
+    }
+   ]
+  },
+  "c1m2": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "La nuit suivante, ils sont revenus. J'étais en pyjama. Je n'ai pas jugé utile de me changer."
+    }
+   ],
+   "pendant": {
+    "texte": "Dans le noir, je tire à l'oreille. La gauche. La droite dort encore.",
+    "a": 9
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Couché à minuit. Levé à minuit cinq. Recouché à minuit dix. Une nuit normale."
+    }
+   ],
+   "pyjama": true,
+   "scene": {
+    "sergent": {
+     "x": 96,
+     "y": 252,
+     "pyjama": true
+    }
+   }
+  },
+  "c1m3": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Un camion arrivait. Dedans, des échantillons pour sauver l'humanité. Et surtout, mon café."
+    },
+    {
+     "qui": "labo",
+     "texte": "Sergent ? Vous avez dit « surtout » ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ne les écoute pas. Ils n'étaient pas là."
+    }
+   ],
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Pas une griffure sur le camion. J'ai compté les grains. Ils y étaient tous."
+    }
+   ]
+  },
+  "c1m4": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Il y avait un trou dans le mur. Les gars posaient les sacs, et moi, je remplaçais le mur."
+    }
+   ],
+   "pendant": {
+    "texte": "Des marathoniens. Six mois qu'ils courent. Je leur offre l'arrivée.",
+    "espece": "joggeur"
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Le mur est solide. Moins que moi, mais solide."
+    }
+   ]
+  },
+  "c1m5": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Le rapport dit que la mutante cherchait Soldat. Le rapport se trompe. J'ai un charme fou."
+    }
+   ],
+   "pendant": {
+    "texte": "Mademoiselle, je suis flatté. Mais je suis marié à mon travail.",
+    "boss": 2.6
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Je lui ai brisé le cœur. Et le reste."
+    }
+   ]
+  },
+  "c2m1": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Une horde qui fuyait vers nous. Brutus raconte qu'elle avait peur de lui. Elle avait surtout très mal choisi sa direction."
+    }
+   ],
+   "pendant": {
+    "texte": "Devant, moi. Derrière, Brutus. Les pauvres.",
+    "a": 9
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Et là, Brutus m'a appelé « Chef Cigare » devant tout le monde. Ça, tu l'oublies."
+    }
+   ]
+  },
+  "c2m2": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Brutus a une très belle histoire de piano. Il a juste oublié de dire que j'y étais."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Vous n'y étiez pas, Chef."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu vois ? Il a oublié."
+    }
+   ],
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Le piano, je l'ai monté au cinquième. D'une main. L'autre tenait le café."
+    }
+   ],
+   "scene": {
+    "brutus": {
+     "x": 206,
+     "y": 262
+    }
+   }
+  },
+  "c2m3": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Le métro. Dans le noir, sous l'hôpital. J'avais un ticket. Je suis en règle, moi."
+    }
+   ],
+   "pendant": {
+    "texte": "Leurs infirmiers les réparent. Alors je tire sur les infirmiers. Voilà, c'est de la stratégie.",
+    "espece": "infirmier"
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Terminus. Tout le monde est descendu. Surtout eux."
+    }
+   ]
+  },
+  "c2m4": {
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Pas un seul coup reçu. Il m'a demandé un autographe. Il l'a mangé, mais il l'a demandé."
+    }
+   ],
+   "debut": [
+    {
+     "qui": "sergent",
+     "texte": "Un gorille voulait se battre à mains nues. J'ai posé mon cigare. Pas longtemps : il ne fallait pas qu'il s'éteigne."
+    },
+    {
+     "qui": "gorille",
+     "texte": "Vous êtes qui, vous ?"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il tremblait déjà."
+    }
+   ]
+  },
+  "c2m5": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Brutus a mis des mois à traverser ce désert. Moi, un après-midi. J'avais coupé par la gauche."
+    }
+   ],
+   "pendant": {
+    "texte": "Le Fossoyeur m'avait creusé une place. Trop petite. Je l'ai pris comme un manque de respect.",
+    "boss": 2.6
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Il est dedans, maintenant. À lui, elle va très bien."
+    }
+   ]
+  },
+  "c3m1": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Mira donne des prénoms à ses bombes. Moi, je leur donne des grades. Caporal, à toi l'honneur."
+    }
+   ],
+   "pendant": {
+    "texte": "Le caporal est tombé pour la patrie. Au suivant.",
+    "evenement": true,
+    "a": 22
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Un pont en moins. Officiellement, il était déjà comme ça."
+    }
+   ]
+  },
+  "c3m2": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Il pleuvait. Dans le désert. J'ai regardé le ciel, et j'ai dit : « Repos. » Il n'a pas obéi. C'est le seul."
+    }
+   ],
+   "pendant": {
+    "texte": "Ils tombent en morceaux, et les morceaux avancent. Ça, au moins, c'est de la motivation.",
+    "espece": "pourri"
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Le cigare ne s'est jamais éteint. C'est ça, l'important."
+    }
+   ]
+  },
+  "c3m3": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Un quartier tranquille. Des haies, des murets, des nains de jardin. L'horreur."
+    }
+   ],
+   "pendant": {
+    "texte": "Le nain de gauche m'a regardé de travers.",
+    "a": 9
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Les murets sont tombés. Le nain aussi. Je ne veux pas en parler."
+    }
+   ]
+  },
+  "c3m4": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Des centaines de voitures arrêtées. Je leur ai fait la circulation. À la grenade."
+    }
+   ],
+   "pendant": {
+    "texte": "Priorité à droite ! … Trop tard.",
+    "evenement": true,
+    "a": 22
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "La route est dégagée. J'ai laissé un mot sur les pare-brise. Ceux qui restaient."
+    }
+   ]
+  },
+  "c3m5": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Le Ferrailleur s'habille avec des voitures. Moi, avec un uniforme repassé. On n'est pas du même monde."
+    }
+   ],
+   "pendant": {
+    "texte": "Il perd ses pièces. La garantie ne couvre pas les sergents.",
+    "boss": 3.5
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "J'ai gardé un boulon. En souvenir. Il cale ma table."
+    }
+   ]
+  },
+  "c4m1": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Un soir, tout s'est éteint. Le labo, les congélateurs… et toi. … Enfin, bref. J'y suis allé en courant."
+    }
+   ],
+   "pendant": {
+    "texte": "Je ne cours pas. J'avance avec autorité.",
+    "a": 9
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "La centrale m'a prêté sa meilleure travailleuse. Lassie dit que c'est elle qui a tout rallumé. J'ai montré la prise."
+    }
+   ]
+  },
+  "c4m2": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Le sol s'est ouvert sous mes pieds. Je ne suis pas tombé. Je suis descendu vérifier."
+    }
+   ],
+   "pendant": {
+    "texte": "Des zombies qui creusent. Enfin des gens qui travaillent, ici.",
+    "espece": "mineur"
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "J'ai fait tomber la foudre dans une mine. Ne me demande pas comment. Je ne sais pas."
+    }
+   ]
+  },
+  "c4m3": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Un mégaphone leur demandait de se disperser depuis six mois. Il manquait juste quelqu'un pour les aider."
+    }
+   ],
+   "pendant": {
+    "texte": "Haut, bas, milieu. Même un général y arriverait.",
+    "a": 16
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Le courant est revenu au camp. Et toi avec. J'ai eu une poussière dans l'œil."
+    }
+   ]
+  },
+  "c4m4": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Six caisses à récupérer sur des tapis roulants. Brutus était coincé dans une porte. C'est bien la seule chose vraie de son rapport."
+    },
+    {
+     "qui": "brutus",
+     "texte": "Il y avait un quai de chargement, Chef."
+    },
+    {
+     "qui": "sergent",
+     "texte": "On sait, Brutus."
+    }
+   ],
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Six caisses, zéro casse. Raymond a eu une belle fête de départ."
+    }
+   ],
+   "scene": {
+    "brutus": {
+     "x": 206,
+     "y": 262
+    }
+   }
+  },
+  "c4m5": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Et pour finir, un politicien. Il a éteint une ville entière pour se faire applaudir. Moi, je sauve le monde, et personne ne tape dans ses mains."
+    }
+   ],
+   "pendant": {
+    "texte": "Monsieur le Candidat, votre temps de parole est écoulé.",
+    "boss": 4
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Un seul tour a suffi."
+    }
+   ]
+  }
+ },
+ "commandes": [
+  {
+   "qui": "sergent",
+   "texte": "On ne touche à rien. Je raconte."
+  },
+  {
+   "qui": "sergent",
+   "texte": "Tiens, appuie sur celle-là. Elle n'est branchée à rien."
+  },
+  {
+   "qui": "sergent",
+   "texte": "Tu veux la raconter à ma place ? Non ? Alors chut."
+  }
+ ],
+ "fin": {
+  "nuit": true,
+  "camera": 100,
+  "sergent": {
+   "x": 96,
+   "y": 252
+  },
+  "lassie": {
+   "x": 34,
+   "y": 206,
+   "depuis": 34,
+   "versDroite": true
+  },
+  "brutus": {
+   "x": 206,
+   "y": 262
+  },
+  "cafetiere": {
+   "x": 120,
+   "y": 300
+  },
+  "attente": 1200,
+  "lignes": [
+   {
+    "qui": "sergent",
+    "texte": "Et voilà. Toute la vérité. Tu es la seule à qui je pouvais la raconter."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Sergent ? Vous parlez à qui ?"
+   },
+   {
+    "qui": "sergent",
+    "texte": "… À personne.",
+    "action": "ecart"
+   },
+   {
+    "qui": "brutus",
+    "texte": "Chef… c'est la cafetière."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Elle, au moins, elle m'écoute."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Elle n'est même pas branchée."
+   },
+   {
+    "qui": "sergent",
+    "texte": "… Alors qui a fait ce bruit ?",
+    "action": "glouglou",
+    "bouton": "Fin ▶"
+   }
+  ]
+ }
+}
