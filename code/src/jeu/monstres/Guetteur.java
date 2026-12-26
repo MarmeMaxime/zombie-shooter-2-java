@@ -49,7 +49,11 @@ public class Guetteur extends Monstre {
     @Override double vitesseDuMoment() { return immobile() ? 0 : vitesse; }
     @Override public double rythme() { return crie() ? 2 : 1; }
     @Override public BufferedImage[] images() { return crie() ? BOUCHE : immobile() ? VEILLE : espece.marche; }
-    @Override public int[][] yeux() { return oeil(28, 8); }
+    @Override public int[][] yeux() {   // les deux verres de ses lunettes
+        int n = etape % 4, ox = crie() ? new int[] { 22, 23, 24, 23 }[n] : immobile() ? new int[] { 22, 21, 20, 21 }[n] : 25 - new int[] { 0, 1, 2, 3, 3, 1 }[etape % 6];
+        int oy = crie() ? n == 0 ? 7 : 5 : immobile() && n == 2 ? 8 : 7;
+        return new int[][] { { ox, oy }, { ox + 4, oy } };
+    }
 
     /** Ce qu'il voit, par terre : jaune, puis de plus en plus rouge. */
     public void dessinerVue(Graphics2D g) {

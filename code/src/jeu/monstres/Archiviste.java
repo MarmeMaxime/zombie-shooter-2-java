@@ -17,5 +17,5 @@ public class Archiviste extends Monstre {
     @Override double vitesseDuMoment() { return fige() ? 0 : vitesse; }
     @Override public BufferedImage[] images() { return fige() ? FIGE : espece.marche; }
     @Override public double rythme() { return fige() ? 0 : 1; }
-    @Override public int[][] yeux() { return oeil(28, 8); }
+    @Override public int[][] yeux() { return oeil(26 - new int[] { 0, 1, 2, 3, 3, 1 }[etape % 6], 7); }
 }

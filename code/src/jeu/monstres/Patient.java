@@ -163,7 +163,12 @@ public class Patient extends Boss {
     @Override public BufferedImage[] images() { return trempe() ? RECUL : arme() || acte == Acte.COLERE || acte == Acte.CRACHE ? CRI : fonce() || phase > 1 ? RAGE : espece.marche; }
     @Override public Boite corps() { return new Boite(x + 14, y + 50, 96, 74); }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 60, "#8a0f0f", "#b01818", "#d8d8c8"); }
-    @Override public int[][] yeux() { return oeil(18, 74); }
+    @Override public int[][] yeux() {
+        BufferedImage[] i = images();
+        if (i == RECUL) return new int[0][];                          // (il se cache la tête)
+        if (i == CRI) return new int[][][] { oeil(15, 78), oeil(20, 45), oeil(21, 33), oeil(20, 45) }[etape % 4];
+        return oeil(i == RAGE ? 13 : 15, (i == RAGE ? 80 : 78) + new int[] { 0, 2, 0, -2 }[etape % 4]);
+    }
     @Override public void dessiner(Graphics2D g) {
         double dx = 0;
         if (acte == Acte.ARME) {   // la ligne où il va foncer

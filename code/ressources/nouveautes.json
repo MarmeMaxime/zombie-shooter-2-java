@@ -1,4 +1,11 @@
 [
+  { "version": "1.2.1", "textes": [
+    "Mission « L'Encerclement » : plus de zombies, et plus rien ne prévient d'où ils arrivent.",
+    "Mission « Les Archives » : le noir dure plus longtemps que la lumière.",
+    "Un nouveau succès à gagner dans « Le Désert ».",
+    "Les scènes du chapitre 5 montrent toujours le Soldat, et la dernière a changé.",
+    "Les yeux des nouveaux zombies brillent au bon endroit dans le noir."
+  ] },
   { "version": "1.2", "textes": [
     "Chapitre 5 de la campagne : cinq nouvelles missions, de nouveaux monstres et un nouveau boss.",
     "Une fois croisés dans la campagne, les nouveaux monstres viennent aussi dans les autres modes. En Classique, méfie-toi de l'orage.",

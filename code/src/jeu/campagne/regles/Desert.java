@@ -8,6 +8,7 @@ import jeu.base.Images;
 import jeu.base.Monde;
 import jeu.base.Son;
 import jeu.campagne.Decors;
+import jeu.campagne.Mission;
 import jeu.commandes.Commande;
 import jeu.monstres.Espece;
 import jeu.monstres.Guetteur;
@@ -34,6 +35,7 @@ public class Desert extends Regle {
     private final List<double[]> restes = new ArrayList<>();                 // les bidons déjà sautés
     private double parcouru;
     private boolean frotte;          // il pousse contre un rocher
+    private boolean repere;          // quelqu'un l'a vu ou entendu
 
     private double distance() { return d.nombre("distance"); }
     /** Où se trouve à l'écran un point de la route. */
@@ -90,7 +92,11 @@ public class Desert extends Regle {
         if (parcouru >= distance()) { m.terminer(true); return true; }
         return true;   // tout le monde est déjà là
     }
-    @Override public void terminer(boolean victoire) { p.joueur.avance = false; }
+    @Override public void terminer(boolean victoire) {
+        p.joueur.avance = false;
+        if (victoire && !m.bebe && !repere) Mission.exploit("jamaisVu", 1);
+    }
+    public boolean repere() { return repere; }
 
     /** Les pieds du joueur à cette hauteur, un pas plus loin, seraient dans ce rocher. */
     private boolean dedans(Rocher q, double y, double pas) {
@@ -120,10 +126,12 @@ public class Desert extends Regle {
     @Override public void blesse(Monstre z) { reagir(z); }
     private void alerter(Monstre z) {
         if (errants.remove(z) == null) return;
+        repere = true;
         alertes.put(z, 0.0);
         z.versDroite = false;
     }
     @Override public boolean cri(Monstre g) {
+        repere = true;
         cercles.add(new Cercle(g.cx(), g.y + 14, 700, new double[1]));
         for (Monstre z : List.copyOf(errants.keySet())) if (z.x < Monde.largeur + 120) alerter(z);
         if (g instanceof Guetteur q) q.attaque = true;   // et il vient aussi

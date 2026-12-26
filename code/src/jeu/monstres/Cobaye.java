@@ -20,7 +20,7 @@ public class Cobaye extends Monstre {
     @Override public void blesse() { if (!enrage) { enrage = true; Son.effet("cri"); } }
     @Override double vitesseDuMoment() { return enrage ? vitesse * 1.4 : vitesse; }
     @Override public double rythme() { return enrage ? 1.6 : 1; }
-    @Override public int[][] yeux() { return oeil(28, 8); }
+    @Override public int[][] yeux() { return oeil(27 - new int[] { 0, 1, 2, 3, 3, 1 }[etape % 6], 8); }
     @Override public void dessiner(Graphics2D g) {
         if (enrage) { alpha(g, 0.25 + 0.15 * Math.sin(p.horloge * 18)); couleur(g, "#ff3020"); ovale(g, cx(), cy(), taille * 0.42, taille * 0.5); alpha(g, 1); }
         super.dessiner(g);

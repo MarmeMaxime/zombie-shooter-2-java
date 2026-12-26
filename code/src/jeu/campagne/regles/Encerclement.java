@@ -1,8 +1,5 @@
 package jeu.campagne.regles;
 
-import static jeu.base.Dessin.*;
-import java.awt.Graphics2D;
-import java.awt.geom.Path2D;
 import java.util.*;
 import jeu.base.Donnees;
 import jeu.base.Monde;
@@ -11,13 +8,13 @@ import jeu.commandes.Commande;
 import jeu.monstres.Monstre;
 import jeu.persos.Joueur;
 
-/** Le joueur est au milieu, sans rien à défendre : ils viennent d'un côté, de l'autre, puis des deux. */
+/** Le joueur est au milieu, sans rien à défendre : ils viennent d'un côté, de l'autre, puis des deux. Rien n'annonce lequel. */
 public class Encerclement extends Regle {
-    private enum Cote { DROITE("À DROITE !"), GAUCHE("À GAUCHE !"), DEUX("DES DEUX CÔTÉS !"); final String bandeau; Cote(String b) { bandeau = b; } }
+    private enum Cote { DROITE, GAUCHE, DEUX }
     private final List<Cote> cotes = new ArrayList<>();
     private final List<Integer> seuils = new ArrayList<>();   // combien de victimes avant de changer
     private int tues, moment;
-    private double annonce;
+    private double calme;
     private boolean autre;
 
     @Override public boolean sansLigne() { return true; }
@@ -35,12 +32,11 @@ public class Encerclement extends Regle {
         j.x = centre();
         boolean gauche = j.reculer || j.reculerManette, droite = j.avancer || j.avancerManette;
         if (gauche != droite) j.gauche = gauche;
-        annonce = Math.max(0, annonce - dt);
-        return annonce > 1.4;   // le temps de se retourner
+        return (calme -= dt) > 0;   // le temps de se retourner
     }
     @Override public boolean tue(Monstre z) {
         tues++;
-        if (moment < cotes.size() - 1 && tues >= seuils.get(moment)) { moment++; annonce = 2.6; p.bandeau(cote().bandeau); Son.effet("cloche"); }
+        if (moment < cotes.size() - 1 && tues >= seuils.get(moment)) { moment++; calme = 1.2; Son.effet("cloche"); }
         return false;
     }
     @Override public void apparu(Monstre z, Donnees apparition) {
@@ -67,17 +63,5 @@ public class Encerclement extends Regle {
         j.tirManette = Math.abs(dy) < z.silhouette().h() * 0.35 && j.gauche == j.reculer;
         if (p.pouvoir.pret() && p.monstres.size() >= 4) p.pouvoir.activer();
         return true;
-    }
-
-    @Override public void dessinerDessus(Graphics2D g) {
-        if (annonce <= 0) return;
-        alpha(g, 0.4 + 0.4 * Math.sin(p.horloge * 14));
-        couleur(g, "#ff4a2a");
-        if (cote() != Cote.DROITE) fleche(g, 14, 1);
-        if (cote() != Cote.GAUCHE) fleche(g, Monde.largeur - 14, -1);
-        alpha(g, 1);
-    }
-    private static void fleche(Graphics2D g, double x, int sens) {
-        for (int k = 0; k < 3; k++) { Path2D f = new Path2D.Double(); double y = 90 + k * 100; f.moveTo(x, y); f.lineTo(x + sens * 26, y + 18); f.lineTo(x, y + 36); f.closePath(); g.fill(f); }
     }
 }

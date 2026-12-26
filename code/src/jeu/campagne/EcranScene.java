@@ -34,6 +34,11 @@ public final class EcranScene implements Ecran {
         Map.entry("fissure", "grognementTank"), Map.entry("reveil", "grognementTank"), Map.entry("ondes", "megaphone"), Map.entry("sonnette", "megaphone"), Map.entry("mur", "eboulement"),
         Map.entry("appel", "radio"), Map.entry("tasse", "pouvoirPret"), Map.entry("glouglou", "pschitt"));
 
+    /** Une action peut en déclencher plusieurs, l'un après l'autre. */
+    private record Bruit(double quand, String nom, double ton) { }
+    private static final Map<String, List<Bruit>> SUITES = Map.of("plafond", List.of(new Bruit(LieuxRage.NOIR, "panneCourant", 1), new Bruit(LieuxRage.OEIL, "grognementTank", 0.7),
+        new Bruit(LieuxRage.FACE, "cri", 0.5), new Bruit(LieuxRage.SOL, "impactTerre", 1)));
+
     public final String id;
     final Donnees d;
     final Perso perso;
@@ -50,12 +55,12 @@ public final class EcranScene implements Ecran {
     private boolean pause, finie;
     private Son.Voix moteur, pluie;
 
-    /** lignes : ce qui se dit après la mission, ou null pour l'introduction ; perso : celui de la mission, ou null. */
+    /** lignes : ce qui se dit après la mission, ou null pour l'introduction ; perso : celui qui la joue, ou null (alors celui de la mission). */
     public EcranScene(Fenetre f, String id, List<Dialogue.Replique> lignes, Perso perso, Runnable ensuite) {
         this.f = f; this.id = id; this.ensuite = ensuite;
         voulues = lignes;
         sortie = lignes != null;
-        this.perso = perso != null ? perso : f.perso;
+        this.perso = perso != null ? perso : Campagne.MISSIONS.stream().filter(m -> m.texte("id").equals(id)).findFirst().map(Campagne::dernierPerso).orElse(f.perso);
         Donnees base = Campagne.scene(id);
         d = sortie ? base.avec(base.de("decorOutro")) : base;
         this.lignes = sortie ? lignes : d.de("lignes").pour(this.perso).repliques();
@@ -83,6 +88,7 @@ public final class EcranScene implements Ecran {
             if (moteur != null && t > 2.3) { moteur.arreter(0.6); moteur = null; }
             if (ligne < 0 && t >= d.nombre("attente") / 1000) dire(0);
             dialogue.maj(dt);
+            SUITES.forEach((action, bruits) -> { double a = depuis(action); for (Bruit b : bruits) if (a >= b.quand && a - dt < b.quand) Son.effet(b.nom, b.ton); });
         }
         // On voit 300 de haut, à partir de « camera »
         var avant = g.getTransform();
@@ -104,11 +110,12 @@ public final class EcranScene implements Ecran {
         vue = Math.max(vue, i);
         if (!r.action().isEmpty() && !relue) agir(r.action());
         Orateur qui = r.qui() == Orateur.SERGENT && d.de("sergent").a("pyjama") ? Orateur.SERGENT_PYJAMA : r.qui();
-        dialogue.dire(qui, r.texte(), r.bouton().isEmpty() ? "Suite ▶" : r.bouton(), relue ? 0 : Dialogue.LECTURE, false, () -> dire(i + 1), i > 0 ? () -> dire(i - 1) : null);
+        dialogue.dire(qui, r.texte(), r.bouton().isEmpty() ? "Suite ▶" : r.bouton(), relue ? 0 : r.action().equals("plafond") ? LieuxRage.SOL + 0.6 : Dialogue.LECTURE, false, () -> dire(i + 1), i > 0 ? () -> dire(i - 1) : null);
         f.ui.changerEcran();
     }
     private void agir(String action) {
         actions.put(action, t);
+        if (action.equals("bave")) Son.retenir(60); else if (action.equals("plafond")) Son.retenir(LieuxRage.SOL);   // plus un bruit, avant
         if (action.equals("pluie")) { if (pluie == null) pluie = Son.boucle("pluie", 1); }
         else if (BRUITS.containsKey(action)) Son.effet(BRUITS.get(action));
     }
@@ -159,7 +166,7 @@ public final class EcranScene implements Ecran {
     @Override public void dessiner(Ui ui) {
         if (finie) return;
         if (pause) { menu.dessiner(ui, false, () -> pauser(false), () -> { Son.pause(false); recommencer(); }, () -> { Son.pause(false); abandonner(); }, null); return; }
-        dialogue.dessiner(ui, true, depuis("cuve") >= 0);   // elle laisse voir la cuve
+        if (!LieuxRage.surprise(depuis("plafond"))) dialogue.dessiner(ui, true, depuis("cuve") >= 0);   // elle laisse voir la cuve
         ui.rond("pause", 10, 10, 34, 16, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), this::retour);
         ui.engrenage(() -> { pauser(true); f.montrer(new Options(f, this)); });
         String nom = sortie || Bebe.estOutro(id) ? "Passer ▶" : "Passer l'intro ▶", touche = Manette.branchee() ? "Y" : "Tab";

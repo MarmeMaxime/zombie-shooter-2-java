@@ -3042,8 +3042,8 @@
    "perso": "soldat",
    "decor": "batiment",
    "objectif": {
-    "normal": 60,
-    "hardcore": 80
+    "normal": 80,
+    "hardcore": 105
    },
    "encerclement": {
     "allure": 0.64,
@@ -3076,16 +3076,16 @@
    },
    "apparition": {
     "normal": {
-     "depart": 1.32,
-     "min": 0.85,
+     "depart": 1.15,
+     "min": 0.72,
      "acceleration": 0.006,
      "groupe": 0.12,
      "tank": 0.09,
      "emeutier": 0.06
     },
     "hardcore": {
-     "depart": 1.22,
-     "min": 0.76,
+     "depart": 1.05,
+     "min": 0.64,
      "acceleration": 0.007,
      "groupe": 0.14,
      "tank": 0.11,
@@ -3126,22 +3126,22 @@
    "archives": {
     "allume": {
      "normal": [
-      6,
-      8.5
+      4.5,
+      6.5
      ],
      "hardcore": [
-      5,
-      7
+      3.5,
+      5
      ]
     },
     "noir": {
      "normal": [
-      6,
-      8.5
+      8,
+      10.5
      ],
      "hardcore": [
-      7.5,
-      10
+      9,
+      12
      ]
     },
     "dossier": 0.6,
@@ -4851,8 +4851,13 @@
     },
     {
      "qui": "sergentRadio",
-     "texte": "Et il n'est jamais allé bien loin. … Soldat. Au-dessus de toi.",
-     "action": "chute",
+     "texte": "Et il n'est jamais allé bien loin.",
+     "action": "bave"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "SOLDAT AU-DESSUS DE TOI !",
+     "action": "plafond",
      "bouton": "En avant !"
     }
    ]

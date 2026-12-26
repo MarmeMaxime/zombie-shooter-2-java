@@ -2558,7 +2558,13 @@
 "Une cuve. « Patient zéro ». Et le verre… il est tombé vers l'extérieur.":["A tank. \"Patient zero\". And the glass… it fell outward.","Una cuba. «Paciente cero». Y el cristal… cayó hacia fuera."],
 "Personne ne l'a libéré.":["No one set him free.","Nadie lo liberó."],
 "Il est sorti tout seul. Le premier de tous. Tout est parti de cette pièce.":["He got out on his own. The first of them all. It all started in this room.","Salió él solo. El primero de todos. Todo empezó en esta sala."],
-"Et il n'est jamais allé bien loin. … Soldat. Au-dessus de toi.":["And he never went very far. … Soldier. Above you.","Y nunca fue muy lejos. … Soldado. Encima de ti."],
+"Et il n'est jamais allé bien loin.":["And he never went very far.","Y nunca fue muy lejos."],
+"Mission « L'Encerclement » : plus de zombies, et plus rien ne prévient d'où ils arrivent.":["Mission “The Encirclement”: more zombies, and nothing warns you where they come from anymore.", "Misión «El Cerco»: más zombis, y ya nada avisa de por dónde llegan."],
+"Mission « Les Archives » : le noir dure plus longtemps que la lumière.":["Mission “The Archives”: the dark lasts longer than the light.", "Misión «Los Archivos»: la oscuridad dura más que la luz."],
+"Un nouveau succès à gagner dans « Le Désert ».":["A new achievement to earn in “The Desert”.", "Un nuevo logro por conseguir en «El Desierto»."],
+"Les scènes du chapitre 5 montrent toujours le Soldat, et la dernière a changé.":["The scenes of chapter 5 always show the Soldier, and the last one has changed.", "Las escenas del capítulo 5 muestran siempre al Soldado, y la última ha cambiado."],
+"Les yeux des nouveaux zombies brillent au bon endroit dans le noir.":["The new zombies' eyes now glow in the right place in the dark.", "Los ojos de los nuevos zombis brillan en el sitio correcto en la oscuridad."],
+"SOLDAT AU-DESSUS DE TOI !":["SOLDIER ABOVE YOU!","¡SOLDADO ENCIMA DE TI!"],
 "J'ai tout lu. Ils voulaient un remède contre la rage. Ils l'ont essayé sur un homme condamné. Il a guéri.":["I read it all. They wanted a cure for rabies. They tried it on a condemned man. He was cured.","Lo he leído todo. Querían un remedio contra la rabia. Lo probaron en un hombre condenado. Se curó."],
 "Guéri.":["Cured.","Se curó."],
 "Pendant deux jours.":["For two days.","Durante dos días."],
@@ -2601,9 +2607,6 @@
 "Tenir au milieu : ils viennent des deux côtés":["Hold the middle: they come from both sides","Resistir en el centro: vienen por los dos lados"],
 "Vaincre le premier de tous":["Defeat the first of them all","Vencer al primero de todos"],
 "Repousser les zombies sans toucher les réfugiés":["Hold off the zombies without hitting the refugees","Rechazar a los zombis sin herir a los refugiados"],
-"À DROITE !":["ON THE RIGHT!","¡POR LA DERECHA!"],
-"À GAUCHE !":["ON THE LEFT!","¡POR LA IZQUIERDA!"],
-"DES DEUX CÔTÉS !":["FROM BOTH SIDES!","¡POR LOS DOS LADOS!"],
 "ERREUR {n} / {m}":["MISTAKE {n} / {m}","ERROR {n} / {m}"],
 "SE RETOURNER : {g} / {a}":["TURN AROUND: {g} / {a}","DARSE LA VUELTA: {g} / {a}"],
 "LE PATIENT ZÉRO · TREMPÉ !":["PATIENT ZERO · SOAKED!","EL PACIENTE CERO · ¡EMPAPADO!"],
@@ -2618,5 +2621,7 @@
 "Cinq nouveaux succès et quatre fiches au bestiaire.":["Five new achievements and four bestiary entries.","Cinco logros nuevos y cuatro fichas en el bestiario."],
 "Des statistiques complètes, un bilan à la fin des parties et un mode photo.":["Full statistics, a summary at the end of each game and a photo mode.","Estadísticas completas, un resumen al final de cada partida y un modo foto."],
 "En Vagues, tu peux reprendre une partie laissée en route. À deux, chacun peut avoir sa manette.":["In Waves, you can resume a game you left. With two players, each can have a controller.","En Oleadas, puedes retomar una partida que dejaste. A dos, cada cual puede tener su mando."],
-"Au marché noir, un grain de café ne coûte plus que 500 crânes.":["On the black market, a coffee bean now costs only 500 skulls.","En el mercado negro, un grano de café ya solo cuesta 500 cráneos."]
+"Au marché noir, un grain de café ne coûte plus que 500 crânes.":["On the black market, a coffee bean now costs only 500 skulls.","En el mercado negro, un grano de café ya solo cuesta 500 cráneos."],
+"Ninja":["Ninja","Ninja"],
+"Réussir « Le Désert » sans te faire repérer":["Beat \"The Desert\" without being spotted","Supera «El Desierto» sin que te descubran"]
 }

@@ -177,6 +177,8 @@ public record Succes(String id, String nom, String description, String titre, St
             "Même le Candidat n'aurait pas promis mieux.", 900, 5, "", false, () -> Progres.chapitre(4, "hardcore")),
         new Succes("campagne_c5_hc", "Même pas mordu", "Terminer le chapitre 5 de la campagne en hardcore", "Immunisé",
             "On a vérifié. Deux fois.", 1000, 5, "", false, () -> Progres.chapitre(5, "hardcore")),
+        new Succes("ninja", "Ninja", "Réussir « Le Désert » sans te faire repérer", "Ninja",
+            "", 500, 1, "", false, () -> Progres.compte("campagne.exploit.jamaisVu")),
         new Succes("force_speciale", "Force spéciale", "Réussir « Les Réfugiés » en hardcore, sans toucher un civil ni perdre une vie", "Ange gardien",
             "La grand-mère te tricote une écharpe.", 1000, 1, "", false, () -> Progres.compte("campagne.exploit.tousSauves")),
         new Succes("campagne_c1_cafe", "Pas mal", "Terminer le chapitre 1 de la campagne sous café", "À peu près stable",
