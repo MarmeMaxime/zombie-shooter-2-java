@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File code\publier.ps1 1.2
 
 GitHub fabrique alors le jeu et le publie dans les « releases », quelques minutes plus tard. Les jeux déjà installés n'y prennent que les paquets
 qui ont changé : `jeu` (le code et les textes), `interface`, `personnages`, `monstres`, `campagne`, `decors`, `musique`, `musique-hardcore` et `bruitages`
-(la liste est dans `construire.ps1`). Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
+(la liste est dans `construire.ps1`). Un décor ajouté après la 1.2 a son propre paquet. Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
 
 ## Le code
 

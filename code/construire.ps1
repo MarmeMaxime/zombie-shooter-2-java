@@ -42,14 +42,19 @@ Invoke-Outil javac ($java + 'construction\lanceur' + 'src\lanceur\Lanceur.java')
 Copy-Item version.txt construction\classes
 # Les paquets, du plus precis au plus general : chaque fichier va dans le premier qui le reconnait, et le reste avec le code.
 # Un paquet deja publie qui ne change pas n'est jamais retelecharge : ne pas renommer ni melanger sans raison.
+# Les decors : ceux de la 1.2 restent ensemble (changer cette liste ferait tout retelecharger, 95 Mo).
+# Un decor plus recent a son propre paquet, tout seul : decors/ile-1000.png va dans decors-ile.
+$anciens = 'archives|arene|batiment|bouchon|camp|camp-etape[1-5]|caserne|casse|centrale|desert|entrainement|entrepot|gala|labo|ligne|lotissement|metro|mine|pont|prefecture|ville'
+$nouveaux = Get-ChildItem ressources\decors -Filter *.png | ForEach-Object { $_.BaseName -replace '-\d+$' } | Sort-Object -Unique | Where-Object { $_ -notmatch "^($anciens)$" }
 $paquets = @(
-    @{ nom = 'decors'; ou = '^decors/'; options = @('--no-compress') },
-    @{ nom = 'musique-hardcore'; ou = '^son/hardcore_'; options = @('--no-compress') },
-    @{ nom = 'musique'; ou = '^son/musiques/'; options = @('--no-compress') },
-    @{ nom = 'bruitages'; ou = '^son/'; options = @('--no-compress') },
-    @{ nom = 'personnages'; ou = '^(persos|tenues)/'; options = @() },
-    @{ nom = 'monstres'; ou = '^monstres/'; options = @() },
-    @{ nom = 'campagne'; ou = '^campagne/.*\.png$'; options = @() },
+    @{ nom = 'decors'; ou = "^decors/($anciens)(-\d+)?\.png$"; options = @('--no-compress') }
+    $nouveaux | ForEach-Object { @{ nom = "decors-$_"; ou = "^decors/$_(-\d+)?\.png$"; options = @('--no-compress') } }
+    @{ nom = 'musique-hardcore'; ou = '^son/hardcore_'; options = @('--no-compress') }
+    @{ nom = 'musique'; ou = '^son/musiques/'; options = @('--no-compress') }
+    @{ nom = 'bruitages'; ou = '^son/'; options = @('--no-compress') }
+    @{ nom = 'personnages'; ou = '^(persos|tenues)/'; options = @() }
+    @{ nom = 'monstres'; ou = '^monstres/'; options = @() }
+    @{ nom = 'campagne'; ou = '^campagne/.*\.png$'; options = @() }
     @{ nom = 'interface'; ou = '\.png$'; options = @() })
 $contenu = @{}
 $reste = foreach ($f in Get-Fichiers 'ressources') {
