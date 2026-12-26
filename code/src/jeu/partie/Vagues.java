@@ -236,6 +236,55 @@ public final class Vagues {
         propositions = List.copyOf(l.subList(0, 2 > l.size() ? l.size() : 2));
     }
 
+    /* ---------- Mise de côté à la boutique, et reprise plus tard ---------- */
+    private static String noms(Collection<Amelioration> l) { return Attente.joindre(l.stream().map(a -> a.icone).toList()); }
+    void garder() {
+        for (Amelioration a : ameliorations) Attente.poser("niveau." + a.icone, a.niveau);
+        for (Objet o : objets) { Attente.poser("achats." + o.icone, o.achats); Attente.poser("reserve." + o.icone, o.enReserve); }
+        Attente.poser("propositions", noms(propositions));
+        Attente.poser("choisie", choisie == null ? "" : choisie.icone);
+        Attente.poser("battu", battu);
+        Attente.poser("mur", murHaut + "," + murBas + "," + murPv);
+        Attente.poser("surprise", surprises.derniere());
+        // La vague suivante est déjà tirée au sort : la reprendre n'en tire pas une autre
+        Attente.poser("suite.themes", String.join(",", plan.themes.stream().map(Theme::nom).toList()));
+        Attente.poser("suite.nuit", plan.nuit);
+        Attente.poser("suite.groupes", String.join("/", plan.groupes.stream().map(g -> (g.assaut ? "!" : "") + Attente.joindre(g.liste.stream().map(Espece::name).toList())).toList()));
+    }
+    void reprendre(int n) {
+        for (Amelioration a : ameliorations) {
+            a.niveau = Attente.nombre("niveau." + a.icone);
+            if (a.prixDepart > 0) for (int k = 0; k < a.niveau; k++) a.effet.accept(a.valeur);   // (le butin, lui, est déjà dans les points)
+        }
+        for (Objet o : objets) { o.achats = Attente.nombre("achats." + o.icone); o.enReserve = Boolean.parseBoolean(Attente.lire("reserve." + o.icone)); }
+        List<String> noms = Attente.liste("propositions", ",");
+        propositions = ameliorations.stream().filter(a -> noms.contains(a.icone)).sorted(Comparator.comparingInt(a -> noms.indexOf(a.icone))).toList();
+        choisie = ameliorations.stream().filter(a -> a.icone.equals(Attente.lire("choisie"))).findFirst().orElse(null);
+        battu = Boolean.parseBoolean(Attente.lire("battu"));
+        double[] mur = Attente.liste("mur", ",").stream().mapToDouble(Double::parseDouble).toArray();
+        murX = Math.round(0.3 * Monde.largeur); murHaut = mur[0]; murBas = mur[1]; murPv = mur[2];
+        surprises.arreter();
+        surprises.reprendre(Attente.valeur(Surprises.Sorte.class, Attente.lire("surprise")));
+        numero = n;
+        boutique = true;
+        p.nuit.regler(false, decor().equals("metro"));
+        plan = planGarde(n + 1);
+    }
+    private Plan planGarde(int n) {
+        List<String> noms = Attente.liste("suite.themes", ",");
+        List<Theme> themes = Arrays.stream(THEMES).filter(t -> noms.contains(t.nom)).sorted(Comparator.comparingInt(t -> noms.indexOf(t.nom))).toList();
+        dernierTheme = themes.isEmpty() ? null : themes.getFirst();
+        Deque<Groupe> groupes = new ArrayDeque<>();
+        for (String t : Attente.liste("suite.groupes", "/")) {
+            Groupe g = new Groupe();
+            g.assaut = t.startsWith("!");
+            for (String e : t.substring(g.assaut ? 1 : 0).split(",")) { Espece q = Attente.valeur(Espece.class, e); if (q != null) g.liste.add(q); }
+            if (!g.liste.isEmpty()) groupes.add(g);
+        }
+        if (groupes.isEmpty()) return preparer(n);
+        return new Plan(n, themes, deBoss(n), Boolean.parseBoolean(Attente.lire("suite.nuit")), themes.stream().mapToDouble(Theme::rythme).min().orElse(1), groupes);
+    }
+
     /* ---------- La boutique ---------- */
     public boolean abordable(Amelioration a) { return choisie == null && p.score >= a.prix(); }
     public void choisir(Amelioration a) {

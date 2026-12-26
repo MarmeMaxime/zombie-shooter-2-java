@@ -173,7 +173,7 @@ public final class Tirs {
         Son.effet("explosion");
         if (teto(tir)) Son.effet("artifice", Monde.hasard(0.9, 1.15));
         if (rayon < RAYON * 0.85 && !duCiel) Son.effet("pschitt");   // la mèche mouillée
-        Manette.vibrer(0.35, 50);
+        Manette.vibrer(p.joueurs.indexOf(auteur(tir).joueur()), 0.35, 50);
     }
 
     // La foudre saute deux fois vers le zombie le plus proche ; un Anti-émeute l'arrête

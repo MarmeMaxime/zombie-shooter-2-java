@@ -25,6 +25,8 @@ public interface Ecran {
     default void molette(double crans) { }
     /** Un bouton de la souris (numéros de Reglable) ; rend true si l'écran s'en est servi, sans regarder ce qu'il y a dessous. */
     default boolean souris(int bouton, boolean appui) { return false; }
+    /** Rien n'y demande des gestes précis : 60 images par seconde suffisent. */
+    default boolean calme() { return false; }
     /** La fenêtre n'est plus au premier plan. */
     default void perdreFocus() { }
 }

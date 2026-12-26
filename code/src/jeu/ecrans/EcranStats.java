@@ -5,6 +5,9 @@ import java.awt.Graphics2D;
 import java.util.*;
 import jeu.Fenetre;
 import jeu.boutique.Caisse;
+import jeu.boxe.BoxeADeux;
+import jeu.boxe.Championnat;
+import jeu.modes.BossALaChaine;
 import jeu.modes.Duo;
 import jeu.modes.Relais;
 import jeu.partie.Vertige;
@@ -90,6 +93,8 @@ public class EcranStats extends EcranListe {
             y += 35;
         }
         if (perso == null) { y = relais(ui, x, y + 10, l, cafe); y = duo(ui, x, y + 10, l, cafe); }
+        y = boss(ui, x, y + 10, l, cafe);
+        if (perso == null && BoxeADeux.possible()) y = boxe(ui, x, y + 10, l);
         y += 10;
         ui.gauche("Tableau de chasse", x, y + 11, 12.8, true, "#cdb0f5");
         y += 20;
@@ -142,6 +147,38 @@ public class EcranStats extends EcranListe {
             if (s > 0) ui.texte(nombre(Duo.record(r, "score")) + " pts", x + (c + 0.5) * lt, y + 54.5, 9.9, false, "#999999");
         }
         return y + 62;
+    }
+    /** Une ligne de cases, chacune avec son nom au-dessus de sa valeur. Rend le y d'en dessous. */
+    private static double cases(Ui ui, double x, double y, double l, String... m) {
+        int n = m.length / 2;
+        double lt = l / n;
+        for (int c = 0; c < n; c++) {
+            case_(ui, x + c * lt, y, lt + 1, 27); ui.ajuste(m[2 * c], x + (c + 0.5) * lt, y + 17.5, 12.5, true, lt - 10, "#aaaaaa", 0);
+            boolean vide = m[2 * c + 1].equals("—");
+            case_(ui, x + c * lt, y + 26, lt + 1, 27); ui.texte(m[2 * c + 1], x + (c + 0.5) * lt, y + 43.5, 12.5, !vide, vide ? "#666666" : "#ffd700");
+        }
+        return y + 53;
+    }
+    /** Les boss à la chaîne : le meilleur temps par difficulté, puis ce qu'on y a fait (rien tant qu'on n'y a pas joué). */
+    private double boss(Ui ui, double x, double y, double l, boolean cafe) {
+        List<Perso> qui = perso == null ? List.of(Perso.values()) : List.of(perso);
+        int vaincus = qui.stream().mapToInt(p -> BossALaChaine.compte(p, "vaincus")).sum(), essais = qui.stream().mapToInt(p -> BossALaChaine.compte(p, "tentatives")).sum();
+        List<String> m = new ArrayList<>();
+        boolean joue = essais > 0;
+        for (String r : cafe ? List.of("normal", "hardcore", "cafe") : List.of("normal", "hardcore")) {
+            int s = qui.stream().mapToInt(p -> BossALaChaine.record(p, r)).filter(v -> v > 0).min().orElse(0);
+            joue |= s > 0;
+            m.addAll(List.of(r.equals("cafe") ? "☕ Sous café" : r.equals("hardcore") ? "Hardcore" : "Normal", s == 0 ? "—" : BossALaChaine.duree(s)));
+        }
+        if (!joue) return y - 10;
+        m.addAll(List.of("Boss vaincus", nombre(vaincus), "Tentatives", nombre(essais)));
+        ui.gauche("👹 Boss à la chaîne", x, y + 11, 12.8, true, "#cdb0f5");
+        return cases(ui, x, y + 20, l, m.toArray(String[]::new));
+    }
+    private static double boxe(Ui ui, double x, double y, double l) {
+        ui.gauche("🥊 Boxe", x, y + 11, 12.8, true, "#cdb0f5");
+        int ceintures = (Championnat.ceinture(false) ? 1 : 0) + (Championnat.ceinture(true) ? 1 : 0);
+        return cases(ui, x, y + 20, l, "Gagnés", nombre(Progres.compte("boxe.gagnes")), "Perdus", nombre(Progres.compte("boxe.perdus")), "K.-O.", nombre(Progres.compte("boxe.ko")), "Ceintures", ceintures + " / 2");
     }
     private int tues(Fiche q) { return perso == null ? Progres.tues(q.compte()) : Progres.tues(perso, q.compte()); }
 

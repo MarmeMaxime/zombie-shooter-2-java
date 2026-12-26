@@ -76,7 +76,7 @@ public class EcranSauvegarde extends EcranListe {
 
     private void telecharger() {
         f.choisirFichier(false, "zombie-shooter-2-sauvegarde.properties", fichier -> {
-            try { Sauvegarde.ecrireDans(fichier, Sauvegarde.copie()); dire("Fichier enregistré. Garde-le précieusement (ou envoie-le à tes amis pour les narguer).", true); }
+            try { Sauvegarde.ecrireDans(fichier, Sauvegarde.sansAttente(Sauvegarde.copie())); dire("Fichier enregistré. Garde-le précieusement (ou envoie-le à tes amis pour les narguer).", true); }
             catch (IOException e) { dire("Impossible d'écrire ce fichier.", false); }
         });
     }

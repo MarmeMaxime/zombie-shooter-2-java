@@ -68,6 +68,11 @@ public record Fiche(Espece espece, Espece compte, String nom, boolean hardcore, 
             "Quand il prend la pose, tous les zombies autour de lui dansent sur place : profites-en pour les viser. Il ne vient que si le disco tourne.")
     );
 
+    /** Comment s'appelle ce monstre (vide s'il n'a pas de fiche). */
+    public static String nom(Espece e) {
+        for (Fiche f : LISTE) if (f.espece == e || f.compte == e) return f.nom;
+        return "";
+    }
     public boolean connue() { return Progres.liste("bestiaire").contains(espece.id()); }
     public static int connues() { return (int) LISTE.stream().filter(Fiche::connue).count(); }
     static int especesTuees() { return (int) LISTE.stream().filter(f -> Progres.tues(f.compte) > 0).count(); }

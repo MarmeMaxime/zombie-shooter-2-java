@@ -31,6 +31,7 @@ import jeu.modes.Duo;
 import jeu.modes.Entrainement;
 import jeu.modes.Relais;
 import jeu.monstres.Espece;
+import jeu.partie.Attente;
 import jeu.partie.Dialogue;
 import jeu.partie.Partie;
 import jeu.partie.Scenario;
@@ -39,12 +40,13 @@ import jeu.partie.Vagues;
 import jeu.partie.Vertige;
 import jeu.persos.Joueur;
 import jeu.persos.Pouvoir;
+import jeu.progression.Fiche;
 import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** La partie à l'écran : la barre du haut, la pause, la boutique des Vagues et l'écran de fin. */
 public final class EcranJeu implements Ecran {
-    private enum Etat { JEU, PAUSE, DECOMPTE, BOUTIQUE, FIN }
+    private enum Etat { JEU, PAUSE, PHOTO, DECOMPTE, BOUTIQUE, FIN }
 
     private final Fenetre f;
     private final Partie p;
@@ -58,6 +60,8 @@ public final class EcranJeu implements Ecran {
     private int cranes;            // gagnés à la fin de la partie
     private double decompte, ageFin, images = 60;
     private String record = "";
+    private int recordAvant;       // celui à battre, avant cette partie : des points, ou des secondes au relais
+    private boolean reprise;       // mise de côté à la boutique, puis reprise
 
     public EcranJeu(Fenetre f, boolean modeVagues) { this(f, new Partie(f.perso, f.hardcore, modeVagues, Vertige.sousCafe())); }
     public EcranJeu(Fenetre f, Scenario s) { this(f, s.partie()); }
@@ -70,11 +74,28 @@ public final class EcranJeu implements Ecran {
         duo = scenario instanceof Duo d ? d : null;
         p.dialogue = dialogue;
         Son.ambiance(scenario != null ? scenario.musique() : p.hardcore ? "hardcore" : "normal");
+        recordAvant = scenario instanceof Relais r ? Relais.record(r.equipe().size(), p.regles()) : scenario == null ? Sauvegarde.nombre(cle("score"), 0) : 0;
         if (scenario == null) return;
         scenario.dialogue = dialogue;
         scenario.fin = scenario instanceof Entrainement ? this::quitter : this::bilan;
         if (mission != null) mission.fenetre = f;
         scenario.demarrer();
+    }
+
+    /** La partie de Vagues mise de côté, à la boutique où on l'avait laissée. */
+    static Ecran reprendre(Fenetre f) {
+        Attente.Reprise r = Attente.reprendre();
+        if (r == null) { Progres.annoncer("Partie illisible"); return new ChoixMode(f); }
+        EcranJeu j = new EcranJeu(f, r.partie());
+        j.recordAvant = r.recordAvant();
+        j.record = r.record();
+        j.reprise = true;
+        j.etat = Etat.BOUTIQUE;
+        return j;
+    }
+    private void plusTard() {
+        if (!Attente.garder(p, recordAvant, record)) { Progres.annoncerVite("Sauvegarde impossible"); return; }
+        f.montrer(new MenuPrincipal(f));
     }
 
     private void changer(Etat e) { etat = e; menu.oublier(); for (Joueur j : p.joueurs) j.relacher(); f.ui.changerEcran(); }
@@ -128,7 +149,7 @@ public final class EcranJeu implements Ecran {
 
     private void pause() { if (etat == Etat.JEU || etat == Etat.DECOMPTE) { changer(Etat.PAUSE); Son.pause(true); } }
     private void reprendre() { if (dialogue.ouvert()) { repartir(); return; } changer(Etat.DECOMPTE); decompte = 1.5; Son.effet("ton440"); }
-    private void rejouer() { if (scenario != null) scenario.arreter(); Son.ambiance(""); if (scenario != null) f.montrer(new EcranJeu(f, scenario.nouveau())); else f.jouer(modeVagues); }
+    private void rejouer() { if (scenario != null) scenario.arreter(); Son.ambiance(""); if (scenario != null) f.montrer(new EcranJeu(f, scenario.nouveau())); else if (reprise) f.montrer(new EcranJeu(f, new Partie(p.joueur.perso, p.hardcore, true, p.cafe))); else f.jouer(modeVagues); }
     private void quitter() { if (etat != Etat.FIN) enregistrer(); if (scenario != null) scenario.arreter(); f.montrer(new MenuPrincipal(f)); }
     /** Une mission déjà gagnée garde son bilan, même si on n'écoute pas la fin. */
     private void abandonner() { if (mission != null && mission.termine()) { dialogue.fermer(); Son.pause(false); bilan(); } else quitter(); }
@@ -172,6 +193,7 @@ public final class EcranJeu implements Ecran {
         if (duo == null) return seul(bouton, appui);
         if (lecon() && CommandeBoxe.de(true, bouton) == null) return false;   // (la leçon a des boutons à l'écran)
         if (!appui) { aDeux(bouton, false); return false; }
+        if (etat == Etat.PHOTO) return true;
         if (etat == Etat.PAUSE) return ageFin < ATTENTE_PAUSE;
         if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
         aDeux(bouton, true);
@@ -181,6 +203,7 @@ public final class EcranJeu implements Ecran {
     private boolean seul(int bouton, boolean appui) {
         if (!appui) { touche(bouton, false); return false; }
         Commande c = Commande.de(bouton);
+        if (etat == Etat.PHOTO) return true;
         if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
         if (etat == Etat.BOUTIQUE) return !boutiquePrete();
         if (dialogue.ouvert()) return dialogue.recente();
@@ -193,20 +216,29 @@ public final class EcranJeu implements Ecran {
     /** À deux, la souris reste dans la fenêtre tant qu'on joue. */
     public boolean tientLaSouris() { return duo != null && !lecon() && (etat == Etat.JEU || etat == Etat.DECOMPTE); }
     /** La manette sert-elle dans cette partie ? */
-    public boolean aLaManette() { return duo == null || contreBot() || Duo.manette() >= 0; }
+    public boolean aLaManette() { return !deuxJoueurs() || Manette.auteur() >= 0; }
+    /** Deux vraies personnes jouent, chacune la sienne. */
+    public boolean deuxJoueurs() { return duo != null && !contreBot(); }
 
     /* ---------- Commandes ---------- */
     @Override public void retour() {
         switch (etat) {
             case JEU, DECOMPTE -> pause();
             case PAUSE -> reprendre();
+            case PHOTO -> changer(Etat.PAUSE);
             case FIN -> { if (ageFin > 0.6) quitter(); }
             case BOUTIQUE -> { }
         }
     }
+    @Override public boolean calme() { return etat == Etat.PAUSE || etat == Etat.PHOTO; }
     @Override public void perdreFocus() { tenues.clear(); pause(); }
     @Override public boolean touche(int code, boolean appui) {
         if (etat == Etat.FIN && ageFin < (duo != null ? ATTENTE_DUO : 0.6)) return true;   // une touche encore enfoncée au moment de mourir
+        if (etat == Etat.PHOTO) {
+            if (!appui && duo != null) aDeux(code, false);
+            if (appui && (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_ENTER)) f.photographier();
+            return code != KeyEvent.VK_ESCAPE;
+        }
         if (duo != null && (aDeux(code, appui) && (etat == Etat.JEU || etat == Etat.DECOMPTE))) return true;
         Commande c = Commande.de(code);
         if ((c == Commande.PAUSE || duo != null && code == KeyEvent.VK_P) && appui && etat != Etat.FIN && etat != Etat.BOUTIQUE) { retour(); return true; }
@@ -253,7 +285,7 @@ public final class EcranJeu implements Ecran {
         Joueur j = manetteDe();
         j.axe = axe; j.tirManette = tir; j.avancerManette = avancer;
     }
-    private Joueur manetteDe() { return duo != null && !contreBot() ? p.joueurs.get(Duo.manette()) : p.joueur; }
+    private Joueur manetteDe() { return deuxJoueurs() ? p.joueurs.get(Manette.auteur()) : p.joueur; }
     /** … et ce qui vient d'être pressé. */
     @Override public boolean manette(Manette.Bouton b) {
         if (etat == Etat.JEU && dialogue.ouvert() && dialogue.manette(b)) return true;
@@ -266,6 +298,7 @@ public final class EcranJeu implements Ecran {
         }
         switch (etat) {
             case JEU -> { if (regarde() && b != Manette.Bouton.START) { mission.agacer(); return true; } if (!aLaManette() && b != Manette.Bouton.START) return true; switch (b) { case X, LB, RB -> { if (duo != null) agir(manetteDe(), Commande.POUVOIR, true); else if (!p.regle().commande(Commande.POUVOIR, true)) p.pouvoir.activer(); } case Y -> { if (duo != null) agir(manetteDe(), Commande.VIE, true); else acheterVie(); } case START -> pause(); default -> { } } }
+            case PHOTO -> { if (b == Manette.Bouton.A) f.photographier(); else if (b == Manette.Bouton.B || b == Manette.Bouton.START) changer(Etat.PAUSE); }
             case DECOMPTE -> { if (b == Manette.Bouton.START) pause(); }
             case PAUSE -> { switch (b) { case START -> reprendre(); case X -> menu.presser("RECOMMENCER", sansRisque(), this::recommencer); case B -> menu.presser("ABANDONNER", sansRisque(), this::abandonner); default -> { return false; } } }
             case BOUTIQUE -> { if (!boutiquePrete()) return true; if (b == Manette.Bouton.START) vagueSuivante(); else return false; }
@@ -281,6 +314,7 @@ public final class EcranJeu implements Ecran {
 
     /* ---------- Interface ---------- */
     @Override public void dessiner(Ui ui) {
+        if (etat == Etat.PHOTO) { photo(ui); return; }
         barre(ui);
         if (Triche.infos) infos(ui);
         if (etat == Etat.JEU && p.ageBandeau < 2.4) bandeau(ui);
@@ -289,12 +323,20 @@ public final class EcranJeu implements Ecran {
         if (scenario != null && etat != Etat.FIN) sousTitre(ui);
         if (etat == Etat.JEU) dialogue.dessiner(ui, false);
         switch (etat) {
-            case PAUSE -> menu.dessiner(ui, sansRisque(), this::reprendre, this::recommencer, this::abandonner);
+            case PAUSE -> menu.dessiner(ui, sansRisque(), this::reprendre, this::recommencer, this::abandonner, () -> changer(Etat.PHOTO));
             case DECOMPTE -> texte(ui.g, "" + (int) Math.ceil(decompte * 2), ui.cx(), ui.h * 0.34 + 72, police(80, true, 0), Ui.BLANC, 0, "#8a0000");
             case BOUTIQUE -> boutique(ui);
             case FIN -> fin(ui);
-            case JEU -> { }
+            case JEU, PHOTO -> { }
         }
+    }
+    /** Rien que les touches, en bas ; la photo ne les montre pas. */
+    private static void photo(Ui ui) {
+        String t = Manette.branchee() ? "A : photo · B : retour" : "Espace : photo · Échap : retour";
+        double l = largeur(ui.g, t, police(12.5, true, 0)) + 24;
+        ui.g.setColor(new Color(0, 0, 0, 165));
+        rect(ui.g, ui.cx() - l / 2, ui.h - 36, l, 26);
+        ui.texte(t, ui.cx(), ui.h - 18.5, 12.5, true, Ui.BLANC);
     }
 
     private void barre(Ui ui) {
@@ -402,7 +444,7 @@ public final class EcranJeu implements Ecran {
     }
 
     /** La touche de l'un des deux, ou son bouton de manette. */
-    private static String touche(int i, Commande c, String bouton) { return Manette.branchee() && Duo.manette() == i ? bouton : CommandeDuo.de(i, c).libelle(); }
+    private static String touche(int i, Commande c, String bouton) { return Manette.tenue(i) ? bouton : CommandeDuo.de(i, c).libelle(); }
 
     /** À droite : le score, et la vie qu'il peut acheter (en Vagues, on l'achète à la boutique). */
     private double points(Ui ui, double x) {
@@ -500,6 +542,7 @@ public final class EcranJeu implements Ecran {
         Vagues v = p.vagues;
         double y = ui.bilan("VAGUE " + v.numero + " TERMINÉE", Ui.OR), x = ui.cx() - Ui.LARGE / 2;
         ui.gauche("Points : " + p.score, x + 14, y - 24, 14, true, Ui.OR);
+        if (!Attente.existe()) ui.bouton("PLUS TARD", x + Ui.LARGE - 124, y - 44, 114, 28, 13, Ui.Style.CONTOUR, () -> { if (boutiquePrete()) plusTard(); });
         int n = v.propositions.size();
         ui.texte("Achète une amélioration, si tu en as les moyens", ui.cx(), y + 13, 14, true, Ui.OR);
         double l = (Ui.LARGE - 8 * (n - 1)) / n;
@@ -581,6 +624,11 @@ public final class EcranJeu implements Ecran {
                 ui.gauche("×" + p.joueurs.get(i).victimes, tx + 45, y + 66, 14.4, true, Ui.BLANC);
             }
         }
+        else if (scenario == null && !dernierCoup().isEmpty()) {
+            image(g, tueur(), m - 80, y + 12, 64, 64);
+            ui.gauche("Dernier coup", m, y + 38, 12.5, false, Ui.GRIS);
+            ui.ajuste(dernierCoup(), m, y + 60, 17, true, l / 2 - 14, Ui.BLANC, -1);
+        }
         else {
             String t = scenario != null ? scenario.texteFin() : "Les zombies ont envahi la zone. Votre mission s'arrête ici, soldat.";
             int n = lignes(g, t, l - 32, police(14, false, 0));
@@ -589,11 +637,16 @@ public final class EcranJeu implements Ecran {
         }
         rect(g, x + 16, y + 88, l - 32, 1, "#333333");
         String temps = scenario instanceof BossALaChaine b ? BossALaChaine.duree((int) Math.round(b.chrono() * 10)) : Campagne.duree((int) p.temps);
-        double ly = y + 114;
+        boolean relais = scenario instanceof Relais;
+        String ecart = ecart();
+        int rangs = 2 + (sansCranes() ? 0 : 1) + (modeVagues ? 1 : 0) + (relais && !dernierCoup().isEmpty() ? 1 : 0) + (ecart.isEmpty() ? 0 : 1);
+        double ly = y + 114, pas = rangs > 4 ? 26 : 30;
         chiffre(ui, "⏱", "Temps", temps, x, ly, l, Ui.BLANC);
-        chiffre(ui, "🎯", "Score", EcranStats.nombre(p.score), x, ly += 30, l, Ui.BLANC);
-        if (!sansCranes()) chiffre(ui, "💀", "Crânes gagnés", "+" + EcranStats.nombre(cranes), x, ly += 30, l, "#ffb04a");
-        if (modeVagues) chiffre(ui, "🌊", "Vague atteinte", "" + p.vagues.numero, x, ly += 30, l, "#8fc0ff");
+        chiffre(ui, "🎯", "Score", EcranStats.nombre(p.score), x, ly += pas, l, Ui.BLANC);
+        if (!sansCranes()) chiffre(ui, "💀", "Crânes gagnés", "+" + EcranStats.nombre(cranes), x, ly += pas, l, "#ffb04a");
+        if (modeVagues) chiffre(ui, "🌊", "Vague atteinte", "" + p.vagues.numero, x, ly += pas, l, "#8fc0ff");
+        if (relais && !dernierCoup().isEmpty()) chiffre(ui, "💥", "Dernier coup", dernierCoup(), x, ly += pas, l, Ui.BLANC);
+        if (!ecart.isEmpty()) chiffre(ui, "🏅", "Record", ecart, x, ly += pas, l, ecart.startsWith("+") ? "#7dff9a" : ALERTE);
         if (record.isEmpty()) return;
         Font police = police(12.5, true, 0);
         int n = lignes(g, record, l - 66, police);
@@ -602,6 +655,37 @@ public final class EcranJeu implements Ecran {
         ui.cadre(x + 8, ry, l - 16, hr, 1, Ui.OR);
         ui.emoji("medaille", x + 28, ry + hr / 2, 18);
         paragraphe(g, record, x + 46, ry + 21, l - 66, 15, police, Ui.OR, -1);
+    }
+    /** Qui a donné le dernier coup, ou rien. */
+    private String dernierCoup() { return p.parLeTrain ? "Le train fantôme" : p.dernierCoup == null ? "" : Fiche.nom(p.dernierCoup); }
+    private java.awt.image.BufferedImage tueur() { return p.parLeTrain ? jeu.partie.Surprises.locomotive : p.dernierCoup.marche[0]; }
+    /** De combien on a battu ou manqué le record d'avant (rien s'il n'y en avait pas). */
+    private String ecart() {
+        if (recordAvant == 0 || !p.suivi.actif) return "";
+        int e = (scenario instanceof Relais ? (int) p.temps : p.gagnes) - recordAvant;
+        String signe = e < 0 ? "-" : "+";
+        return scenario instanceof Relais ? signe + Campagne.duree(Math.abs(e)) : signe + EcranStats.nombre(Math.abs(e)) + " pts";
+    }
+    /** Les points au fil de la partie. */
+    private void courbe(Ui ui, double x, double y, double l, double h) {
+        Graphics2D g = ui.g;
+        rect(g, x, y, l, h, "#141414");
+        ui.cadre(x, y, l, h, 1, "#333333");
+        int n = p.courbe.size(), max = Math.max(1, p.gagnes);
+        double pas = (l - 12) / Math.max(1, n), bas = y + h - 6, haut = h - 28;
+        double[] points = new double[2 * n + 2];
+        for (int i = 0; i <= n; i++) { points[2 * i] = x + 6 + i * pas; points[2 * i + 1] = bas - haut * (i == n ? p.gagnes : p.courbe.get(i)) / max; }
+        java.awt.geom.Path2D aire = new java.awt.geom.Path2D.Double();
+        aire.moveTo(x + 6, bas);
+        for (int i = 0; i <= n; i++) aire.lineTo(points[2 * i], points[2 * i + 1]);
+        aire.lineTo(x + 6 + n * pas, bas);
+        aire.closePath();
+        g.setColor(new Color(255, 215, 0, 45));
+        g.fill(aire);
+        couleur(g, Ui.OR); trait(g, 2);
+        ligne(g, points);
+        ui.gauche("Points gagnés", x + 8, y + 15, 11, false, Ui.GRIS);
+        ui.droite(EcranStats.nombre(p.gagnes), x + l - 8, y + 16, 12.5, true, Ui.OR);
     }
     private static void chiffre(Ui ui, String icone, String nom, String valeur, double x, double y, double l, String c) {
         ui.texte(icone, x + 28, y + 1, 15, false, Ui.BLANC);
@@ -621,7 +705,8 @@ public final class EcranJeu implements Ecran {
         String succes = p.suivi.succes.isEmpty() ? "" : "🏆 Succès débloqués (" + p.suivi.succes.size() + ") : " + String.join(", ", p.suivi.succes);
         Font petite = police(11.5, false, 0);
         int texte = (defis.isEmpty() ? 0 : lignes(g, defis, l - 28, petite)) + (succes.isEmpty() ? 0 : lignes(g, succes, l - 28, petite));
-        double bas = y + 284 - texte * 14, vx = x + 14, vy = y + 34;
+        boolean courbe = (scenario == null || scenario instanceof Relais) && p.courbe.size() > 1;
+        double hc = texte > 3 ? 62 : 82, bas = y + 284 - texte * 14 - (courbe ? hc + 8 : 0), vx = x + 14, vy = y + 34;
         int rangs = Math.max(1, (especes.size() + 4) / 5);
         double cote = Math.min(52, (bas - vy) / rangs - 4), large = (l - 28 + 6) / 5;   // cinq par rangée, serrées s'il y en a beaucoup
         for (int i = 0; i < especes.size(); i++) {
@@ -634,6 +719,7 @@ public final class EcranJeu implements Ecran {
             image(g, e.getKey().marche[0], cx + 2, cy + (cote - t) / 2, t, t);
             ui.ajuste("×" + e.getValue(), cx + large - 11, cy + cote / 2 + 4.5, 12.5, true, large - 12 - t, Ui.BLANC, 1);
         }
+        if (courbe) { courbe(ui, x + 12, bas + 4, l - 24, hc); bas += hc + 8; }
         bas += 10;
         if (!defis.isEmpty()) bas = paragraphe(g, defis, x + 14, bas, l - 28, 14, petite, "#8fc0ff", -1);
         if (!succes.isEmpty()) paragraphe(g, succes, x + 14, bas, l - 28, 14, petite, "#ffe38a", -1);

@@ -5,7 +5,9 @@ import jeu.monstres.Espece;
 import jeu.monstres.Monstre;
 import jeu.partie.Partie;
 import jeu.partie.Scenario;
+import jeu.partie.Triche;
 import jeu.persos.Perso;
+import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** Les quatre boss l'un après l'autre, contre la montre. Le record est le temps le plus court, par perso et par difficulté. */
@@ -24,7 +26,7 @@ public final class BossALaChaine extends Scenario {
     @Override public Scenario nouveau() { return new BossALaChaine(perso, hardcore, cafe); }
     @Override public String musique() { return p.hardcore ? "hardcore" : "normal"; }
     @Override public String decor() { return new String[] { "desert", "ville", "metro", "desert" }[Math.min(vaincus, 3)]; }
-    @Override public void demarrer() { p.bandeau("BOSS À LA CHAÎNE"); }
+    @Override public void demarrer() { p.bandeau("BOSS À LA CHAÎNE"); compter("tentatives"); }
     @Override public boolean victoire() { return vaincus == Espece.BOSS.length; }
     @Override public boolean termine() { return victoire(); }
     @Override public double chrono() { return victoire() ? temps : p.temps; }
@@ -40,6 +42,7 @@ public final class BossALaChaine extends Scenario {
     @Override public void tue(Monstre z) {
         if (!z.espece.estBoss() || victoire()) return;
         attente = PAUSE;
+        compter("vaincus");
         if (++vaincus < Espece.BOSS.length) { p.bandeau(vaincus + " SUR " + Espece.BOSS.length); return; }
         temps = p.temps;
         p.bandeau("LES QUATRE Y SONT PASSÉS");
@@ -53,6 +56,9 @@ public final class BossALaChaine extends Scenario {
     private static String cle(Perso perso, String regles) { return "record." + perso.name().toLowerCase() + "." + regles + ".boss.temps"; }
     /** Le meilleur temps, en dixièmes de seconde (0 : aucun). */
     public static int record(Perso perso, String regles) { return Sauvegarde.nombre(cle(perso, regles), 0); }
+    /** « tentatives » ou « vaincus », pour les statistiques. */
+    private void compter(String quoi) { if (p.suivi.actif && !Triche.actives()) Progres.plus(Progres.cle(perso, "chaine." + quoi), 1); }
+    public static int compte(Perso perso, String quoi) { return Progres.compte(perso, "chaine." + quoi); }
     /** Au moins une fois, avec n'importe qui : il en reste un record. */
     public static boolean reussi() {
         for (Perso q : Perso.values()) for (String r : new String[] { "normal", "hardcore", "cafe" }) if (record(q, r) > 0) return true;

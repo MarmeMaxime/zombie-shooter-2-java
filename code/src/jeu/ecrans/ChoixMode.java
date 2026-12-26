@@ -18,6 +18,7 @@ import jeu.modes.Duo;
 import jeu.modes.Relais;
 import jeu.modes.SurMesure;
 import jeu.monstres.Espece;
+import jeu.partie.Attente;
 import jeu.partie.Vertige;
 import jeu.persos.Perso;
 import jeu.progression.Sauvegarde;
@@ -29,7 +30,7 @@ public class ChoixMode extends Menu {
     private interface Scene { void dessiner(Graphics2D g, double x, double y, double l, double h); }
 
     public ChoixMode(Fenetre f) { super(f); }
-    @Override public boolean manette(Manette.Bouton b) { if (b == Manette.Bouton.X) f.jouer(true); return b == Manette.Bouton.X; }
+    @Override public boolean manette(Manette.Bouton b) { if (b == Manette.Bouton.X) jouerVagues(); return b == Manette.Bouton.X; }
     @Override public void dessiner(Ui ui) {
         double y = page(ui, "MODE DE JEU"), x = ui.cx() - Ui.LARGE / 2;
         List<Mode> grands = grands(), petits = petits();
@@ -42,14 +43,17 @@ public class ChoixMode extends Menu {
     }
 
     /* ---------- Les modes ---------- */
+    /** Une partie laissée à la boutique passe avant une nouvelle. */
+    private void jouerVagues() { if (Attente.existe()) f.montrer(new EcranAttente(f)); else f.jouer(true); }
     private int record(String quoi, boolean vagues) { return Sauvegarde.nombre(Sauvegarde.cle(f.perso, f.regles(), vagues, quoi), 0); }
     private List<Mode> grands() {
         int temps = record("temps", false), vague = record("vague", true), missions = (int) Campagne.MISSIONS.stream().filter(m -> Campagne.reussie(m.texte("id"))).count();
         String aucun = "Pas encore de record pour " + f.perso.nom;
+        boolean attend = Attente.existe();
         return List.of(
             new Mode("u1f4d6", "CAMPAGNE", "L'histoire du camp, mission par mission.", missions + " / " + Campagne.MISSIONS.size() + " missions", true, () -> Campagne.ouvrir(f), this::campagne),
             new Mode("u267e", "CLASSIQUE", "Les zombies arrivent sans fin, de plus en plus nombreux.", temps == 0 ? aucun : "🏅 " + f.perso.nom + " : " + Campagne.duree(temps) + " · " + EcranStats.nombre(record("score", false)) + " pts", temps > 0, () -> f.jouer(false), this::classique),
-            new Mode("u1f30a", "VAGUES", "Une amélioration entre chaque vague, un boss toutes les 5.", vague == 0 ? aucun : "🏅 " + f.perso.nom + " : vague " + vague + " · " + EcranStats.nombre(record("score", true)) + " pts", vague > 0, () -> f.jouer(true), this::vagues));
+            new Mode("u1f30a", "VAGUES", "Une amélioration entre chaque vague, un boss toutes les 5.", attend ? "En attente : " + Attente.perso().nom + ", vague " + Attente.vague() : vague == 0 ? aucun : "🏅 " + f.perso.nom + " : vague " + vague + " · " + EcranStats.nombre(record("score", true)) + " pts", attend || vague > 0, this::jouerVagues, this::vagues));
     }
     private List<Mode> petits() {
         int boss = BossALaChaine.record(f.perso, f.regles()), equipe = Relais.equipeChoisie().size(), relais = Relais.record(equipe, f.regles()), duo = Duo.record(f.regles(), "temps");

@@ -58,9 +58,9 @@ public final class Sauvegarde {
     /** Oublie tout ce qui commence ainsi. */
     public static void effacer(String debut) { DONNEES.keySet().removeIf(c -> c.toString().startsWith(debut)); aEcrire = true; }
     public static void ecrire(String cle, Object valeur) { poser(cle, valeur); sauver(); }
-    /** On écrit à côté, puis on remplace : une coupure ne peut pas abîmer la sauvegarde. */
-    public static synchronized void sauver() {
-        if (!aEcrire) return;
+    /** Rend false si le fichier n'a pas pu être écrit. On écrit à côté, puis on remplace : une coupure ne peut pas abîmer la sauvegarde. */
+    public static synchronized boolean sauver() {
+        if (!aEcrire) return true;
         aEcrire = false;
         try {
             Files.createDirectories(FICHIER.toAbsolutePath().getParent());
@@ -68,6 +68,7 @@ public final class Sauvegarde {
             try (Writer w = Files.newBufferedWriter(neuf, StandardCharsets.UTF_8)) { DONNEES.store(w, "Zombie Shooter 2, version Java"); }
             Files.move(neuf, FICHIER, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) { aEcrire = true; System.err.println("Sauvegarde impossible : " + e.getMessage()); }   // (on réessaiera)
+        return !aEcrire;
     }
 
     /* ---------- Records, par perso, règles (normal, hardcore ou cafe) et mode ---------- */
@@ -88,12 +89,17 @@ public final class Sauvegarde {
     private static final String RAISON = "point.raison";
     private static final int POINTS_MAX = 15;
 
+    /** La partie de Vagues mise de côté : jamais dans une copie, sinon on pourrait la reprendre deux fois. */
+    public static final String ATTENTE = "attente.";
+    public static Properties sansAttente(Properties d) { d.keySet().removeIf(c -> c.toString().startsWith(ATTENTE)); return d; }
+
     public static void point(String raison) {
         sauver();
+        Properties d = sansAttente(copie());
         List<Point> points = points();
-        if (DONNEES.isEmpty() || !points.isEmpty() && points.getFirst().donnees.equals(DONNEES)) return;   // rien n'a changé
+        if (DONNEES.isEmpty() || !points.isEmpty() && points.getFirst().donnees.equals(d)) return;   // rien n'a changé
         try {
-            garder(HISTORIQUE, copie(), raison);
+            garder(HISTORIQUE, d, raison);
             for (int i = POINTS_MAX - 1; i < points.size(); i++) Files.deleteIfExists(points.get(i).fichier);
         } catch (IOException e) { System.err.println("Point de restauration impossible : " + e.getMessage()); }
     }
@@ -152,7 +158,7 @@ public final class Sauvegarde {
     /** Libère un emplacement où l'on n'est pas ; ce qu'il contenait reste dans son historique. */
     public static boolean vider(int n) {
         if (n == emplacement || !Files.exists(fichier(n))) return false;
-        try { garder(historique(n), lireDans(fichier(n)), "Avant de supprimer la partie"); Files.delete(fichier(n)); return true; }
+        try { garder(historique(n), sansAttente(lireDans(fichier(n))), "Avant de supprimer la partie"); Files.delete(fichier(n)); return true; }
         catch (IOException | IllegalArgumentException e) { return false; }
     }
 
@@ -187,11 +193,14 @@ public final class Sauvegarde {
         catch (IOException | IllegalArgumentException e) { return false; }   // (pas de copie : une sauvegarde trichée venue d'ailleurs)
     }
     public static Properties copie() { Properties c = new Properties(); c.putAll(DONNEES); return c; }
-    /** Remplace toute la progression ; l'état d'avant reste dans l'historique. */
+    /** Remplace toute la progression ; l'état d'avant reste dans l'historique, et la partie de Vagues mise de côté reste la même. */
     public static void remplacer(Properties neuves, String raison) {
         point(raison);
+        Properties attente = copie();
+        attente.keySet().removeIf(c -> !c.toString().startsWith(ATTENTE));
         DONNEES.clear();
-        DONNEES.putAll(neuves);
+        DONNEES.putAll(sansAttente(neuves));
+        DONNEES.putAll(attente);
         aEcrire = true;
         sauver();
     }

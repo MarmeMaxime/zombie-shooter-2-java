@@ -53,7 +53,7 @@ public final class Pouvoir {
         if (p.regle().special() != null) { p.regle().special().activer(); return; }
         p.suivi.pouvoir(j.perso);
         p.regle().pouvoir();
-        Manette.vibrer(0.6, 120);
+        Manette.vibrer(p.joueurs.indexOf(j), 0.6, 120);
         switch (j.perso) {
             case SOLDAT -> { rafale = 3; Son.effet("rafale"); }
             case BRUTUS -> {

@@ -61,6 +61,9 @@ public final class Surprises {
         prevue = l.get((int) (Math.random() * l.size()));
         quand = Monde.hasard(5, 11);
     }
+    /** La dernière surprise vue (ou null) : on n'en donne pas deux fois la même de suite. */
+    Sorte derniere() { return derniere; }
+    void reprendre(Sorte derniere) { this.derniere = derniere; prevue = null; }
     public void arreter() {
         voie = -1;
         caisse = false;
@@ -146,7 +149,7 @@ public final class Surprises {
             if (pieds > voie - 20 && pieds < voie + 24 && touches.add(j)) {
                 p.secouer(3);
                 if (p.scenario == null) p.suivi.compter("renverse", 1);
-                p.perdreVie(j);
+                p.perdreVie(j, null, true);
             }
             if (surLaVoie(pieds)) j.y = Monde.borner(j.y + (pieds < voie + 2 ? -420 : 420) * dt, Monde.Y_MIN, Monde.Y_MAX);
         }
@@ -193,6 +196,8 @@ public final class Surprises {
 
     // Dessinés une seule fois, le nez à gauche : la rame du métro (celle qui est garée dans le décor) et le train de marchandises
     private static final BufferedImage[] RAMES = { rame(true), rame(false) }, WAGONS = { locomotive(), wagon() };
+    /** Pour l'écran de fin. */
+    public static final BufferedImage locomotive = WAGONS[0];
     private static BufferedImage rame(boolean tete) {
         BufferedImage i = Images.vide(158, 56);
         Graphics2D g = i.createGraphics();

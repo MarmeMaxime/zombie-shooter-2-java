@@ -87,6 +87,13 @@ public class BoxeADeux extends Duo implements Combat.Suites {
         if (record) Progres.auMoins(quoi, esquives[0]); else Progres.plus(quoi, 1);
         Progres.verifierSucces();
     }
+    /** Pour les statistiques : ses vrais combats, quand c'est bien le joueur qui boxe. Une manche finit toujours par un K.-O. */
+    private void retenir(int manche) {
+        if (!solo() || !enMatch() || !compte() || !propre || spectateur() || remplace()) return;
+        if (manche == 0) Progres.plus("boxe.ko", 1);
+        if (vainqueur() >= 0) Progres.plus(vainqueur() == 0 ? "boxe.gagnes" : "boxe.perdus", 1);
+        Sauvegarde.sauver();
+    }
     /** Où est gardée la tenue choisie pour ce coin ; null : celle du vestiaire. */
     String garderobe(int i) { return cle(solo()); }
     final Tenue tenue(int i) {
@@ -228,7 +235,7 @@ public class BoxeADeux extends Duo implements Combat.Suites {
                     if (remplace()) parfait.jouer(combat, 0, dt); else if (spectateur()) aGauche().jouer(combat, 0, dt);
                 }
                 combat.maj(dt);
-                if (combat.fini && !(duel() && decisif() && (duel.compte(combat, ring, 0) || duel.finale(combat, ring, 0)))) finManche();
+                if (combat.fini && !(duel() && (duel.finale() || duel.compte(combat, ring, 0)))) finManche();
             }
             case APRES -> {
                 combat.maj(dt);
@@ -241,11 +248,10 @@ public class BoxeADeux extends Duo implements Combat.Suites {
             case FINI -> { }
         }
     }
-    /** Cette manche décide du match. */
-    private boolean decisif() { int v = combat.vainqueur(); return v >= 0 && manches[v] == POUR_GAGNER - 1; }
     private void finManche() {
         int v = combat.vainqueur();
         if (v >= 0) manches[v]++;
+        retenir(v);
         if (vainqueur() >= 0) combatFini();
         if (duel()) { duel.fini(); if (vainqueur() >= 0) { duel.gagne(vainqueur()); duel.paroles.finir(vainqueur()); } }
         if (duel() && propre && vainqueur() == 1) { Progres.auMoins("boxe.zombieBattu", 1); Progres.verifierSucces(); }
@@ -286,8 +292,9 @@ public class BoxeADeux extends Duo implements Combat.Suites {
     }
     @Override public double marge() { return duel() ? DuelSpectacle.RESTE : 0; }
     @Override public boolean sauve(int qui, Combat.Coup c) { return duel() && duel.sauve(qui); }
-    @Override public boolean intouchable(int qui, Combat.Coup c, int degats) { return duel() && (duel.intouchable(qui) || c == Combat.Coup.RAPIDE && combat.b[qui].pv <= degats + marge()); }   // seul un gros coup finit quelqu'un
+    @Override public boolean intouchable(int qui, Combat.Coup c, int degats) { return duel() && (duel.intouchable(qui) || (c == Combat.Coup.RAPIDE ? combat.b[qui].pv <= degats + marge() : duel.dernier(combat, qui, degats))); }   // seul un gros coup finit quelqu'un
     @Override public void bloque(int qui) {
+        if (duel.finale()) return;                                     // (ce coup ouvre leur dernier échange)
         Son.effet("coupBloque");
         ring.mot("BLOQUÉ", ici(qui) + cote(qui) * 10, SOL - 140, "#b8b8c0", 11, 0.6);
     }
@@ -302,6 +309,7 @@ public class BoxeADeux extends Duo implements Combat.Suites {
         ring.mot("FEINTE", ici(qui) + cote(qui) * 10, SOL - 150, "#b8b8c0", 11, 0.6);
     }
     @Override public void esquive(int qui, Combat.Coup c) {
+        if (duel.finale()) return;
         esquives[qui]++;
         if (qui == 0) compter("boxe.esquives", true);
         ring.mot("ESQUIVÉ !", ici(qui) + cote(qui) * 40, SOL - 140, "#7aff9a", 14, 0.8);
@@ -599,7 +607,7 @@ public class BoxeADeux extends Duo implements Combat.Suites {
     }
     /** En solo, la manette est toujours à toi. */
     public static String touche(int i, Commande c, boolean solo) {
-        if (!Manette.branchee() || !solo && Duo.manette() != i) return CommandeBoxe.de(solo, i, c).libelle();
+        if (!Manette.branchee() || !solo && !Manette.tenue(i)) return CommandeBoxe.de(solo, i, c).libelle();
         return switch (c) { case HAUT -> "Stick ↑"; case BAS -> "Stick ↓"; case TIR -> "A"; case VIE -> "Y"; default -> "X"; };
     }
 }

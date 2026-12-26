@@ -40,9 +40,8 @@ public class Duo extends Scenario {
     /** À quoi on joue à deux. */
     public enum Mode { EQUIPE, DUEL, BOXE }
     public static Mode mode() { for (Mode m : Mode.values()) if (m.name().equals(Sauvegarde.lire("duo.mode", "")) && (m != Mode.BOXE || BoxeADeux.possible())) return m; return Mode.EQUIPE; }
-    /** Qui tient la manette : 0 ou 1, ou -1 si personne. */
+    /** Avec une seule manette, qui la tient : 0 ou 1, ou -1 si personne. */
     public static int manette() { return Sauvegarde.nombre("duo.manette", 1); }
-    public static void passerManette() { Sauvegarde.ecrire("duo.manette", manette() == 1 ? 0 : manette() == 0 ? -1 : 1); }
 
     private static String cle(String regles, String quoi) { return "record.duo." + regles + "." + quoi; }
     /** « temps » (en secondes) ou « score » ; 0 : aucun. */

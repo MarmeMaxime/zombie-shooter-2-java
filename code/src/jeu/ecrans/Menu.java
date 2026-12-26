@@ -27,6 +27,7 @@ public abstract class Menu implements Ecran {
     /** La pièce du camp où se passe cet écran. */
     protected Lieu lieu() { return Lieu.TENTE; }
     @Override public void dessinerFond(Graphics2D g, double dt) { t += dt; Lieu l = lieu(); if (l == null) f.fond.dessiner(g, dt, f.perso); else l.dessiner(g, t); }
+    @Override public boolean calme() { return true; }
     @Override public void retour() { f.montrer(new MenuPrincipal(f)); }
     public final double temps() { return t; }
 

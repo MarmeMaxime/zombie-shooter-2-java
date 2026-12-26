@@ -75,10 +75,12 @@ public final class DuelSpectacle {
     private double ausol;                                     // depuis combien de temps
     private final boolean[] releve = new boolean[2];          // une fois chacun par match
     /* Ils reculent jusqu'aux cordes, se chargent, sautent, arment le poing en l'air, et leurs deux poings s'entrechoquent ; tout devient blanc, et on découvre qui l'a eu. */
+    private static final double CHOC = 0.1;
     static final double RECUL = 0.9, CHARGE = 1.7;
     private static final double ARME = 2.15, FRAPPE = 2.66, CROISE = 2.84, ECLAIR = 3.24, VERDICT = 3.75, SAUT = 84, CORDES = -168, CONTACT = -35;
     double finale = -1;                                       // depuis combien de temps il dure, ou -1
-    private int acheve = -1;                                  // celui qui a porté le dernier coup
+    private int elu, acheve = -1;                             // celui qui va porter le dernier coup, puis celui qui l'a porté
+    private int chute = -1;                                   // celui que ce coup couche, et qui va se relever
     public static final String MUSIQUE = "sergentVSzombie";
     public static final double EXPLOSION = 270.18, APOGEE = 292.73;  // ses deux grands départs, en secondes : quand l'un se relève, et sur le coup final
 
@@ -101,7 +103,7 @@ public final class DuelSpectacle {
         grands = 0;
         for (int k = 0; k < seuils.length; k++) seuils[k] = PV * (0.92 - 0.12 * k + Monde.hasard(-0.04, 0.04));
         for (Virtuose v : bots) v.oublier();
-        croises = false; tombeur = -1; but = ralenti = rafale = 0;
+        croises = false; tombeur = chute = acheve = -1; but = ralenti = rafale = 0;
         Arrays.fill(haut, 0); Arrays.fill(vol, -1); Arrays.fill(tombe, 0);
     }
 
@@ -404,9 +406,8 @@ public final class DuelSpectacle {
     /** Rend true tant qu'il est à terre : le combat attend. */
     boolean compte(Combat c, Ring ring, double dt) {
         if (tombeur < 0) {
-            int v = c.vainqueur();
-            if (v < 0 || !belle || releve[1 - v] || !(tenace && v == 0) && Math.random() < 0.5) return false;
-            tombeur = 1 - v; releve[tombeur] = true; ausol = 0;
+            if (chute < 0 || c.vainqueur() != 1 - chute) return false;
+            tombeur = chute; chute = -1; releve[tombeur] = true; ausol = 0;
             ralenti = 1.1; flashs = 1.2; impact = IMPACT;
             Son.couper("foule");                                       // plus un bruit : la salle y croit
             paroles.relever(tombeur);
@@ -430,12 +431,29 @@ public final class DuelSpectacle {
         return true;
     }
 
-    /* Le vainqueur est déjà connu : ce dernier échange ne fait que le montrer. */
+    /* Le coup qui aurait tout fini ne touche personne : leurs poings se rencontrent, et tout se joue sur ce dernier échange. Rien ne dit d'avance qui l'aura. */
+    /** Ce coup allait-il finir la dernière manche ? Une fois sur deux, le dernier échange commence à sa place ; sinon il porte, et celui qui tombe se relèvera. */
+    boolean dernier(Combat c, int qui, int degats) {
+        if (finale >= 0) return true;
+        if (!belle || c.b[qui].pv > degats || vies[qui] > 0 || increvable(qui)) return false;
+        boolean oblige = tenace && qui == 1;
+        if (!releve[qui] && (oblige || Math.random() < 0.5)) { chute = qui; return false; }
+        finale = 0; riposte = -1; Arrays.fill(sursis, 0);
+        elu = tenace || Math.random() < 0.5 ? 1 : 0;
+        return true;
+    }
+    /** Le Sergent, quand il ne peut pas perdre : il ne tombe que s'il peut encore se relever. */
+    private boolean increvable(int qui) { return tenace && qui == 1 && (releve[1] || !belle); }
     boolean finale() { return finale >= 0; }
     /** Rend true tant que dure leur dernier échange ; ensuite, le perdant tombe. */
     boolean finale(Combat c, Ring ring, double dt) {
-        int v = c.vainqueur();
-        if (finale < 0) { finale = 0; ralenti = 0; paroles.taire(); Son.couper("foule"); but = 0; }
+        int v = elu;
+        if (finale == 0) {                                              // poing contre poing : le choc les renvoie tous les deux
+            paroles.taire(); Son.couper("foule"); but = 0; chute = -1;
+            Son.effet("coupFort"); Son.effet("coupBloque");
+            ring.eclat(milieu(), Ring.SOL - 110, true); ondes.add(new Onde(milieu(), Ring.SOL - 110, t, true));
+            impact = IMPACT; ralenti = 0.4; flashs = 1; feux = 1; secousse = 3;
+        }
         double avant = finale;
         finale += dt;
         Son.retenir(0.25);
@@ -454,6 +472,7 @@ public final class DuelSpectacle {
         if (finale < VERDICT) return true;
         finale = -1;
         Combat.Boxeur gagnant = c.b[v], perdant = c.b[1 - v];
+        c.fini = true; gagnant.pv = Math.max(1, gagnant.pv); perdant.pv = 0;
         gagnant.etat = Combat.Etat.FRAPPE; gagnant.coup = Combat.Coup.LOURD; gagnant.age = gagnant.coup.impact; gagnant.duree = gagnant.age + 0.9;
         perdant.etat = Combat.Etat.KO; perdant.age = perdant.duree = 0;
         acheve = v; secousse = 6;
@@ -472,7 +491,7 @@ public final class DuelSpectacle {
     /** Son geste pendant la rafale, ou null. */
     String pose(int i) {
         if (tombeur == i && ausol >= GENOU) return "accroupi";
-        if (finale >= 0) return finale < 0.3 ? "etourdi" : finale < RECUL ? "redresse" : finale < CHARGE ? "accroupi" : finale < ARME ? "saut1" : finale < FRAPPE ? "saut2" : "choc";
+        if (finale >= 0) return finale < CHOC ? "direct2" : finale < 0.35 ? "etourdi" : finale < RECUL ? "redresse" : finale < CHARGE ? "accroupi" : finale < ARME ? "saut1" : finale < FRAPPE ? "saut2" : "choc";
         if (vol[i] >= 0) return "envol";
         if (acheve == i && tombe[i] > 0) return "choc";
         if (rafale <= 0) return null;
@@ -489,7 +508,7 @@ public final class DuelSpectacle {
 
     /* Un gros coup ne tue pas du premier coup : il reste debout, à 1 PV, et rien ne le touche pendant quelques secondes. */
     boolean sauve(int qui) {
-        if (tenace && qui == 1 && (releve[1] || !belle)) vies[1] = Math.max(1, vies[1]);   // (sinon, il tombe et se relève)
+        if (increvable(qui)) vies[qui] = Math.max(1, vies[qui]);
         if (vies[qui] <= 0) return false;
         vies[qui]--;
         if (sursis[1 - qui] == SURSIS && stupeur == STUPEUR && Math.random() < 0.5) { vies[qui] = 0; return true; }   // touchés au même instant : un seul des deux tiendra

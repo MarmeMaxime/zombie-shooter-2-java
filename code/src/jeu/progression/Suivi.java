@@ -57,6 +57,14 @@ public final class Suivi {
         Progres.plus(Progres.cle(perso, "pouvoirs"), 1);
         compter("pouvoirs", 1);
     }
+    public double debutSansDegat() { return debutSansDegat; }
+    /** Une partie mise de côté reprend là où elle en était. */
+    public void reprendre(boolean actif, double debutSansDegat, List<String> succes, List<String> defis) {
+        this.actif = actif;
+        this.debutSansDegat = debutSansDegat;
+        this.succes.addAll(succes);
+        this.defis.addAll(defis);
+    }
     public void degat() { debutSansDegat = p.temps; }
 
     public void maj(double dt) {

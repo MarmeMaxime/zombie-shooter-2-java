@@ -138,6 +138,7 @@ public final class EcranScene implements Ecran {
     /* ---------- Commandes ---------- */
     private void pauser(boolean oui) { pause = oui; menu.oublier(); Son.pause(oui); f.ui.changerEcran(); }
     @Override public void retour() { pauser(!pause); }
+    @Override public boolean calme() { return pause; }
     @Override public void perdreFocus() { if (!pause) pauser(true); }
     @Override public boolean touche(int code, boolean appui) {
         if (appui && Commande.de(code) == Commande.PAUSE) { retour(); return true; }
@@ -156,7 +157,7 @@ public final class EcranScene implements Ecran {
     /* ---------- Interface ---------- */
     @Override public void dessiner(Ui ui) {
         if (finie) return;
-        if (pause) { menu.dessiner(ui, false, () -> pauser(false), () -> { Son.pause(false); recommencer(); }, () -> { Son.pause(false); abandonner(); }); return; }
+        if (pause) { menu.dessiner(ui, false, () -> pauser(false), () -> { Son.pause(false); recommencer(); }, () -> { Son.pause(false); abandonner(); }, null); return; }
         dialogue.dessiner(ui, true);
         ui.rond("pause", 10, 10, 34, 16, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), this::retour);
         ui.engrenage(() -> { pauser(true); f.montrer(new Options(f, this)); });

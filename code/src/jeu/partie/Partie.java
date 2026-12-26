@@ -60,6 +60,12 @@ public final class Partie {
     public Boss boss;
     public String bandeau = "";
     public double ageBandeau = 9;
+    /** Le dernier coup reçu : ce monstre, ou le train (sinon null et false). */
+    public Espece dernierCoup;
+    public boolean parLeTrain;
+    /** Les points gagnés au fil du temps, à intervalles réguliers (l'écran de fin en fait une courbe). */
+    public final List<Integer> courbe = new ArrayList<>();
+    double pasCourbe = 1;
     private double prochainBoss = 180, chronoGrognement = 2, tremble, dureeTremble = 1, forceTremble, depuisBoss = 99;
 
     public Partie(Perso perso, boolean hardcore, boolean modeVagues) { this(perso, hardcore, modeVagues, false); }
@@ -96,7 +102,7 @@ public final class Partie {
     /** Ce coup atteint quelqu'un : une seule vie en moins, même s'ils sont deux dessous (mais au duel, chacun paie). */
     public boolean frapper(java.util.function.Predicate<Joueur> atteint) {
         boolean touche = false;
-        for (Joueur j : joueurs) if (atteint.test(j) && (!touche || scenario.chacunPourSoi())) { perdreVie(j); touche = true; }
+        for (Joueur j : joueurs) if (atteint.test(j) && (!touche || scenario.chacunPourSoi())) { perdreVie(j, boss == null ? null : boss.espece, false); touche = true; }
         return touche;
     }
     public boolean frapper(Boite b) { return frapper(j -> j.boite().touche(b)); }
@@ -154,10 +160,20 @@ public final class Partie {
         if (Triche.gel) majCorps(dt);
         else if (fige) { effets.maj(dt); fumee.maj(dt); majCorps(dt); }
         else majMonstres(dt);
+        relever();
         nuit.maj(dt);
         piste.maj(dt);
         if (!fige) pluie.maj(dt);
         suivi.maj(dt);
+    }
+
+    /** Un point de la courbe ; trop longue, elle en garde un sur deux et ralentit. */
+    private void relever() {
+        if (temps < courbe.size() * pasCourbe) return;
+        courbe.add(gagnes);
+        if (courbe.size() < 200) return;
+        for (int i = courbe.size() - 1; i > 0; i -= 2) courbe.remove(i);
+        pasCourbe *= 2;
     }
 
     private void majMonstres(double dt) {
@@ -179,10 +195,10 @@ public final class Partie {
             if (attrape != null || z.x + z.taille < 0) {
                 monstres.remove(z);
                 if (scenario != null && scenario.arrive(z)) { if (z == boss) { finBoss(); secouer(3); } else if (z instanceof Chanteuse) z.meurt(); continue; }
-                if (z != boss) { if (z instanceof Chanteuse) z.meurt(); perdreVie(attrape); continue; }
+                if (z != boss) { if (z instanceof Chanteuse) z.meurt(); perdreVie(attrape, z.espece, false); continue; }
                 finBoss();
                 secouer(3);
-                if (!enMission()) for (int k = scenario != null && scenario.unSeulCoup() ? 2 : 0; k < 3; k++) perdreVie();   // (dans une mission, il est dans le camp : c'est un échec)
+                if (!enMission()) for (int k = scenario != null && scenario.unSeulCoup() ? 2 : 0; k < 3; k++) perdreVie(null, z.espece, false);   // (dans une mission, il est dans le camp : c'est un échec)
             }
         }
         regle().apres(dt);
@@ -298,19 +314,21 @@ public final class Partie {
         if (scenario != null) scenario.tue(z);
     }
 
-    public void perdreVie() { perdreVie(null); }
-    /** touche : celui qui prend le coup (null : un monstre est passé, ça concerne tout le monde). */
-    void perdreVie(Joueur touche) {
+    public void perdreVie() { perdreVie(null, null, false); }
+    /** touche : celui qui prend le coup (null : un monstre est passé, ça concerne tout le monde) ; par : le monstre, s'il y en a un. */
+    void perdreVie(Joueur touche, Espece par, boolean train) {
         if (!enCours || scenario != null && (scenario.termine() || scenario.finale())) return;
         if (scenario != null && scenario.intouchable()) return;
         if (scenario != null && scenario.perd(touche)) return;
         if (Triche.invincible || scenario != null && scenario.sansDanger()) { Son.effet("degat"); sursaut(touche); return; }
         if (vagues != null && vagues.gilet()) return;
+        dernierCoup = par;
+        parLeTrain = train;
         vies--;
         viesPerdues++;
         suivi.degat();
         Son.effet("degat");
-        Manette.vibrer(1, 200);
+        if (touche == null) Manette.vibrer(1, 200); else Manette.vibrer(joueurs.indexOf(touche), 1, 200);
         sursaut(touche);
         if (vies <= 0 && (vagues == null || !vagues.trousse()) && (scenario == null || !scenario.releve())) enCours = false;
     }

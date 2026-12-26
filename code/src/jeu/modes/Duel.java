@@ -72,7 +72,7 @@ public final class Duel extends Duo {
         if (coup) j.repit = REPIT;
         j.touche();
         Son.effet("degat");
-        Manette.vibrer(1, 200);
+        Manette.vibrer(p.joueurs.indexOf(j), 1, 200);
         if (Triche.invincible) return;
         j.points -= PERTE;
         pertes.add(new Perte(j, p.temps));

@@ -14,6 +14,7 @@ import jeu.base.Images;
 import jeu.base.Langue;
 import jeu.base.MiseAJour;
 import jeu.base.Monde;
+import jeu.base.Photos;
 import jeu.base.Son;
 import jeu.boxe.Parfait;
 import jeu.campagne.Bebe;
@@ -42,11 +43,11 @@ public final class Fenetre {
     public Perso perso;
     public boolean hardcore, pleinEcran;
     private final Vertige vertige = new Vertige();
-    private final Manette manette = new Manette(new Manette.XInput());
+    private final Manette manette = new Manette(new Manette.XInput(), new Manette.XInput());
     private Ecran ecran;
     private JFrame cadre;
     private Canvas toile;
-    private volatile boolean ouverte = true;
+    private volatile boolean ouverte = true, reduite;   // reduite : rangée dans la barre des tâches
     volatile int images;                          // nombre d'images affichées (pour les tests)
     // Les événements arrivent d'un autre fil d'exécution : ils attendent ici que la boucle les traite
     private final ConcurrentLinkedQueue<Runnable> evenements = new ConcurrentLinkedQueue<>();
@@ -122,7 +123,12 @@ public final class Fenetre {
             cadre.pack();
             cadre.setLocationRelativeTo(null);
         }
-        cadre.addWindowListener(new WindowAdapter() { @Override public void windowClosing(WindowEvent e) { quitter(); } });
+        reduite = false;
+        cadre.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) { quitter(); }
+            @Override public void windowIconified(WindowEvent e) { reduite = true; }
+            @Override public void windowDeiconified(WindowEvent e) { reduite = false; }
+        });
         toile.addFocusListener(new FocusAdapter() {
             @Override public void focusLost(FocusEvent e) { evenements.add(() -> { enfoncees.clear(); ecran.perdreFocus(); }); }
         });
@@ -201,11 +207,12 @@ public final class Fenetre {
     }
 
     /* ---------- La boucle ---------- */
+    private static final long SECONDE = 1_000_000_000L, CALME = SECONDE / 60, REDUITE = SECONDE / 20;   // le temps entre deux tours
     void lancer() {
         surLeFilGraphique(this::ouvrir);
         Son.ambiance("menu");
         int hz = cadre.getGraphicsConfiguration().getDevice().getDisplayMode().getRefreshRate();
-        long pas = 1_000_000_000L / (hz < 30 ? 60 : Math.min(hz, 240)), prochaine = System.nanoTime(), dernier = prochaine;
+        long rapide = SECONDE / (hz < 30 ? 60 : Math.min(hz, 240)), prochaine = System.nanoTime(), dernier = prochaine;
         int rates = 0;
         while (ouverte) {
             try {
@@ -215,7 +222,7 @@ public final class Fenetre {
                 long maintenant = System.nanoTime();
                 double dt = Math.min(Partie.DT_MAX, (maintenant - dernier) / 1e9);
                 dernier = maintenant;
-                image(dt);
+                if (!reduite) image(dt);                       // (rangée, elle ne fait plus que lire les événements)
                 rates = 0;
                 if (images >= 120) MiseAJour.demarrer();
             } catch (RuntimeException | StackOverflowError e) {   // plutôt que de figer la fenêtre : on le note, et on revient au menu
@@ -225,13 +232,24 @@ public final class Fenetre {
                 Progres.annoncer("Oups, une erreur : retour au menu. Le détail est dans erreurs.txt.");
                 montrer(new MenuPrincipal(this));
             }
+            boolean calme = reduite || ecran.calme();
+            long pas = reduite ? REDUITE : calme ? Math.max(CALME, rapide) : rapide;
             prochaine = Math.max(prochaine + pas, System.nanoTime() - pas);
-            for (long reste; (reste = prochaine - System.nanoTime()) > 0; ) { if (reste > 2_000_000) LockSupport.parkNanos(reste - 1_500_000); else Thread.onSpinWait(); }
+            attendre(prochaine, !calme);
         }
         Ecran partie = ecran;
         while (partie.dessous() != null) partie = partie.dessous();   // (les options ouvertes en pleine partie)
         if (partie instanceof EcranJeu j) j.fermer();
         System.exit(0);
+    }
+
+    /** precis : la fin de l'attente se fait à vide. Ça coûte, mais Windows réveille trop irrégulièrement pour les images d'une partie. */
+    private static void attendre(long fin, boolean precis) {
+        for (long reste; (reste = fin - System.nanoTime()) > 0; ) {
+            if (!precis) LockSupport.parkNanos(reste);
+            else if (reste > 2_000_000) LockSupport.parkNanos(reste - 1_500_000);
+            else Thread.onSpinWait();
+        }
     }
 
     private void image(double dt) {
@@ -244,6 +262,23 @@ public final class Fenetre {
         images++;
         Toolkit.getDefaultToolkit().sync();
     }
+
+    /** Une photo de l'écran tel qu'il est, sans rien de l'interface. Elle s'écrit pendant que le jeu continue de répondre. */
+    public void photographier() {
+        int l = toile == null ? 1280 : toile.getWidth(), h = toile == null ? 720 : toile.getHeight();
+        var image = new java.awt.image.BufferedImage(Math.max(10, l), Math.max(10, h), java.awt.image.BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+        nue = true;
+        try { peindre(g, image.getWidth(), image.getHeight(), 0); } finally { nue = false; g.dispose(); }
+        Thread.ofVirtual().start(() -> {
+            String mot;
+            try { Photos.ecrire(image); mot = "Photo enregistrée : " + Photos.LIEU; }
+            catch (java.io.IOException | RuntimeException e) { System.err.println("Photo : " + e.getMessage()); mot = "Photo impossible"; }
+            String dit = mot;
+            evenements.add(() -> Progres.annoncerVite(dit));
+        });
+    }
+    private boolean nue;                          // sans l'interface
 
     /** Dessine l'écran en cours dans une surface de cette taille (la fenêtre, ou une image pour les tests). */
     void peindre(Graphics2D g, int l, int h, double dt) {
@@ -281,6 +316,7 @@ public final class Fenetre {
         g.setTransform(origine);
         g.setClip(null);
         g.setComposite(AlphaComposite.SrcOver);
+        if (nue) return;
         ui.commencer(g, l, h);
         ecran.dessiner(ui);
         MiseAJour.dessiner(ui, ecran instanceof MenuPrincipal || ecran instanceof EcranTitre);
