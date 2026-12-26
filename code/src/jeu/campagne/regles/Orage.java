@@ -79,6 +79,13 @@ public class Orage extends Regle {
         }
         alpha(g, 1);
     }
+    /** L'éclair lui-même, en haut de l'écran. */
+    public static void foudre(Graphics2D g, double x) {
+        double[] points = new double[14];
+        points[0] = x;
+        for (int k = 1; k <= 6; k++) { points[2 * k] = points[2 * k - 2] + (Decors.hasard(x + k) - 0.5) * 40; points[2 * k + 1] = k * 14; }
+        couleur(g, "#f4f8ff"); trait(g, 2); ligne(g, points);
+    }
     /** Le sol mouillé, et ses flaques qui font des ronds. */
     @Override public void dessinerSol(Graphics2D g) {
         if (sol <= 0.01) return;
@@ -117,12 +124,7 @@ public class Orage extends Regle {
             gouttes(g, l, h, p.temps, (int) Math.round(30 + 190 * intensite));
         }
         if (eclair <= 0) return;
-        if (eclair > 0.55) {
-            double[] points = new double[14];
-            points[0] = foudreX;
-            for (int k = 1; k <= 6; k++) { points[2 * k] = points[2 * k - 2] + (Decors.hasard(foudreX + k) - 0.5) * 40; points[2 * k + 1] = k * 14; }
-            couleur(g, "#f4f8ff"); trait(g, 2); ligne(g, points);
-        }
+        if (eclair > 0.55) foudre(g, foudreX);
         teinte(g, 0xEEF4FF, Confort.doux(0.45 * eclair * (eclair > 0.7 && eclair < 0.8 ? 0.4 : 1)));
         rect(g, 0, 0, l, h);
     }

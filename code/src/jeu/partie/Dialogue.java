@@ -95,11 +95,12 @@ public final class Dialogue {
     }
 
     /** Au milieu de l'écran, le terrain assombri derrière ; ou à droite, pendant une scène. */
-    public void dessiner(Ui ui, boolean scene) {
+    public void dessiner(Ui ui, boolean scene) { dessiner(ui, scene, false); }
+    public void dessiner(Ui ui, boolean scene, boolean aGauche) {
         if (qui == null) return;
         double l = scene ? Math.min(400, ui.l * 0.48) : Math.min(560, ui.l * 0.9), large = l - 116;
         int n = lignes(ui.g, texte, large, police(14.4, false, 0));
-        double h = Math.max(104, 82.8 + 20.16 * n), x = scene ? ui.l - 16 - l : ui.cx() - l / 2, y = ui.cy() - h / 2, tx = x + 102;
+        double h = Math.max(104, 82.8 + 20.16 * n), x = scene ? aGauche ? 16 : ui.l - 16 - l : ui.cx() - l / 2, y = ui.cy() - h / 2, tx = x + 102;
         if (scene) for (int i = 8; i > 0; i--) { alpha(ui.g, 0.06); arrondi(ui.g, x - i, y + 4 - i, l + 2 * i, h + 2 * i, 6 + i, "#000000"); }
         else ui.voile(0, 0, 0, 0.45);
         alpha(ui.g, 1);

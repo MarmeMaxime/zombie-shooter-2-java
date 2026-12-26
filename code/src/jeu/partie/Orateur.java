@@ -13,6 +13,7 @@ public enum Orateur {
     ALBERT("Albert", "Labo", "albert/portrait-repos", "albert/portrait-parle"),
     RADIO("Éclaireur (radio)", "Radio"), SERGENT_RADIO("Sergent (radio)", "Radio"), BRUTUS_RADIO("Brutus (radio)", "Brutus"),
     MIRA_RADIO("Mira (radio)", "Mira"), ODETTE_RADIO("Odette (radio)", "Odette"),
+    ALBERT_RADIO("Albert (radio)", "Labo"), RADIO_CAMP("Radio", "Radio"), REFUGIE("Réfugié", "Commandant", "refugies/a1", "refugies/a1"),
     SOLDAT("Soldat", "", Perso.SOLDAT, 3, 0), BRUTUS("Brutus", "Brutus", Perso.BRUTUS, 5, 0), MIRA("Mira", "Mira", Perso.MIRA, 3, 0), LASSIE("Lassie", "Lassie", Perso.LASSIE, 11, 1),
     GORILLE_INCONNU("???", "Brutus", "gege/portrait-repos", "gege/portrait-parle"), GORILLE("Gégé", "Brutus", "gege/portrait-repos", "gege/portrait-parle"),
     COMMANDANT("Commandant", "Commandant", "commandant/portrait-repos", "commandant/portrait-parle"),
@@ -38,6 +39,7 @@ public enum Orateur {
     public BufferedImage visage(boolean ouvert) {
         if (perso != null) return visage(Tenue.portee(perso));
         BufferedImage i = Images.une("campagne/" + (ouvert ? parle : repos));
+        if (this == REFUGIE) return i.getSubimage(20, 6, 22, 22);
         return this == GORILLE || this == GORILLE_INCONNU ? i.getSubimage(10, 9, 37, 37) : i;
     }
 }

@@ -19,7 +19,8 @@ public final class Vagues {
         new Special(Espece.TANK, 2, 0.5, 6, false), new Special(Espece.JOGGEUR, 3, 0.4, 5, false), new Special(Espece.EMEUTE, 4, 0.35, 4, false),
         new Special(Espece.PONDEUSE, 5, 0.35, 4, false), new Special(Espece.INFIRMIER, 6, 0.25, 3, false), new Special(Espece.MAGICALGIRL, 3, 0.4, 5, true),
         new Special(Espece.BOXEUR, 7, 0.3, 4, true), new Special(Espece.POURRI, 2, 0.4, 5, false), new Special(Espece.PROMENEUR, 4, 0.3, 3, false),
-        new Special(Espece.CHANTEUSE, 6, 0.25, 2, true), new Special(Espece.MINEUR, 5, 0.3, 3, false), new Special(Espece.EMEUTIER, 4, 0.35, 4, false)
+        new Special(Espece.CHANTEUSE, 6, 0.25, 2, true), new Special(Espece.MINEUR, 5, 0.3, 3, false), new Special(Espece.EMEUTIER, 4, 0.35, 4, false),
+        new Special(Espece.GUETTEUR, 6, 0.2, 2, false), new Special(Espece.ARCHIVISTE, 11, 0.2, 4, false)   // (lui, seulement au métro)
     };
     private record Theme(String nom, int premiere, double nombre, double rythme, boolean nuit, boolean hardcoreSeul, Map<Espece, Double> parts) { }
     private static final Theme[] THEMES = {
@@ -101,6 +102,15 @@ public final class Vagues {
 
     /* ---------- Préparer une vague ---------- */
     private static boolean deBoss(int n) { return n % 5 == 0; }
+    /** Chacun chez lui : dans le sable, en ville ou au métro. À chaque retour au même endroit, c'est le tour du suivant. */
+    Espece bossDuLieu() {
+        List<Espece> l = switch (decor()) {
+            case "ville" -> List.of(Espece.FOSSOYEUR, Espece.CANDIDAT);
+            case "metro" -> List.of(Espece.FERRAILLEUR);
+            default -> Espece.PATIENT.connue() ? List.of(Espece.MASTODONTE, Espece.PATIENT) : List.of(Espece.MASTODONTE);
+        };
+        return l.get(Math.max(0, numero - 1) / 15 % l.size());
+    }
     private static int auDela(int n) { return Math.max(0, n - 15); }
 
     private List<Theme> choisirThemes(int n) {
@@ -125,7 +135,7 @@ public final class Vagues {
             double moitie = deBoss(n) ? 0.5 : 1;   // le boss prend la place de la moitié des monstres
             ajouter(l, Espece.NORMAL, Math.round(normaux * moitie));
             for (Special s : SPECIAUX) {
-                if (n < s.premiere || s.hardcoreSeul && !p.hardcore) continue;
+                if (n < s.premiere || s.hardcoreSeul && !p.hardcore || !s.espece.connue() || s.espece == Espece.ARCHIVISTE && !decor(n).equals("metro")) continue;
                 double plafond = s.max * (1 + 0.06 * auDela(n));
                 ajouter(l, s.espece, (long) Math.ceil(Math.floor(Math.min(plafond, 1 + Math.floor((n - s.premiere) * s.parVague))) * moitie));
             }
@@ -160,7 +170,8 @@ public final class Vagues {
     }
 
     /* ---------- Déroulement ---------- */
-    public String decor() { return new String[] { "desert", "ville", "metro" }[Math.max(0, numero - 1) / 5 % 3]; }
+    public String decor() { return decor(numero); }
+    private static String decor(int n) { return new String[] { "desert", "ville", "metro" }[Math.max(0, n - 1) / 5 % 3]; }
     public String suite() { return "Vague " + plan.n + (plan.annonce().isEmpty() ? "" : " : " + plan.annonce()); }
     public int restants() { return plan.groupes.stream().mapToInt(g -> g.liste.size()).sum() + p.monstres.size(); }
 

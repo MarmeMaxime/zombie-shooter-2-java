@@ -2,6 +2,7 @@ package jeu.persos;
 
 import static jeu.base.Dessin.*;
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import jeu.base.Boite;
 import jeu.base.Images;
@@ -26,6 +27,8 @@ public final class Joueur {
     public int points;                           // Au duel : les siens, parfois sous zéro
     public double surBoss, repit;                // … ce qu'il a infligé au boss du moment, et le temps où plus rien ne lui coûte
     private Tenue.Sprites sprites;
+    public double x = X;                         // au milieu quand on est encerclé
+    public boolean gauche;                       // … et tourné vers la gauche
     public double y = 200, vitesse, cadence = 1, critique, recharge, animTir;
     private double foreuse;               // Kasane Teto : ses anglaises tournent encore, en secondes
     private double depuisTir = 99, depuisOnde = 99;   // Le Vétéran : sa chèvre sursaute, puis se remet
@@ -35,6 +38,7 @@ public final class Joueur {
     // Les commandes du moment
     public boolean haut, bas, tir, tirManette;   // (à la manette, tenir le bouton suffit)
     public boolean avancer, avancerManette;      // vers la droite, quand la mission le permet
+    public boolean reculer, reculerManette;      // … et vers la gauche
     public boolean avance;                       // … et il avance vraiment
     public double axe;                           // le stick, de -1 à 1
     private boolean gachetteRelachee = true, bouge;
@@ -49,7 +53,7 @@ public final class Joueur {
     public void releve(Perso p) { changer(p); recharge = animTir = foreuse = touche = tempsImage = energie = force = 0; depuisTir = depuisOnde = 99; }
     /** Quelqu'un d'autre à l'écran, avec l'arme et le pouvoir de ce perso. */
     public void incarner(Tenue.Sprites s) { tenue = null; sprites = s; }
-    public void relacher() { haut = bas = tir = tirManette = avancer = avancerManette = avance = false; axe = 0; gachetteRelachee = true; }
+    public void relacher() { haut = bas = tir = tirManette = avancer = avancerManette = reculer = reculerManette = avance = false; axe = 0; gachetteRelachee = true; }
     /** Il bouge ou il tire. */
     public boolean agit() { return bouge || animTir > 0; }
     public void touche() { touche = 0.5; }
@@ -57,9 +61,9 @@ public final class Joueur {
     void forer(double duree) { if (tenue != null && tenue.id().equals("mira_teto")) foreuse = duree; }
     /** L'onde de choc de Brutus part : le béret et la chèvre s'envolent (rien que pour les yeux, eux aussi). */
     public void sauter() { depuisOnde = 0; }
-    public double cx() { return X + TAILLE / 2; }
+    public double cx() { return x + TAILLE / 2; }
     public double cy() { return y + TAILLE / 2; }
-    public Boite boite() { return Boite.sprite(X, y, TAILLE); }
+    public Boite boite() { return Boite.sprite(x, y, TAILLE); }
 
     public void maj(double dt, Partie p) {
         repit = Math.max(0, repit - dt);
@@ -90,15 +94,23 @@ public final class Joueur {
         animTir = ANIM_TIR;
         depuisTir = 0;
         p.tirs.tirer(this);
+        p.regle().tir(this);
     }
 
     public void dessiner(Graphics2D g, double horloge) {
+        AffineTransform droit = g.getTransform();
+        g.translate(x - X, 0);
+        if (gauche) { g.translate(2 * X + TAILLE, 0); g.scale(-1, 1); }
+        dessinerDroit(g, horloge);
+        g.setTransform(droit);
+    }
+    private void dessinerDroit(Graphics2D g, double horloge) {
         if (protege) {   // sa bulle
             alpha(g, 0.22 + 0.08 * Math.sin(horloge * 9));
             couleur(g, "#8fe0ff");
-            ovale(g, cx(), cy(), TAILLE * 0.62, TAILLE * 0.66);
+            ovale(g, X + TAILLE / 2, cy(), TAILLE * 0.62, TAILLE * 0.66);
             alpha(g, 0.9);
-            contour(g, cx(), cy(), TAILLE * 0.62, TAILLE * 0.66, 2);
+            contour(g, X + TAILLE / 2, cy(), TAILLE * 0.62, TAILLE * 0.66, 2);
             alpha(g, 1);
         }
         BufferedImage img = animTir > 0 ? sprites.tir() : bouge ? sprites.marche()[etape] : sprites.arret();

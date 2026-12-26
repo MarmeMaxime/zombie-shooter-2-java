@@ -27,7 +27,8 @@ import jeu.progression.Sauvegarde;
 public final class EcranScene implements Ecran {
     private static final Map<String, Lieu> LIEUX = Map.of(
         "route", LieuxMira::route, "lotissement", LieuxMira::route, "bouchon", LieuxMira::route, "casse", LieuxMira::route, "caserne", LieuxMira::caserne,
-        "centrale", LieuxLassie::centrale, "eboulement", LieuxLassie::eboulement, "prefecture", LieuxLassie::prefecture, "entrepot", LieuxLassie::entrepot, "gala", LieuxLassie::gala);
+        "centrale", LieuxLassie::centrale, "eboulement", LieuxLassie::eboulement, "prefecture", LieuxLassie::prefecture, "entrepot", LieuxLassie::entrepot, "gala", LieuxLassie::gala),
+        LIEUX_RAGE = Map.of("batiment", LieuxRage::batiment, "archives", LieuxRage::archives, "labo", LieuxRage::labo);
     private static final Map<String, String> BRUITS = Map.ofEntries(Map.entry("coup", "impactTerre"), Map.entry("chute", "impactTerre"), Map.entry("etiquette", "impactTerre"), Map.entry("livraison", "impactTerre"),
         Map.entry("sirene", "sirene"), Map.entry("tonnerre", "tonnerre"), Map.entry("etincelle", "foudreImpact"), Map.entry("branche", "foudre"), Map.entry("lumieres", "foudre"), Map.entry("boum", "explosion"),
         Map.entry("fissure", "grognementTank"), Map.entry("reveil", "grognementTank"), Map.entry("ondes", "megaphone"), Map.entry("sonnette", "megaphone"), Map.entry("mur", "eboulement"),
@@ -58,7 +59,7 @@ public final class EcranScene implements Ecran {
         Donnees base = Campagne.scene(id);
         d = sortie ? base.avec(base.de("decorOutro")) : base;
         this.lignes = sortie ? lignes : d.de("lignes").pour(this.perso).repliques();
-        lieu = LIEUX.getOrDefault(d.texte("lieu"), LieuCamp::dessiner);
+        lieu = LIEUX.getOrDefault(d.texte("lieu"), LIEUX_RAGE.getOrDefault(d.texte("lieu"), LieuCamp::dessiner));
         Son.ambiance("menu");
         if (d.a("jeep")) moteur = Son.boucle("moteur", 0.8);   // la jeep qui arrive
     }
@@ -158,7 +159,7 @@ public final class EcranScene implements Ecran {
     @Override public void dessiner(Ui ui) {
         if (finie) return;
         if (pause) { menu.dessiner(ui, false, () -> pauser(false), () -> { Son.pause(false); recommencer(); }, () -> { Son.pause(false); abandonner(); }, null); return; }
-        dialogue.dessiner(ui, true);
+        dialogue.dessiner(ui, true, depuis("cuve") >= 0);   // elle laisse voir la cuve
         ui.rond("pause", 10, 10, 34, 16, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), this::retour);
         ui.engrenage(() -> { pauser(true); f.montrer(new Options(f, this)); });
         String nom = sortie || Bebe.estOutro(id) ? "Passer ▶" : "Passer l'intro ▶", touche = Manette.branchee() ? "Y" : "Tab";

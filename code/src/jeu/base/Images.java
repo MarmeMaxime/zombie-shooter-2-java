@@ -35,6 +35,12 @@ public final class Images {
     private static final Map<String, Boolean> EXISTENT = new HashMap<>();
     public static boolean existe(String chemin) { return EXISTENT.computeIfAbsent(chemin, c -> Images.class.getResource("/" + c + ".png") != null); }
 
+    /** Toutes les images numérotées à partir de 1 (aucune, si la première n'existe pas). */
+    public static BufferedImage[] toutes(String chemin) {
+        int n = 0;
+        while (existe(chemin + (n + 1))) n++;
+        return serie(chemin, n);
+    }
     /** serie("monstres/tank/marche", 12) : marche1 … marche12. */
     public static BufferedImage[] serie(String chemin, int n) {
         BufferedImage[] s = new BufferedImage[n];

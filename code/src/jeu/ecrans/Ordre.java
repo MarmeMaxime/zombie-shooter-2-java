@@ -59,7 +59,7 @@ public record Ordre(String nom, String args, String description, boolean libre, 
         throw non("Au choix : " + noms(boss) + ".");
     }
     private static final List<String> DECORS = List.of("desert", "ville", "metro", "entrainement", "arene", "caserne", "pont", "lotissement", "bouchon", "casse", "mine", "prefecture", "entrepot", "gala");
-    private static final int MISSIONS = 20;       // quatre chapitres de cinq
+    private static final int MISSIONS = Campagne.MISSIONS.size();
     private static String mission(int n) { return "c" + (n / 5 + 1) + "m" + (n % 5 + 1); }
     private static void reussir(int combien) { for (int n = 0; n < combien; n++) Progres.auMoins("campagne." + mission(n) + ".normal", 1); }
 
@@ -224,6 +224,11 @@ public record Ordre(String nom, String args, String description, boolean libre, 
             if (p.boss != null && p.vagues == null) throw non("Pas pendant un boss : le jour se relèverait aussitôt.");
             c.jeu().repartir();
             p.nuit.basculer();
+            return ""; }),
+        triche("orage", "", "Faire éclater l'orage (Classique)", (c, a) -> {
+            Partie p = horsCampagne(c);
+            if (!p.tempete.lancer()) throw non("Seulement en Classique, de jour et sans boss.");
+            c.jeu().repartir();
             return ""; }),
         triche("objets", "", "Les quatre objets du mode Vagues", (c, a) -> {
             Partie p = partie(c);

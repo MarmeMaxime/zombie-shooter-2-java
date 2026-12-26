@@ -20,7 +20,7 @@ import jeu.progression.Sauvegarde;
 
 /** Une mission de la campagne. Deux buts possibles, « repousser des zombies » ou « une horde, puis un boss » ; tout le reste vient de sa règle. */
 public final class Mission extends Scenario {
-    static final Espece[] SPECIAUX = { Espece.TANK, Espece.JOGGEUR, Espece.INFIRMIER, Espece.EMEUTE, Espece.PONDEUSE, Espece.POURRI, Espece.PROMENEUR, Espece.MINEUR, Espece.EMEUTIER, Espece.CHANTEUSE };
+    static final Espece[] SPECIAUX = { Espece.TANK, Espece.JOGGEUR, Espece.INFIRMIER, Espece.EMEUTE, Espece.PONDEUSE, Espece.POURRI, Espece.PROMENEUR, Espece.MINEUR, Espece.EMEUTIER, Espece.CHANTEUSE, Espece.ARCHIVISTE, Espece.COBAYE };
     private static final class Attente { double reste; final Runnable action; Attente(double reste, Runnable action) { this.reste = reste; this.action = action; } }
 
     public final Donnees d;

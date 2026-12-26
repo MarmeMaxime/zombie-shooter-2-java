@@ -410,6 +410,101 @@
      "texte": "Un seul tour a suffi."
     }
    ]
+  },
+  "c5m1": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Trente civils au milieu d'une horde. Le rapport dit que Soldat a fait le tri. Le rapport est modeste : c'était moi."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Le secret, c'est de regarder les genoux. Un zombie ne plie jamais les genoux."
+    }
+   ],
+   "pendant": {
+    "texte": "Bonjour madame. Pas vous. Bonjour monsieur.",
+    "a": 14
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Trente réfugiés, deux chèvres, zéro erreur. Une des chèvres m'a regardé de travers. J'ai un passé, avec les chèvres."
+    }
+   ]
+  },
+  "c5m2": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Traverser un désert sans faire de bruit. J'ai retiré mes bottes. Ne le répète pas."
+    }
+   ],
+   "pendant": {
+    "texte": "Chut. … Non, pas toi. Le cactus.",
+    "a": 14
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Ils ne m'ont entendu que quand je l'ai décidé."
+    }
+   ]
+  },
+  "c5m3": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Ils étaient des centaines. À gauche, à droite. Ils croyaient m'avoir encerclé. En réalité, j'étais au milieu exprès."
+    }
+   ],
+   "pendant": {
+    "texte": "Gauche. Droite. Gauche. C'est de la gymnastique.",
+    "a": 22
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "J'ai fini avant que mon café refroidisse."
+    }
+   ]
+  },
+  "c5m4": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Des employés qui ne bougent que quand personne ne les regarde. J'ai travaillé dans un bureau, moi aussi."
+    }
+   ],
+   "pendant": {
+    "texte": "Je vous vois. Même éteint, je vous vois.",
+    "a": 16
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "J'ai trouvé un dossier noirci au marqueur. J'ai posé la question à l'intéressé. Il a répondu « … »."
+    }
+   ]
+  },
+  "c5m5": {
+   "avant": [
+    {
+     "qui": "sergent",
+     "texte": "Le premier de tous. Celui par qui tout a commencé. Et il avait peur d'une douche."
+    }
+   ],
+   "pendant": {
+    "texte": "Allez, au bain.",
+    "boss": 12,
+    "evenement": true
+   },
+   "apres": [
+    {
+     "qui": "sergent",
+     "texte": "Il est propre, il est mort. J'appelle ça du travail soigné."
+    }
+   ]
   }
  },
  "commandes": [

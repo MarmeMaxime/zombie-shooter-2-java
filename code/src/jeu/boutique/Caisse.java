@@ -76,7 +76,7 @@ public final class Caisse {
         return lot;
     }
     /* ---------- La réserve du torréfacteur : toujours une tenue qu'on n'a pas encore, tant qu'il en reste ---------- */
-    static final int CRANES_PAR_GRAIN = 1000, GRAINS_PRIX = 50, GRAINS_RENDUS = 25;
+    static final int CRANES_PAR_GRAIN = 500, GRAINS_PRIX = 50, GRAINS_RENDUS = 25;
     private static final Map<Rarete, Integer> POIDS_CAFE = new EnumMap<>(Map.of(Rarete.LEGENDAIRE, 65, Rarete.MYTHIQUE, 30, Rarete.UNIQUE, 5));
     private record Lot(Tenue tenue, Perso perso) { }
 

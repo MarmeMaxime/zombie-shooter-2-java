@@ -2,6 +2,7 @@ package jeu.monstres;
 
 import java.awt.image.BufferedImage;
 import jeu.base.Images;
+import jeu.campagne.Campagne;
 import jeu.partie.Partie;
 
 /** Toutes les espèces de monstres et leurs réglages.
@@ -26,10 +27,14 @@ public enum Espece {
     CHANTEUSE  ("La Diva",           "chanteuse",  12, 64,  45, 2,  40,  40,  8, 0.18, 0, 30,    0, 120,   0.5),
     TOMBE      ("La Tombe",          null,          0, 32,   5, 2,   0,   0,  0, 1,    0, 0,     0, 0,     0),
     DANSEUR    ("Le Danseur",         "danseur",     6, 64,  40, 2,  80,  80, 15, 0.16, 0, 0,     0, 0,     0),
+    GUETTEUR   ("Le Guetteur",       "guetteur",    6, 64,  40, 2,  40,  46,  6, 0.3,  28, 26,   110, 130, 0.5),
+    ARCHIVISTE ("L'Archiviste",      "archiviste",  6, 64,  40, 2,  95, 115, 15, 0.16, 0, 0,     0, 0,     0),
+    COBAYE     ("Le Cobaye",         "cobaye",      6, 64,  35, 2, 115, 135, 15, 0.09, 0, 0,     0, 0,     0),
     MASTODONTE ("LE MASTODONTE",     "mastodonte",  8, 128, 500, 32, 20, 20,  0, 0.15, 0, 0,     0, 0,     0),
     FOSSOYEUR  ("LE FOSSOYEUR",      "fossoyeur",   8, 128, 500, 30, 26, 26,  0, 0.16, 0, 0,     0, 0,     0),
     FERRAILLEUR("LE FERRAILLEUR",    "ferrailleur", 8, 128, 600, 20, 24, 24,  0, 0.18, 0, 0,     0, 0,     0),
-    CANDIDAT   ("LE CANDIDAT",       "candidat",    8, 128, 700, 26, 34, 34,  0, 0.16, 0, 0,     0, 0,     0);
+    CANDIDAT   ("LE CANDIDAT",       "candidat",    8, 128, 700, 26, 34, 34,  0, 0.16, 0, 0,     0, 0,     0),
+    PATIENT    ("LE PATIENT ZÉRO",   "patientzero", 8, 128, 800, 60, 14, 17,  0, 0.15, 0, 0,     0, 0,     0);
 
     /** L'ordre d'arrivée des boss (puis on recommence). */
     public static final Espece[] BOSS = { MASTODONTE, FOSSOYEUR, FERRAILLEUR, CANDIDAT };
@@ -48,12 +53,24 @@ public enum Espece {
         this.marche = switch (name()) {
             case "EMEUTE" -> Images.serie("monstres/emeute/garde", 12);
             case "TOMBE" -> Images.serie("monstres/tombe/tombe", 3);
+            case "GUETTEUR", "ARCHIVISTE", "COBAYE", "PATIENT" -> provisoire("monstres/" + dossier + "/marche", switch (name()) { case "GUETTEUR" -> "promeneur"; case "ARCHIVISTE" -> "infirmier"; case "COBAYE" -> "boxeur"; default -> "mastodonte"; }, images);
             default -> Images.serie("monstres/" + dossier + "/marche", images);
         };
     }
 
+    /** Ses images, ou celles d'un autre en attendant qu'elles soient dessinées. */
+    private static BufferedImage[] provisoire(String chemin, String remplacant, int images) {
+        BufferedImage[] s = Images.toutes(chemin);
+        return s.length > 0 ? s : Images.serie("monstres/" + remplacant + "/marche", images);
+    }
+
     /** Son nom dans la sauvegarde. */
     public String id() { return name().toLowerCase(); }
+    /** Ceux du chapitre 5 ne viennent dans les autres modes qu'une fois croisés dans la campagne. */
+    public boolean connue() {
+        String mission = this == GUETTEUR ? "c5m2" : this == ARCHIVISTE ? "c5m4" : this == PATIENT ? "c5m5" : "";
+        return mission.isEmpty() || Campagne.introVue(mission) || Campagne.passee(mission);
+    }
     public boolean estBoss() { return ordinal() >= MASTODONTE.ordinal(); }
 
     /** Fabrique le monstre : chacun a sa classe quand il a un comportement à lui. */
@@ -77,6 +94,10 @@ public enum Espece {
             case CHANTEUSE -> new Chanteuse(p);
             case TOMBE -> new Tombe(p);
             case DANSEUR -> new Danseur(p);
+            case GUETTEUR -> new Guetteur(p);
+            case ARCHIVISTE -> new Archiviste(p);
+            case COBAYE -> new Cobaye(p);
+            case PATIENT -> new Patient(p);
             case MASTODONTE -> new Mastodonte(p);
             case FOSSOYEUR -> new Fossoyeur(p);
             case FERRAILLEUR -> new Ferrailleur(p);

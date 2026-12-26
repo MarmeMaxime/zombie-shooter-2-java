@@ -15,11 +15,13 @@ public abstract class Monstre {
     public final Espece espece;
     public double x, y, taille, vitesse, pv, pvMax, tempsImage, vitesseActuelle;
     public double acclame;            // le Candidat les a galvanisés : ils courent encore ce temps-là
+    public double traque;             // un Guetteur l'a prévenu : il vient sur la ligne du joueur encore ce temps-là
     public double danse;              // le Danseur le fait danser sur place
     public int etape;                 // l'image de marche en cours
     public double levain;             // Levure : depuis combien de temps il gonfle
     public boolean popcorn;           // sorti d'un autre : il n'en fera pas sortir
     public boolean foudroye, retirer, vu;
+    public boolean versDroite;        // il marche dans l'autre sens
 
     public Monstre(Partie p, Espece espece) {
         this.p = p;
@@ -38,7 +40,7 @@ public abstract class Monstre {
     public double rythme() { return 1; }                           // vitesse de l'animation de marche
     public BufferedImage[] images() { return espece.marche; }
     /** Dessiné retourné : le moonwalk de la console, ou un zombie que le Danseur fait danser (il se tourne en rythme). */
-    public final boolean aLEnvers() { return espece != Espece.CANDIDAT && (Triche.moonwalk || p.a(Bizarrerie.MOONWALK)) != (danse > 0 && (int) (p.temps * 3) % 2 == 1); }
+    public final boolean aLEnvers() { return versDroite != (espece != Espece.CANDIDAT && (Triche.moonwalk || p.a(Bizarrerie.MOONWALK)) != (danse > 0 && (int) (p.temps * 3) % 2 == 1)); }
     /** Plus grand ou plus petit que d'habitude, les pieds sur la même ligne. */
     public final void tailler(double facteur) { double t = espece.taille * facteur; y += taille - t; taille = t; }
     public double degats(double d, int tir) { return d; }          // dégâts vraiment reçus ; négatif : tir sans effet
@@ -72,10 +74,19 @@ public abstract class Monstre {
         if (sousTerre()) return Boite.HORS_ATTEINTE;
         double haut = switch (espece) {
             case JOGGEUR, INFIRMIER -> 0.08; case EMEUTE -> 0.05; case PONDEUSE -> 0.14; case BOXEUR -> 0.06; case LARVE, CHIEN -> 0.19;
-            case RAMPANT -> 0.46; case TOMBE -> 0.16; case FOSSOYEUR -> 0.03; case FERRAILLEUR -> 0.09; case CANDIDAT -> 0.07; default -> 0; };
+            case RAMPANT -> 0.46; case TOMBE -> 0.16; case FOSSOYEUR -> 0.03; case FERRAILLEUR -> 0.09; case CANDIDAT -> 0.07; case PATIENT -> 0.36; default -> 0; };
         double bas = switch (espece) { case INFIRMIER, RAMPANT, FERRAILLEUR -> 0.98; case BOXEUR, CHIEN -> 0.94; case LARVE -> 0.9; case FOSSOYEUR, CANDIDAT -> 0.97; default -> 1; };
         Boite c = corps();
         return new Boite(c.x(), y + taille * haut, c.l(), taille * (bas - haut));
+    }
+
+    public static final double TRAQUE = 6;
+    /** Il quitte sa ligne pour celle du joueur. */
+    public final void traquer(double dt) {
+        traque -= dt;
+        if (sousTerre() || vitesseActuelle <= 0) return;
+        double dy = p.vise(cy()).y + 64 - y - taille, pas = mode(45, 60) * dt;
+        y += Monde.borner(dy, -pas, pas);
     }
 
     /** Avance d'une image. Rend false s'il doit disparaître sans mourir. */
@@ -83,7 +94,7 @@ public abstract class Monstre {
         maj(dt);
         if (retirer) return false;
         vitesseActuelle = vitesseDuMoment();
-        if (!p.regle().porte(this)) x -= vitesseActuelle * Monde.echelleX * dt;
+        if (!p.regle().porte(this)) x -= vitesseActuelle * Monde.echelleX * dt * (versDroite ? -1 : 1);
         tempsImage += dt * rythme();
         if (tempsImage >= espece.dureeImage) { tempsImage -= espece.dureeImage; etape = (etape + 1) % images().length; }
         return true;

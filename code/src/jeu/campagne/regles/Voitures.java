@@ -12,12 +12,12 @@ import jeu.monstres.Espece;
 import jeu.monstres.Monstre;
 import jeu.partie.Orateur;
 
-/** « Bouchon » : une explosion déclenche l'alarme d'une voiture, une seule fois ; ils s'y regroupent tant qu'elle hurle. */
+/** « Bouchon » : une explosion déclenche l'alarme d'une voiture ; ils s'y regroupent tant qu'elle hurle, puis elle met un moment à se recharger. */
 public class Voitures extends Regle {
     public static final double LONG = 70;
     private static final double DEMI = 15;
     private static final String[][] COULEURS = { { "#c8402e", "#8e2a1e" }, { "#3a6aa8", "#264a78" }, { "#d8c8a0", "#a8987a" }, { "#4a8a4e", "#2e6232" }, { "#9a9aa2", "#6a6a72" }, { "#e0b030", "#a07a18" } };
-    public static final class Voiture { public double part, ligne, alarme; int k; boolean utilisee; double x(double l) { return Math.round(part * l); } double x() { return x(Monde.largeur); } }
+    public static final class Voiture { public double part, ligne, alarme, recharge; int k; boolean prete() { return alarme <= 0 && recharge <= 0; } double x(double l) { return Math.round(part * l); } double x() { return x(Monde.largeur); } }
 
     private List<Voiture> voitures = List.of();
     private final Map<Monstre, Double> places = new HashMap<>();
@@ -34,26 +34,29 @@ public class Voitures extends Regle {
     private void taire() { if (son != null) son.arreter(0.15); son = null; }
     @Override public void arreter() { taire(); }
     @Override public void terminer(boolean victoire) { taire(); for (Voiture v : voitures) v.alarme = 0; }
-    @Override public String suffixe() { return " · 🚨 " + voitures.stream().filter(v -> !v.utilisee).count(); }
+    @Override public String suffixe() { return " · 🚨 " + voitures.stream().filter(Voiture::prete).count(); }
 
     @Override public double obstacle(Boite t) {
         double x = Double.NaN;
-        for (Voiture v : voitures) if (!v.utilisee && t.touche(new Boite(v.x(), v.ligne - DEMI, LONG, 2 * DEMI)) && !(v.x() >= x)) x = v.x();
+        for (Voiture v : voitures) if (v.prete() && t.touche(new Boite(v.x(), v.ligne - DEMI, LONG, 2 * DEMI)) && !(v.x() >= x)) x = v.x();
         return x;
     }
     @Override public void explosion(double cx, double cy, double rayon, boolean duCiel) {
         for (Voiture v : voitures) {
             double x = v.x(), dx = Math.max(Math.max(x - cx, 0), cx - x - LONG), dy = Math.max(Math.abs(cy - v.ligne) - DEMI, 0);
-            if (v.utilisee || Math.hypot(dx, dy) > rayon * 0.5) continue;
-            v.utilisee = true;
+            if (!v.prete() || Math.hypot(dx, dy) > rayon * 0.5) continue;
             v.alarme = reglage("duree");
+            v.recharge = reglage("recharge");
             List<Donnees> r = d.liste("repliques");
             m.dire(Orateur.MIRA, r.get(alarmes++ % r.size()).texte());
         }
     }
     @Override public void apres(double dt) {
         List<Voiture> sonnent = new ArrayList<>();
-        for (Voiture v : voitures) if ((v.alarme = Math.max(0, v.alarme - dt)) > 0) sonnent.add(v);
+        for (Voiture v : voitures) {
+            if ((v.alarme = Math.max(0, v.alarme - dt)) > 0) sonnent.add(v);
+            else if (v.recharge > 0 && (v.recharge -= dt) <= 0 && !m.termine()) Son.effet("pouvoirPret");
+        }
         if (sonnent.isEmpty()) { taire(); return; }
         if (son == null && !m.termine()) son = Son.boucle("alarme", 1);
         if (p.monstres.stream().anyMatch(z -> z instanceof Chanteuse c && c.chante())) return;   // la Diva couvre les alarmes
@@ -69,7 +72,13 @@ public class Voitures extends Regle {
         }
     }
 
-    @Override public void dessinerSol(Graphics2D g) { dessiner(g, voitures, Monde.largeur, p.temps); }
+    @Override public void dessinerSol(Graphics2D g) {
+        dessiner(g, voitures, Monde.largeur, p.temps);
+        for (Voiture v : voitures) if (v.alarme <= 0 && v.recharge > 0) {   // éteinte, le temps que la batterie se recharge
+            alpha(g, 0.45); rect(g, v.x() - 3, v.ligne + 34 - 2 * DEMI, LONG + 5, 2 * DEMI, "#15120e"); alpha(g, 1);
+            rect(g, v.x() + 10, v.ligne + 39, 50, 5, "#14181c"); rect(g, v.x() + 11, v.ligne + 40, 48 * (1 - v.recharge / reglage("recharge")), 3, "#ffb030");
+        }
+    }
     /** Vues de dessus, à moitié démontées ; les feux clignotent quand l'alarme sonne. */
     public static void dessiner(Graphics2D g, List<Voiture> voitures, double largeur, double t) {
         for (Voiture v : voitures) {

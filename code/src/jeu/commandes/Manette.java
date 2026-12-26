@@ -97,7 +97,7 @@ public final class Manette {
         if (e.boutons != 0 || Math.abs(e.axeX) > 0.5 || Math.abs(e.axeY) > 0.5) active = q;
         if (f.ecran() instanceof EcranJeu j && (j.deuxJoueurs() || active == q)) {
             double axe = Math.abs(e.axeY) > ZONE_MORTE ? e.axeY : (e.appuye(Bouton.BAS) ? 1 : 0) - (e.appuye(Bouton.HAUT) ? 1 : 0);
-            j.commander(axe, e.appuye(Bouton.A) || e.appuye(Bouton.GACHETTE), e.appuye(Bouton.DROITE) || e.axeX > 0.5);
+            j.commander(axe, e.appuye(Bouton.A) || e.appuye(Bouton.GACHETTE), e.appuye(Bouton.DROITE) || e.axeX > 0.5, e.appuye(Bouton.GAUCHE) || e.axeX < -0.5);
         }
         for (Bouton b : Bouton.values()) if (e.appuye(b) && !avant.appuye(b)) appui(f, b);
         int pousse = e.axeY < -0.5 ? Bouton.HAUT.masque : e.axeY > 0.5 ? Bouton.BAS.masque : e.axeX < -0.5 ? Bouton.GAUCHE.masque : e.axeX > 0.5 ? Bouton.DROITE.masque : 0;
@@ -113,7 +113,7 @@ public final class Manette {
     /** Débranchée dans les mains de quelqu'un qui joue : pause. */
     private static void debranchee(Fenetre f, Poste q) {
         boolean jouait = aDeux(f) ? q.joueur >= 0 : q == active;
-        if (jouait && f.ecran() instanceof EcranJeu j) { j.commander(0, false, false); j.perdreFocus(); Progres.annoncerVite("🎮 Manette débranchée"); }
+        if (jouait && f.ecran() instanceof EcranJeu j) { j.commander(0, false, false, false); j.perdreFocus(); Progres.annoncerVite("🎮 Manette débranchée"); }
         q.avant = null;
         q.stick = 0;
         q.envoyee = 0;

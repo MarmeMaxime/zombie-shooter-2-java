@@ -63,6 +63,7 @@ public final class Cadavre {
         images = z.images();
         etape = z.etape % images.length;
         x = z.x; y = z.y; taille = z.taille;
+        envers = z.versDroite;
         for (int i = 0; i < m.particules; i++)
             grain(z.cx(), y + taille * 0.4, (30 + Math.random() * 140) * (s.sens < 0 ? 0.6 : 1), -60 - Math.random() * 140, 2 + Math.random() * 3, m.couleurs[(int) (Math.random() * m.couleurs.length)]);
     }
@@ -72,6 +73,7 @@ public final class Cadavre {
         grains.add(g);
     }
 
+    private final boolean envers;   // il marchait dans l'autre sens
     public boolean fini() { return age >= s.duree; }
     /** Emporté par la route ou par un tapis, avec ses éclaboussures. */
     public void decaler(double dx) {
@@ -108,6 +110,12 @@ public final class Cadavre {
     }
 
     public void dessiner(Graphics2D g) {
+        AffineTransform droit = g.getTransform();
+        if (envers) { g.translate(2 * x + taille, 0); g.scale(-1, 1); }
+        dessinerDroit(g);
+        g.setTransform(droit);
+    }
+    private void dessinerDroit(Graphics2D g) {
         double a = age < s.duree - 0.5 ? 1 : 1 - entre(age, s.duree - 0.5, s.duree);
         if (s == Style.PAILLETTES) dissoudre(g); else if (s == Style.BALLON) envoler(g); else dessinerCorps(g, a);
         couleur(g, "#c8a878");

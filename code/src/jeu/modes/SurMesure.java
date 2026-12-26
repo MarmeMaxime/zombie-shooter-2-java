@@ -18,11 +18,12 @@ public final class SurMesure extends Scenario {
     public record Lieu(String id, String nom, String mission) { public boolean connu() { return mission.isEmpty() || Campagne.introVue(mission) || Campagne.passee(mission); } }
     public static final List<Lieu> LIEUX = List.of(new Lieu("desert", "Le désert", ""), new Lieu("ville", "La ville", ""), new Lieu("metro", "Le métro", ""),
         new Lieu("pont", "Le pont", "c3m1"), new Lieu("lotissement", "Le lotissement", "c3m3"), new Lieu("bouchon", "Le bouchon", "c3m4"), new Lieu("casse", "La casse", "c3m5"),
-        new Lieu("mine", "La mine", "c4m2"), new Lieu("prefecture", "La préfecture", "c4m3"), new Lieu("entrepot", "L'entrepôt", "c4m4"));
+        new Lieu("mine", "La mine", "c4m2"), new Lieu("prefecture", "La préfecture", "c4m3"), new Lieu("entrepot", "L'entrepôt", "c4m4"),
+        new Lieu("batiment", "Le bâtiment", "c5m3"), new Lieu("archives", "Les archives", "c5m4"));
     public static final String[] VITESSES = { "lente", "normale", "rapide", "folle" };
     private static final double[] FACTEURS = { 0.65, 1, 1.4, 1.9 };
     /** Ceux qu'on peut choisir : pas ceux que d'autres amènent (la Larve, le Chien, le Rampant…). */
-    public static final List<Espece> MONSTRES = Arrays.stream(Espece.values()).filter(e -> !Set.of(Espece.LARVE, Espece.RAMPANT, Espece.CHIEN, Espece.TOMBE).contains(e)).toList();
+    public static final List<Espece> MONSTRES = Arrays.stream(Espece.values()).filter(e -> !Set.of(Espece.LARVE, Espece.RAMPANT, Espece.CHIEN, Espece.TOMBE, Espece.ARCHIVISTE, Espece.COBAYE).contains(e)).toList();
     private static final int SPECIAUX_MAX = 5;
 
     /* ---------- Les réglages, gardés d'une fois sur l'autre ---------- */
@@ -39,7 +40,7 @@ public final class SurMesure extends Scenario {
         Sauvegarde.ecrire("surmesure.decor", LIEUX.get(i).id);
     }
     /** Seulement ceux déjà rencontrés : les autres restent une surprise. */
-    public static boolean connu(Espece e) { return e == Espece.NORMAL || Progres.liste("bestiaire").contains(e.id()); }
+    public static boolean connu(Espece e) { return e == Espece.NORMAL || e == Espece.GUETTEUR && e.connue() || Progres.liste("bestiaire").contains(e.id()); }
     /** On garde ceux qu'il a retirés : un monstre tout juste rencontré est donc présent d'office. */
     public static boolean pris(Espece e) { return connu(e) && !Progres.liste("surmesure.sans").contains(e.id()); }
     public static List<Espece> choisis() {

@@ -26,7 +26,9 @@ public final class Tirs {
         public double x, y, vx, vy, l, h, degats, portee = Double.POSITIVE_INFINITY, rotation;
         boolean feu;
         boolean charge;    // Le Prototype en pleine rafale : sa balle laisse une traînée bleue (rien que pour les yeux)
+        public boolean pouvoir;   // tirée pendant la Rafale
         public int rebonds;       // Ricochet : combien il en a déjà fait
+        public int numero() { return tir; }
         int tir;           // les plombs d'une même salve partagent ce numéro
     }
     private static final class Explosion { double x, y, age, duree = 0.4, rayon = RAYON; List<Paillette> paillettes = List.of(); }
@@ -78,12 +80,13 @@ public final class Tirs {
     Projectile creer(Joueur j, Sorte sorte, double vitesse, double angle, double l, double h, double degats) {
         Projectile t = new Projectile();
         t.sorte = sorte;
-        t.x = Joueur.X + Joueur.CANON_X; t.y = j.y + Joueur.CANON_Y;
-        t.vx = Math.cos(angle) * vitesse; t.vy = Math.sin(angle) * vitesse;
+        t.x = j.gauche ? j.x + Joueur.TAILLE - Joueur.CANON_X - l : j.x + Joueur.CANON_X; t.y = j.y + Joueur.CANON_Y;
+        t.vx = Math.cos(angle) * vitesse * (j.gauche ? -1 : 1); t.vy = Math.sin(angle) * vitesse;
         t.l = l; t.h = h;
         t.degats = degats + (Math.random() < j.critique ? 1 : 0) + (j.incendiaire ? 1 : 0);
         t.feu = j.incendiaire;
         t.charge = j.pouvoir.enRafale() && Prototype.porte(j);
+        t.pouvoir = j.pouvoir.enRafale();
         t.tir = compteur;
         projectiles.add(t);
         return t;
@@ -118,6 +121,7 @@ public final class Tirs {
             if (t.sorte == Sorte.GRENADE) exploser(t.x + 5, t.y + 5, t.degats, t.tir);
             return false;
         }
+        if (p.regle().barre(t, trajet, cible) || p.vannes != null && p.vannes.ouvrir(trajet, cible)) return false;
         if (cible != null) {
             switch (t.sorte) {
                 case GRENADE -> exploser(t.x + 5, t.y + 5, t.degats, t.tir);
@@ -147,7 +151,7 @@ public final class Tirs {
         Son.effet("clang", 1.6);
     }
 
-    void exploser(double x, double y, double degats, int tir) { exploser(x, y, degats, tir, false); }
+    public void exploser(double x, double y, double degats, int tir) { exploser(x, y, degats, tir, false); }
     /** duCiel : une bombe qui tombe, aucun mur ne protège d'elle. */
     void exploser(double x, double y, double degats, int tir, boolean duCiel) {
         double rayon = RAYON * p.regle().souffle();
@@ -204,6 +208,8 @@ public final class Tirs {
     public void dessiner(Graphics2D g) {
         AffineTransform avant = g.getTransform();
         for (Projectile t : projectiles) {
+            g.setTransform(avant);
+            if (t.vx < 0) { g.translate(2 * t.x + t.l, 0); g.scale(-1, 1); }
             if (t.feu) {
                 alpha(g, 0.55); rect(g, t.x - 10, t.y - 2, t.l + 10, t.h + 4, "#ff7a1a");
                 alpha(g, 0.8); rect(g, t.x - 4, t.y, t.l + 4, t.h, "#ffd23c");
@@ -231,6 +237,7 @@ public final class Tirs {
                 }
             }
         }
+        g.setTransform(avant);
         for (Arc a : arcs) dessinerArc(g, a);
         for (Explosion e : explosions) {
             if (!e.paillettes.isEmpty()) { dessinerPaillettes(g, e); continue; }

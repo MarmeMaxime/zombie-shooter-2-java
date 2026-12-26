@@ -11,6 +11,7 @@ import jeu.base.Monde;
 import jeu.base.Son;
 import jeu.campagne.Mission;
 import jeu.campagne.regles.Regle;
+import jeu.campagne.regles.Vannes;
 import jeu.commandes.Manette;
 import jeu.modes.Bizarrerie;
 import jeu.monstres.Boss;
@@ -42,6 +43,8 @@ public final class Partie {
     public final Danseur.Piste piste = new Danseur.Piste(this);
     public final Triche.Pluie pluie = new Triche.Pluie(this);
     public final Nuit nuit = new Nuit(this);
+    public Vannes vannes;                               // de l'eau contre le Patient zéro, dans le désert (null sinon)
+    public final Tempete tempete = new Tempete(this);
     public final Vagues vagues;                          // null en Classique
     public final Surprises surprises;                    // le train fantôme et le reste (null là où il n'y en a pas)
     private final Set<Bizarrerie> bizarreries;    // celles de la partie sur mesure
@@ -162,10 +165,14 @@ public final class Partie {
         else majMonstres(dt);
         relever();
         nuit.maj(dt);
+        tempete.maj(dt);
         piste.maj(dt);
         if (!fige) pluie.maj(dt);
         suivi.maj(dt);
     }
+
+    /** On quitte la partie, ou elle est finie. */
+    public void arreter() { if (scenario != null) scenario.arreter(); tempete.arreter(); }
 
     /** Un point de la courbe ; trop longue, elle en garde un sur deux et ralentit. */
     private void relever() {
@@ -190,10 +197,12 @@ public final class Partie {
             if (!z.vu) { z.vu = true; suivi.rencontre(z.espece); }
             if (a(Bizarrerie.LEVURE) && !z.espece.estBoss()) { z.levain += dt; z.tailler(facteur(z)); }
             if (!z.avancer(dt)) { monstres.remove(z); continue; }
-            if (z.acclame > 0) { z.acclame -= dt; z.x -= z.vitesseActuelle * 0.5 * Monde.echelleX * dt; }
+            if (z.traque > 0) z.traquer(dt);
+            if (z.acclame > 0) { z.acclame -= dt; z.x -= z.vitesseActuelle * 0.5 * Monde.echelleX * dt * (z.versDroite ? -1 : 1); }
             Joueur attrape = attrape(z);
-            if (attrape != null || z.x + z.taille < 0) {
+            if (attrape != null || z.x + z.taille < 0 && !z.versDroite) {
                 monstres.remove(z);
+                if (attrape == null && regle().sansLigne()) continue;   // (rien à défendre derrière)
                 if (scenario != null && scenario.arrive(z)) { if (z == boss) { finBoss(); secouer(3); } else if (z instanceof Chanteuse) z.meurt(); continue; }
                 if (z != boss) { if (z instanceof Chanteuse) z.meurt(); perdreVie(attrape, z.espece, false); continue; }
                 finBoss();
@@ -202,6 +211,7 @@ public final class Partie {
             }
         }
         regle().apres(dt);
+        if (vannes != null) { vannes.maj(dt); vannes.arroser(dt); }
         effets.maj(dt);
         fumee.maj(dt);
         majCorps(dt);
@@ -234,7 +244,7 @@ public final class Partie {
         int speciaux = 0;
         for (Monstre z : monstres) if (z.espece.intervalleH > 0) speciaux++;
         for (Espece e : Espece.values()) {
-            if (e != Espece.NORMAL && intervalle(e) <= 0 || temps < (hardcore ? e.premiereH : e.premiereN)) continue;
+            if (e != Espece.NORMAL && intervalle(e) <= 0 || !e.connue() || temps < (hardcore ? e.premiereH : e.premiereN)) continue;
             double chrono = chronos.merge(e, dt, Double::sum);
             if (chrono < intervalle(e)) continue;
             boolean special = e != Espece.NORMAL;
@@ -269,9 +279,17 @@ public final class Partie {
         grains.clear();
     }
 
-    void faireVenirBoss() { faireVenirBoss(Espece.BOSS[bossApparus++ % Espece.BOSS.length]); }
+    /** Chacun son tour. En Vagues, celui du décor. Le Patient zéro ferme la marche, une fois croisé dans la campagne. */
+    void faireVenirBoss() {
+        int rang = bossApparus++;
+        if (vagues != null) { faireVenirBoss(vagues.bossDuLieu()); return; }
+        int tour = Espece.BOSS.length + (decor().equals("desert") && Espece.PATIENT.connue() ? 1 : 0);
+        faireVenirBoss(rang % tour < Espece.BOSS.length ? Espece.BOSS[rang % tour] : Espece.PATIENT);
+    }
     public void faireVenirBoss(Espece e) {
+        vannes = e == Espece.PATIENT && !enMission() && decor().equals("desert") ? new Vannes(this) : null;
         boss = (Boss) ajouter(e);
+        if (vannes != null) { boss.pv = boss.pvMax = Monde.borner(23 + 3 * bossApparus, 38, 60); bandeau("TIRE DANS LES VANNES !"); }
         depuisBoss = 0;
         for (Joueur j : joueurs) j.surBoss = 0;
         if (scenario != null) boss.pv = boss.pvMax *= scenario.renfort();
@@ -280,6 +298,7 @@ public final class Partie {
     }
     void finBoss() {
         boss = null;
+        vannes = null;
         attaques.clear();   // ce qu'il avait encore en l'air retombe sans effet
         prochainBoss = temps + 180;
     }
@@ -293,7 +312,7 @@ public final class Partie {
         Joueur auteur = tirs.auteur(tir).joueur();
         if (z == boss) auteur.surBoss += Math.min(degats, z.pv);
         z.pv -= degats;
-        if (z.pv > 0) { z.blesse(); return; }
+        if (z.pv > 0) { z.blesse(); regle().blesse(z); return; }
         monstres.remove(z);
         if (!z.pasDeCadavre()) cadavres.add(new Cadavre(this, z));
         z.meurt();
@@ -374,6 +393,7 @@ public final class Partie {
         if (Triche.decor != null || scenario == null || !scenario.fond(g))
             dessinerDecor(g, decor());
         if (regle().toutSeule()) { scenario.dessinerDessus(g); return; }
+        if (vannes != null) vannes.dessinerSol(g); else if (!enMission() && decor().equals("desert")) Vannes.dessinerBornes(g);
         if (enMission()) scenario.dessinerSol(g);
         for (Cadavre c : cadavres) c.dessiner(g);
         if (scenario != null && !enMission()) scenario.dessinerSol(g);
@@ -398,6 +418,8 @@ public final class Partie {
         for (Joueur j : joueurs) j.pouvoir.dessiner(g);
         dessiner(g, devant);
         if (surprises != null) surprises.dessinerBrouillard(g);
+        if (vannes != null) vannes.dessinerDessus(g);
+        tempete.dessiner(g);
         nuit.dessiner(g);
         for (Joueur j : joueurs) j.pouvoir.dessinerEtoiles(g);
         if (surprises != null) surprises.dessinerAlerte(g);
@@ -416,6 +438,7 @@ public final class Partie {
         if (z == boss || z.sousTerre()) return;
         if (z.pv < z.pvMax) { rect(g, z.x + 8, z.y - 6, z.taille - 16, 4, "#440000"); rect(g, z.x + 8, z.y - 6, (z.taille - 16) * z.pv / z.pvMax, 4, "#ff3333"); }
         if (z.acclame > 0) confettis(g, z);
+        if (z.traque > Monstre.TRAQUE - 0.8) texte(g, "!", z.cx(), z.y - 6, police(20, true, 0), "#ffe14d", 0, "#000000");
     }
     private static void confettis(Graphics2D g, Monstre z) {
         String[] couleurs = { "#ffe060", "#e84a7a", "#5ac8e0", "#f4f0e0" };

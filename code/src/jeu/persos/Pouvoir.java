@@ -142,7 +142,7 @@ public final class Pouvoir {
 
     public void dessiner(Graphics2D g) {
         if (rafale > 0 && !p.fumee.cache(j.cx(), j.cy())) {
-            if (Prototype.porte(j)) Prototype.aura(g, Joueur.X + 18, j.cy(), 3 - rafale, p.horloge);
+            if (Prototype.porte(j)) Prototype.aura(g, j.x + 18, j.cy(), 3 - rafale, p.horloge);
             else {
                 alpha(g, 0.25 + 0.15 * Math.sin(p.horloge * 20));
                 couleur(g, "#ffd23c");

@@ -9,6 +9,7 @@ import jeu.commandes.Commande;
 import jeu.monstres.Monstre;
 import jeu.partie.Partie;
 import jeu.persos.Joueur;
+import jeu.persos.Tirs;
 
 /** Ce qu'une mission a de particulier : un camion à escorter, un orage, des tapis roulants… Chaque règle ne change que ce qui la concerne ;
  *  sans rien changer, c'est la mission de base : repousser des zombies, ou une horde puis un boss. */
@@ -21,7 +22,7 @@ public class Regle {
     Donnees d;               // les réglages de la règle dans la mission
 
     public static Regle pour(Donnees mission) {
-        String[] noms = { "camion", "chantier", "brutus", "boxe", "charges", "orage", "murets", "voitures", "centrale", "monteCharge", "disjoncteurs", "tapis", "gala" };
+        String[] noms = { "camion", "chantier", "brutus", "boxe", "charges", "orage", "murets", "voitures", "centrale", "monteCharge", "disjoncteurs", "tapis", "gala", "desert", "refugies", "encerclement", "archives", "labo" };
         for (String n : noms) if (mission.a(n)) {
             Regle r = switch (n) {
                 case "camion" -> new Camion();
@@ -36,6 +37,11 @@ public class Regle {
                 case "monteCharge" -> new MonteCharge();
                 case "disjoncteurs" -> new Disjoncteurs();
                 case "tapis" -> new Tapis();
+                case "desert" -> new Desert();
+                case "refugies" -> new Refugies();
+                case "encerclement" -> new Encerclement();
+                case "archives" -> new Archives();
+                case "labo" -> new Labo();
                 default -> new Gala();
             };
             r.d = mission.de(n);
@@ -96,6 +102,18 @@ public class Regle {
     /* ---------- Les tirs ---------- */
     /** Rend true si ce tir est arrêté là. */
     public boolean arrete(Boite trajet) { return false; }
+    /** Le joueur vient de tirer. */
+    public void tir(Joueur j) { }
+    /** Rend true si ce tir s'arrête avant le monstre qu'il allait toucher (cible : null s'il n'y en a pas). */
+    public boolean barre(Tirs.Projectile t, Boite trajet, Monstre cible) { return false; }
+    /** Un monstre qui passe derrière le joueur ne coûte rien. */
+    public boolean sansLigne() { return false; }
+    /** Ce monstre a survécu à un coup. */
+    public void blesse(Monstre z) { }
+    /** Un Guetteur a hurlé ; rend true si la règle s'occupe de la suite. */
+    public boolean cri(Monstre z) { return false; }
+    /** Quelque chose cache le joueur à ce monstre. */
+    public boolean cache(Monstre z, Joueur j) { return false; }
     /** x de ce qui fait exploser une grenade sur ce trajet (NaN : rien). */
     public double obstacle(Boite trajet) { return Double.NaN; }
     /** Le souffle des explosions : 1 par temps sec. */
@@ -116,6 +134,8 @@ public class Regle {
     public double elan() { return 0; }
     public boolean pouvoirPermis() { return true; }
 
+    /** En Bébé, la règle dirige elle-même le Sergent. */
+    public boolean pilote(Joueur j, double dt) { return false; }
     /** Où la mission veut le perso, pour la console (NaN : n'importe où). */
     public double cible() { return Double.NaN; }
 

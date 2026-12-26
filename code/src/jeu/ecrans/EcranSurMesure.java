@@ -15,7 +15,7 @@ import jeu.progression.Sauvegarde;
 
 /** Les réglages de la partie sur mesure : le lieu, le moment, la vitesse, et qui vient. */
 public final class EcranSurMesure extends Menu {
-    private static final double CASE = 79, ECART = 4.9;
+    private static final double CASE = 70, ECART = 5.5;
     public EcranSurMesure(Fenetre f) { super(f); }
     @Override public void retour() { f.montrer(new ChoixMode(f)); }
 
@@ -31,7 +31,7 @@ public final class EcranSurMesure extends Menu {
 
         ui.bloc(x, y + 146, Ui.LARGE, 150, Ui.BORD);
         ui.gauche("Qui vient ? Clique pour inviter ou renvoyer un monstre.", x + 10, y + 165, 12.5, true, Ui.OR);
-        for (int i = 0; i < SurMesure.MONSTRES.size(); i++) monstre(ui, SurMesure.MONSTRES.get(i), x + 9 + i % 9 * (CASE + ECART), y + 174 + i / 9 * 60);
+        for (int i = 0; i < SurMesure.MONSTRES.size(); i++) monstre(ui, SurMesure.MONSTRES.get(i), x + 9 + i % 10 * (CASE + ECART), y + 174 + i / 10 * 60);
         ui.parDefaut();
         ui.bouton("JOUER", x, y + 304, 230, 44, 20, Ui.Style.PLEIN, () -> f.montrer(new EcranJeu(f, new SurMesure(f.perso, f.hardcore, Vertige.sousCafe()))));
         int regles = Bizarrerie.actives().size();

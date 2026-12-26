@@ -4,6 +4,7 @@ import java.util.*;
 import jeu.base.Boite;
 import jeu.base.Monde;
 import jeu.campagne.regles.Boxe;
+import jeu.campagne.regles.Desert;
 import jeu.campagne.regles.MonteCharge;
 import jeu.commandes.Commande;
 import jeu.monstres.Boss;
@@ -28,6 +29,7 @@ public final class Pilote {
     private double depuisCommande = 99;
     private int reproches;
     private boolean appui;
+    private double arret;           // depuis quand il n'avance plus
 
     /** Ce qu'il pense de ce monstre, pour les essais. */
     public String avis(Monstre z) { return (int) j.y + ">" + (int) vise + (condamne(z) ? "C" : "") + (engage == z ? "E" : "") + (visible(z) ? "" : "i") + (j.recharge > 0 ? "r" : "") + String.format("/%.0f,%.0f/%.1f", z.x, z.y, echeance(z)); }
@@ -42,17 +44,21 @@ public final class Pilote {
 
     void maj(double dt) {
         depuisCommande += dt;
-        j.haut = j.bas = j.tir = j.tirManette = j.avancer = false;
+        j.haut = j.bas = j.tir = j.tirManette = j.avancer = j.reculer = false;
         j.axe = 0;
         if (m.termine()) return;
         if (m.regle instanceof Boxe b) { boxer(b); return; }
+        if (m.regle.pilote(j, dt)) return;
         observer(dt);
-        double but = m.regle.finale() ? repos() : decider();
+        arret = j.avance && arret < 5 ? 0 : arret + dt;
+        boolean passe = m.regle instanceof Desert && arret > 5;   // il a assez attendu
+        if (arret > 7.5) arret = 0;
+        double but = m.regle.finale() ? repos() : passe ? Double.isNaN(m.regle.cible()) ? j.y : m.regle.cible() : decider();
         vise = esquiver(Monde.borner(but, Monde.Y_MIN, Monde.Y_MAX));
         aller(vise, dt);
         j.tirManette = !m.regle.finale() && bonneLigne();
         if (j.tirManette && engage != null && echeance(engage) < 2) j.recharge = Math.min(j.recharge, 0.02);   // quand ça presse, il tire plus vite
-        j.avancer = p.monstres.stream().noneMatch(z -> !condamne(z) && z.x < Monde.largeur * 0.42);
+        j.avancer = passe || p.monstres.stream().noneMatch(z -> !condamne(z) && z.x < Monde.largeur * 0.42 && !hors(z));
         if (p.pouvoir.pret() && !m.regle.finale() && pouvoirUtile()) p.pouvoir.activer();
     }
 
@@ -101,15 +107,18 @@ public final class Pilote {
         if (z.espece == Espece.JOGGEUR) v = Math.max(v, 200 * Monde.echelleX);
         return (z.x - m.regle.limite(z)) / v;
     }
+    /** Dans le désert, ceux que cache un rocher ou qui errent encore au loin ne gênent personne. */
+    private boolean hors(Monstre z) { return m.regle instanceof Desert && (z.x > Monde.largeur * 0.6 || z.x < j.x + 40 || m.regle.epargne(viser(z), z.x)); }
     private record Cible(Monstre z, double y, double limite, double arrive, double vol) { }
     /** Où aller : vers ce que demande la mission ou vers le boss s'il en a le temps, sinon vers le zombie le plus pressant. */
     private double decider() {
         List<Cible> l = new ArrayList<>();
-        for (Monstre z : p.monstres) if (z != p.boss && visible(z) && !condamne(z)) l.add(new Cible(z, viser(z), echeance(z), Math.max(0, z.x - BOUCHE - portee() * 0.95) / Math.max(20, z.vitesse * Monde.echelleX), Math.min(portee() / (balle() * Monde.echelleX), vol(z))));
+        for (Monstre z : p.monstres) if (z != p.boss && visible(z) && !condamne(z) && !hors(z)) l.add(new Cible(z, viser(z), echeance(z), Math.max(0, z.x - BOUCHE - portee() * 0.95) / Math.max(20, z.vitesse * Monde.echelleX), Math.min(portee() / (balle() * Monde.echelleX), vol(z))));
         l.sort(Comparator.comparingDouble(Cible::limite));
         if (l.size() > 5) l = l.subList(0, 5);
         double devoir = m.regle.cible(), boss = p.boss != null && visible(p.boss) ? viser(p.boss) : Double.NaN;
         if (engage != null && l.stream().noneMatch(c -> c.z == engage)) engage = null;
+        if (m.regle instanceof Desert && !Double.isNaN(devoir) && (l.isEmpty() || l.get(0).limite > 1.2)) return devoir;   // un rocher barre la route
         if (engage == null && !Double.isNaN(devoir) && detour(devoir, 0.15, l)) return devoir;
         if (engage == null && !Double.isNaN(boss) && detour(boss, 1.5, l)) return boss;
         if (l.isEmpty()) return !Double.isNaN(devoir) ? devoir : !Double.isNaN(boss) ? boss : repos();

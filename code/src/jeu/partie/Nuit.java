@@ -23,12 +23,16 @@ public final class Nuit {
 
     Nuit(Partie p) { this.p = p; }
 
+    /** Il fait vraiment noir. */
+    public boolean noire() { return niveau > 0.5; }
+    /** Elle est là, ou elle vient. */
+    boolean tombee() { return cible || niveau > 0; }
     double bonus() { return niveau >= 0.5 && !p.enMission() ? 1.5 : 1; }
 
     void maj(double dt) {
         if (p.enMission()) { niveau = p.scenario.nuit(); return; }
         if (p.vagues == null && (p.scenario == null || p.scenario.collectif())) {   // Classique et relais : elle vient et repart toute seule, jamais pendant un boss
-            if (!cible) { if ((prochaine -= dt) <= 0 && p.boss == null && p.ageBandeau > 2.5) { restant = 40; p.bandeau("LA NUIT TOMBE"); changer(true); } }
+            if (!cible) { if ((prochaine -= dt) <= 0 && p.boss == null && !p.tempete.active() && p.ageBandeau > 2.5) { restant = 40; p.bandeau("LA NUIT TOMBE"); changer(true); } }
             else if ((restant -= dt) <= 0 || p.boss != null) { prochaine = Monde.hasard(150, 240); p.bandeau("LE JOUR SE LÈVE"); changer(false); }
         }
         niveau = Monde.borner(niveau + (cible ? dt : -dt) / 3, 0, 1);
@@ -56,13 +60,13 @@ public final class Nuit {
         g.fillRect(0, 0, l, h);
         g.setComposite(AlphaComposite.DstOut);
         for (Joueur j : p.joueurs) {   // chacun a sa lampe
-            double x = Joueur.X + Joueur.CANON_X, y = j.y + Joueur.CANON_Y, portee = Monde.largeur * 0.62, ouverture = Math.tan(0.34) * portee;
+            double sens = j.gauche ? -1 : 1, x = j.cx() + sens * (Joueur.CANON_X - Joueur.TAILLE / 2), y = j.y + Joueur.CANON_Y, portee = Monde.largeur * 0.62, ouverture = Math.tan(0.34) * portee;
             Path2D cone = new Path2D.Double();
-            cone.moveTo(x, y); cone.lineTo(x + portee, y - ouverture); cone.lineTo(x + portee, y + ouverture); cone.closePath();
+            cone.moveTo(x, y); cone.lineTo(x + sens * portee, y - ouverture); cone.lineTo(x + sens * portee, y + ouverture); cone.closePath();
             g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85));
             g.fill(cone);
             eclairer(g, j.cx(), j.y + 34, 70, 0.85);
-            if (j.animTir > 0) eclairer(g, x + 30, y, 260, Confort.doux(0.55));
+            if (j.animTir > 0) eclairer(g, x + sens * 30, y, 260, Confort.doux(0.55));
         }
         double[][] lumieres = p.enMission() ? p.scenario.neons() : neons ? NEONS_METRO : null;   // part de la largeur, y, et parfois rayon et force
         if (lumieres != null) for (int i = 0; i < lumieres.length; i++) {

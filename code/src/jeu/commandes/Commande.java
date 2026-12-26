@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Ce que le joueur peut faire, et les touches qui le font (réglables dans les options). */
 public enum Commande implements Reglable {
-    HAUT("Monter", VK_UP, VK_Z, VK_W), BAS("Descendre", VK_DOWN, VK_S), AVANCER("Avancer", VK_RIGHT, VK_D), TIR("Tirer", VK_SPACE, Reglable.CLIC_GAUCHE),
+    HAUT("Monter", VK_UP, VK_Z, VK_W), BAS("Descendre", VK_DOWN, VK_S), AVANCER("Avancer", VK_RIGHT, VK_D), GAUCHE("Vers la gauche", VK_LEFT, VK_Q), TIR("Tirer", VK_SPACE, Reglable.CLIC_GAUCHE),
     POUVOIR("Pouvoir spécial", VK_E, VK_SHIFT, Reglable.CLIC_DROIT), VIE("Acheter une vie", VK_V, Reglable.CLIC_MOLETTE), PAUSE("Pause", VK_ESCAPE, VK_P);
 
     private final String nom;

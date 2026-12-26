@@ -1,4 +1,14 @@
 [
+  { "version": "1.2", "textes": [
+    "Chapitre 5 de la campagne : cinq nouvelles missions, de nouveaux monstres et un nouveau boss.",
+    "Une fois croisés dans la campagne, les nouveaux monstres viennent aussi dans les autres modes. En Classique, méfie-toi de l'orage.",
+    "En Vagues, chaque boss a maintenant son décor.",
+    "Mission « Bouchon » : les voitures se rechargent au lieu de ne servir qu'une fois.",
+    "Cinq nouveaux succès et quatre fiches au bestiaire.",
+    "Des statistiques complètes, un bilan à la fin des parties et un mode photo.",
+    "En Vagues, tu peux reprendre une partie laissée en route. À deux, chacun peut avoir sa manette.",
+    "Au marché noir, un grain de café ne coûte plus que 500 crânes."
+  ] },
   { "version": "1.1.7", "textes": [
     "Tous les écrans du jeu sont refaits : modes, personnages, vestiaire, succès, défis, bestiaire, boutique, boxe, options, fins de partie. Même barre en haut partout, plus grand, plus d'images, et ce qui est choisi est en jaune. Derrière, chaque écran a sa pièce du camp.",
     "Nouvelle difficulté 🍼 Bébé, pour la campagne : tu ne joues pas, c'est le Sergent qui s'en charge, et il raconte tout à sa façon. Ça ouvre la suite de l'histoire, mais sans succès ni crânes.",

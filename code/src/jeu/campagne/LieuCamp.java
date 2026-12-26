@@ -46,6 +46,8 @@ final class LieuCamp {
         if (!q.vide()) lassie(g, q, t, s);
         q = d.de("albert");
         if (!q.vide()) Decors.poser(g, Images.une("campagne/albert/" + (s.bouche(Orateur.ALBERT) ? "parle" : "repos")), q.nombre("x"), q.nombre("y") + Math.round((Math.sin(t * 1.1 + 2) + 1) / 2));
+        q = d.de("refugie");
+        if (!q.vide()) image(g, Images.une("campagne/refugies/a1"), q.nombre("x"), q.nombre("y") - s.saute(Orateur.REFUGIE), 65, 65);
         q = d.de("lanterne");
         if (!q.vide()) {
             motif(g, q.nombre("x"), q.nombre("y"), "0,-6,1,3,2a2a2a -2,-3,5,1,2a2a2a -2,2,5,1,2a2a2a");

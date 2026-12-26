@@ -125,7 +125,7 @@ public final class EcranJeu implements Ecran {
     private void bilan() { p.enCours = false; if (f.ecran() != this) f.montrer(this); finir(); }
     private void finir() {
         if (etat == Etat.FIN) return;
-        if (scenario != null) scenario.arreter();
+        p.arreter();
         if (scenario instanceof Championnat c && c.defi()) { Progres.verifierSucces(); Sauvegarde.sauver(); f.montrer(new EcranJeu(f, new CombatSergent(c.coins.get(0), true))); return; }
         enregistrer();
         if (mission != null && mission.victoire && !regarde()) {
@@ -149,8 +149,8 @@ public final class EcranJeu implements Ecran {
 
     private void pause() { if (etat == Etat.JEU || etat == Etat.DECOMPTE) { changer(Etat.PAUSE); Son.pause(true); } }
     private void reprendre() { if (dialogue.ouvert()) { repartir(); return; } changer(Etat.DECOMPTE); decompte = 1.5; Son.effet("ton440"); }
-    private void rejouer() { if (scenario != null) scenario.arreter(); Son.ambiance(""); if (scenario != null) f.montrer(new EcranJeu(f, scenario.nouveau())); else if (reprise) f.montrer(new EcranJeu(f, new Partie(p.joueur.perso, p.hardcore, true, p.cafe))); else f.jouer(modeVagues); }
-    private void quitter() { if (etat != Etat.FIN) enregistrer(); if (scenario != null) scenario.arreter(); f.montrer(new MenuPrincipal(f)); }
+    private void rejouer() { p.arreter(); Son.ambiance(""); if (scenario != null) f.montrer(new EcranJeu(f, scenario.nouveau())); else if (reprise) f.montrer(new EcranJeu(f, new Partie(p.joueur.perso, p.hardcore, true, p.cafe))); else f.jouer(modeVagues); }
+    private void quitter() { if (etat != Etat.FIN) enregistrer(); p.arreter(); f.montrer(new MenuPrincipal(f)); }
     /** Une mission déjà gagnée garde son bilan, même si on n'écoute pas la fin. */
     private void abandonner() { if (mission != null && mission.termine()) { dialogue.fermer(); Son.pause(false); bilan(); } else quitter(); }
     /** Rien à perdre : un seul clic suffit. */
@@ -264,6 +264,7 @@ public final class EcranJeu implements Ecran {
             case POUVOIR -> { if (appui) p.pouvoir.activer(); }
             case VIE -> { if (appui) acheterVie(); }
             case AVANCER -> p.joueur.avancer = appui;
+            case GAUCHE -> p.joueur.reculer = appui;
             case PAUSE -> { }
         }
         return true;
@@ -272,18 +273,18 @@ public final class EcranJeu implements Ecran {
     public void repeter(int code) {
         if (etat != Etat.JEU || dialogue.ouvert() || duo != null) return;
         Commande c = Commande.de(code);
-        if (c == Commande.HAUT || c == Commande.BAS || c == Commande.AVANCER) touche(code, true);
+        if (c == Commande.HAUT || c == Commande.BAS || c == Commande.AVANCER || c == Commande.GAUCHE) touche(code, true);
     }
     /** On ferme la fenêtre en pleine partie : ses records sont gardés, comme en l'abandonnant. */
     public void fermer() { if (etat != Etat.FIN) enregistrer(); Sauvegarde.sauver(); }
     private void acheterVie() { if (!modeVagues && p.acheterVie()) Son.effet("pouvoirPret"); }
 
     /** La manette : ce qui est tenu… */
-    public void commander(double axe, boolean tir, boolean avancer) {
+    public void commander(double axe, boolean tir, boolean avancer, boolean reculer) {
         if (etat != Etat.JEU || !aLaManette()) return;
         if (regarde()) { if (axe != 0 || tir || avancer) mission.agacer(); return; }
         Joueur j = manetteDe();
-        j.axe = axe; j.tirManette = tir; j.avancerManette = avancer;
+        j.axe = axe; j.tirManette = tir; j.avancerManette = avancer; j.reculerManette = reculer;
     }
     private Joueur manetteDe() { return deuxJoueurs() ? p.joueurs.get(Manette.auteur()) : p.joueur; }
     /** … et ce qui vient d'être pressé. */

@@ -15,6 +15,10 @@
   {
    "numero": 4,
    "titre": "La Survoltée"
+  },
+  {
+   "numero": 5,
+   "titre": "La Rage"
   }
  ],
  "missions": [
@@ -1026,11 +1030,13 @@
     ],
     "normal": {
      "duree": 6,
+     "recharge": 50,
      "glisse": 55,
      "traine": 0.7
     },
     "hardcore": {
      "duree": 4.5,
+     "recharge": 45,
      "glisse": 45,
      "traine": 0.5
     },
@@ -1069,7 +1075,7 @@
    "debut": [
     {
      "qui": "mira",
-     "texte": "Une grenade sur une voiture : l'alarme les attire, ils se serrent autour… et un seul boum pour tous. Chaque voiture ne sonne qu'une fois.",
+     "texte": "Une grenade sur une voiture : l'alarme les attire, ils se serrent autour… et un seul boum pour tous. Ensuite, la voiture se recharge.",
      "bouton": "Compris !"
     }
    ],
@@ -2868,6 +2874,408 @@
     "echec": "Le Candidat a fini son discours. La salle est debout, et elle est dehors."
    },
    "neons": false
+  },
+  {
+   "id": "c5m1",
+   "chapitre": 5,
+   "numero": 1,
+   "titre": "Les Réfugiés",
+   "perso": "soldat",
+   "objectif": {
+    "normal": 50,
+    "hardcore": 65
+   },
+   "refugies": {
+    "erreurs": {
+     "normal": 5,
+     "hardcore": 4
+    },
+    "civils": {
+     "normal": 2.8,
+     "hardcore": 2.3
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 2.05,
+     "min": 1.4,
+     "acceleration": 0.004,
+     "groupe": 0.08,
+     "tank": 0.06,
+     "joggeur": 0.05,
+     "infirmier": 0.04
+    },
+    "hardcore": {
+     "depart": 1.75,
+     "min": 1.15,
+     "acceleration": 0.005,
+     "groupe": 0.12,
+     "tank": 0.07,
+     "joggeur": 0.06,
+     "infirmier": 0.05
+    }
+   },
+   "debut": [
+    {
+     "qui": "sergent",
+     "texte": "Regarde avant de tirer. Ils ont des enfants avec eux.",
+     "bouton": "En avant !"
+    }
+   ],
+   "debriefQui": "sergent",
+   "debrief": {
+    "normal": "Ils sont au chaud. La grand-mère a goûté mon café. Elle a demandé si c'était une arme.",
+    "hardcore": "Ils couraient au milieu d'une horde enragée, et tu as trié ça à la volée. La grand-mère veut t'adopter. Moi, je lui ai dit que tu mangeais peu."
+   },
+   "civils": "C'étaient des gens, Soldat. … On recommence. Et cette fois, tu regardes.",
+   "echec": "Ils sont entrés avec les réfugiés. On n'a même pas eu le temps de compter les tasses.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Le camp a gagné des voisins. Et deux chèvres.",
+    "echec": "Personne n'est arrivé jusqu'au café."
+   },
+   "neons": false
+  },
+  {
+   "id": "c5m2",
+   "chapitre": 5,
+   "numero": 2,
+   "titre": "Le Désert",
+   "perso": "soldat",
+   "desert": {
+    "distance": 5200,
+    "vitesse": 78,
+    "graine": 7,
+    "tanks": 0.12,
+    "zombies": {
+     "normal": 46,
+     "hardcore": 60
+    },
+    "glisse": {
+     "normal": 30,
+     "hardcore": 42
+    },
+    "guetteurs": {
+     "normal": [
+      [
+       1250,
+       70
+      ],
+      [
+       2100,
+       250
+      ],
+      [
+       2950,
+       130
+      ],
+      [
+       3600,
+       300
+      ],
+      [
+       4300,
+       60
+      ],
+      [
+       4700,
+       230
+      ]
+     ],
+     "hardcore": [
+      [
+       1100,
+       70
+      ],
+      [
+       1800,
+       250
+      ],
+      [
+       2450,
+       130
+      ],
+      [
+       3050,
+       300
+      ],
+      [
+       3650,
+       60
+      ],
+      [
+       4150,
+       230
+      ],
+      [
+       4750,
+       120
+      ]
+     ]
+    }
+   },
+   "debut": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Moins tu tires, mieux tu te portes. Et reste loin des bidons.",
+     "bouton": "En avant !"
+    }
+   ],
+   "debriefQui": "sergentRadio",
+   "debrief": {
+    "normal": "Un bâtiment qui n'est sur aucune carte, avec la lumière allumée. J'ai horreur de ça.",
+    "hardcore": "Tout un désert d'enragés, et tu l'as traversé. Je t'ai connu moins discret, mais jamais plus vivant."
+   },
+   "echec": "Je t'ai entendu d'ici. Eux aussi.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Au bout du sable, une porte. Elle est ouverte.",
+    "echec": "Le désert est redevenu silencieux."
+   },
+   "neons": false
+  },
+  {
+   "id": "c5m3",
+   "chapitre": 5,
+   "numero": 3,
+   "titre": "L'Encerclement",
+   "perso": "soldat",
+   "decor": "batiment",
+   "objectif": {
+    "normal": 60,
+    "hardcore": 80
+   },
+   "encerclement": {
+    "allure": 0.64,
+    "glisse": {
+     "normal": 26,
+     "hardcore": 34
+    },
+    "moments": [
+     {
+      "cote": "droite",
+      "jusqua": 0.15
+     },
+     {
+      "cote": "gauche",
+      "jusqua": 0.32
+     },
+     {
+      "cote": "droite",
+      "jusqua": 0.45
+     },
+     {
+      "cote": "gauche",
+      "jusqua": 0.58
+     },
+     {
+      "cote": "deux",
+      "jusqua": 1
+     }
+    ]
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.32,
+     "min": 0.85,
+     "acceleration": 0.006,
+     "groupe": 0.12,
+     "tank": 0.09,
+     "emeutier": 0.06
+    },
+    "hardcore": {
+     "depart": 1.22,
+     "min": 0.76,
+     "acceleration": 0.007,
+     "groupe": 0.14,
+     "tank": 0.11,
+     "emeutier": 0.08
+    }
+   },
+   "debut": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Au moins, tu ne peux pas te tromper de côté.",
+     "bouton": "En avant !"
+    }
+   ],
+   "debriefQui": "sergentRadio",
+   "debrief": {
+    "normal": "Plus un bruit. La porte est ouverte. Elle l'était déjà, et ça ne me plaît pas.",
+    "hardcore": "Des deux côtés, et enragés. J'ai arrêté de compter. Eux aussi, remarque."
+   },
+   "echec": "Il fallait regarder derrière. L'autre derrière.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Il ne reste que le vent, et une porte entrouverte.",
+    "echec": "Ils se sont refermés comme une porte."
+   },
+   "neons": false
+  },
+  {
+   "id": "c5m4",
+   "chapitre": 5,
+   "numero": 4,
+   "titre": "Les Archives",
+   "perso": "soldat",
+   "decor": "archives",
+   "objectif": {
+    "normal": 50,
+    "hardcore": 65
+   },
+   "archives": {
+    "allume": {
+     "normal": [
+      6,
+      8.5
+     ],
+     "hardcore": [
+      5,
+      7
+     ]
+    },
+    "noir": {
+     "normal": [
+      6,
+      8.5
+     ],
+     "hardcore": [
+      7.5,
+      10
+     ]
+    },
+    "dossier": 0.6,
+    "trouve": [
+     {
+      "qui": "sergentRadio",
+      "texte": "Attends. Cette chemise-là. « Forces spéciales », et tout le reste au marqueur noir. … C'est toi. Qu'est-ce que tu fais dans leurs archives ?"
+     }
+    ]
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.8,
+     "min": 1.25,
+     "acceleration": 0.004,
+     "groupe": 0.1,
+     "archiviste": 0.34,
+     "cobaye": 0.07,
+     "tank": 0.04
+    },
+    "hardcore": {
+     "depart": 1.7,
+     "min": 1.15,
+     "acceleration": 0.005,
+     "groupe": 0.12,
+     "archiviste": 0.36,
+     "cobaye": 0.1,
+     "tank": 0.05
+    }
+   },
+   "debut": [
+    {
+     "qui": "sergentRadio",
+     "texte": "La lumière saute. Et quand elle revient, ils sont plus près. Ce n'est pas une impression.",
+     "bouton": "En avant !"
+    }
+   ],
+   "debriefQui": "sergentRadio",
+   "debrief": {
+    "normal": "Prends ton dossier. Je ne le lirai pas sans te demander. … Il y a une porte derrière l'étagère. « Niveau moins trois ».",
+    "hardcore": "Des enragés, dans le noir, au milieu du papier. Et tu ressors avec le bon dossier. J'en connais qui ne retrouvent pas leurs clés. … Il y a une porte, derrière l'étagère."
+   },
+   "echec": "On ne reste pas dans le noir avec un archiviste.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Le dossier est noirci. La porte du niveau moins trois, elle, est grande ouverte.",
+    "echec": "Le Soldat a été classé. Sans suite."
+   },
+   "neons": false
+  },
+  {
+   "id": "c5m5",
+   "chapitre": 5,
+   "numero": 5,
+   "titre": "Le Patient zéro",
+   "perso": "soldat",
+   "decor": "labo",
+   "labo": {
+    "tuyaux": [
+     [
+      1988,
+      250
+     ],
+     [
+      2118,
+      300
+     ],
+     [
+      2248,
+      120
+     ],
+     [
+      2548,
+      210
+     ]
+    ],
+    "remplit": {
+     "normal": 7,
+     "hardcore": 8
+    }
+   },
+   "boss": {
+    "type": "patient",
+    "bandeau": "LE PREMIER DE TOUS…",
+    "avant": {
+     "normal": 25,
+     "hardcore": 32
+    },
+    "pv": {
+     "normal": 42,
+     "hardcore": 50
+    },
+    "ralenti": {
+     "normal": 3,
+     "hardcore": 2.5
+    }
+   },
+   "apparition": {
+    "normal": {
+     "depart": 1.8,
+     "min": 1.3,
+     "acceleration": 0.004,
+     "groupe": 0.1,
+     "cobaye": 0.14,
+     "tank": 0.04
+    },
+    "hardcore": {
+     "depart": 1.7,
+     "min": 1.2,
+     "acceleration": 0.005,
+     "groupe": 0.12,
+     "cobaye": 0.18,
+     "tank": 0.05
+    }
+   },
+   "debut": [
+    {
+     "qui": "albertRadio",
+     "texte": "La rage donne peur de l'eau ! Les tuyaux, Soldat ! Visez les tuyaux !",
+     "bouton": "En avant !"
+    }
+   ],
+   "debriefQui": "sergentRadio",
+   "debrief": {
+    "normal": "C'est fini. Le premier est tombé. Il aura mis six mois à trouver quelqu'un pour l'arrêter.",
+    "hardcore": "Il était plus enragé que tous les autres réunis, et tu l'as eu avec de la plomberie. Je ne sais pas quoi dire. Note la date."
+   },
+   "echec": "Il court à quatre pattes, il bave, et il t'a eu. … On y retourne. Avec de l'eau.",
+   "echecBouton": "On recommence",
+   "texteFin": {
+    "victoire": "Au niveau moins trois, l'eau coule encore. Plus personne n'en a peur.",
+    "echec": "Les traces de mains repartent vers la sortie."
+   },
+   "neons": false
   }
  ],
  "scenes": {
@@ -4160,6 +4568,332 @@
      "bouton": "En avant !"
     }
    ]
+  },
+  "c5m1": {
+   "etape": 5,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 204
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Soldat. Pose ton café. … Tu n'as pas de café. Pose ce que tu veux, mais écoute."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il y a un autre camp, à l'est. Trente personnes, deux chèvres. On se parlait par radio, le soir."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergent",
+     "texte": "Hier soir, ils n'ont pas répondu. Ce matin, si."
+    },
+    {
+     "qui": "radioCamp",
+     "texte": "Ici le camp des Citernes ! Ils ont passé la clôture ! On court vers vous ! Ne tirez pas !"
+    },
+    {
+     "qui": "sergent",
+     "texte": "« Ne tirez pas. » C'est là que ça se complique."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Les zombies leur courent derrière. Et au milieu. Et parfois devant."
+    },
+    {
+     "qui": "sergent",
+     "texte": "D'habitude, tout ce qui arrive de l'est, tu l'abats. Aujourd'hui, tu regardes d'abord."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Ceux qui ont peur, tu les laisses passer. Ceux qui ont faim, tu tires."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Je fais chauffer du café pour trente. Ne m'oblige pas à en jeter.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c5m2": {
+   "etape": 5,
+   "sergent": {
+    "x": 150,
+    "y": 120
+   },
+   "soldat": {
+    "x": 182,
+    "y": 214
+   },
+   "albert": {
+    "x": 92,
+    "y": 112
+   },
+   "refugie": {
+    "x": 186,
+    "y": 270
+   },
+   "attente": 900,
+   "lignes": [
+    {
+     "qui": "sergent",
+     "texte": "Le chef des Citernes a parlé. Leurs zombies ne venaient pas de la ville. Ils sortaient du désert."
+    },
+    {
+     "qui": "refugie",
+     "texte": "D'un bâtiment, à une journée de marche. Tout en béton. La nuit, il reste des fenêtres allumées."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Il n'est pas sur ma carte. J'ai fait cette carte moi-même."
+    },
+    {
+     "qui": "refugie",
+     "texte": "Il y a écrit « Archives » dessus. Avant, on y voyait des voitures de police."
+    },
+    {
+     "qui": "albert",
+     "texte": "La police… Sergent, le Candidat l'avait écrit : elle cachait des agressions. Avant le premier soir."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Et des dossiers cachés, ça se range quelque part."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Tu y vas, Soldat. À pied : une jeep, ça s'entend à dix kilomètres."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Là-bas, ils errent. Ils ne te cherchent pas. Mais au premier coup de feu, ils te trouvent."
+    },
+    {
+     "qui": "albert",
+     "texte": "Méfiez-vous de ceux qui ne bougent pas. Ils regardent. Et ils crient."
+    },
+    {
+     "qui": "sergent",
+     "texte": "Personne ne te presse. C'est bien la première fois que je dis ça.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c5m3": {
+   "lieu": "batiment",
+   "camera": 0,
+   "attente": 1200,
+   "lignes": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Soldat, tu es devant ? Décris-moi l'endroit."
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Merci. Très clair."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Demandez-lui s'il y a des voitures de police."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Il y a une voiture de police, Soldat ? … Il a tapé deux fois sur la radio. C'est oui."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Des sacs de sable. Une tente de quarantaine. Quelqu'un a voulu empêcher les gens d'entrer."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Ou de sortir."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "… Albert, retournez dans votre trou."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Attends. C'est quoi, ce bruit ? Tu as fait du bruit, dans le désert ?"
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Ils t'ont suivi. Il y en a à gauche. Et il y en a à droite."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Pas de camp derrière toi, cette fois. Rien à garder. Juste toi. Fais-moi de la place.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c5m4": {
+   "lieu": "archives",
+   "camera": 0,
+   "attente": 1200,
+   "lignes": [
+    {
+     "qui": "sergentRadio",
+     "texte": "Tu es dedans ? Je t'entends mal. Tu dois être sous beaucoup de béton."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Cherchez l'année en cours. Agressions, morsures, disparitions."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Il y a des kilomètres de papier, Albert."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Alors cherchez ce qui n'est pas rangé."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "La police avait tout, donc. Des semaines avant le premier soir."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Et elle l'a mis dans une boîte. Avec un numéro dessus."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Il y a encore quelqu'un, là-dedans ? Des employés ?"
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Ils n'ont jamais quitté leur poste. … Je crois que c'est le problème."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Et le courant saute. Lassie dirait que l'installation est honteuse.",
+     "action": "lumieres"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Quand c'est allumé, ils ne bougent pas. Quand c'est éteint, si."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Tire à la lumière. Et dans le noir, ne reste pas où tu es.",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "c5m5": {
+   "lieu": "labo",
+   "camera": 0,
+   "attente": 1600,
+   "lignes": [
+    {
+     "qui": "albertRadio",
+     "texte": "C'est un laboratoire. Sous les archives. Ils avaient tout sous la main."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Des cages. Vides. Je n'aime pas les cages vides.",
+     "action": "cages"
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "« Rage. » C'est écrit partout. Ils travaillaient sur la rage. La maladie.",
+     "action": "rage"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Pour en faire quoi ?"
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Pour la soigner, Sergent. Comme moi."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Il y a des traces par terre. Des mains. Rien que des mains.",
+     "action": "traces"
+    },
+    {
+     "qui": "soldat",
+     "texte": "…"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Suis-les. Doucement."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Une cuve. « Patient zéro ». Et le verre… il est tombé vers l'extérieur.",
+     "action": "cuve"
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Personne ne l'a libéré."
+    },
+    {
+     "qui": "albertRadio",
+     "texte": "Il est sorti tout seul. Le premier de tous. Tout est parti de cette pièce."
+    },
+    {
+     "qui": "sergentRadio",
+     "texte": "Et il n'est jamais allé bien loin. … Soldat. Au-dessus de toi.",
+     "action": "chute",
+     "bouton": "En avant !"
+    }
+   ]
+  },
+  "epilogue5": {
+   "etape": 5,
+   "nuit": true,
+   "camera": 100,
+   "sergent": {
+    "x": 62,
+    "y": 250
+   },
+   "soldat": {
+    "x": 104,
+    "y": 198
+   },
+   "albert": {
+    "x": 46,
+    "y": 192
+   },
+   "lassie": {
+    "x": 146,
+    "y": 198,
+    "depuis": 146
+   },
+   "brutus": {
+    "x": 168,
+    "y": 276
+   },
+   "mira": {
+    "x": 106,
+    "y": 304,
+    "depuis": 106,
+    "versDroite": true
+   },
+   "lanterne": {
+    "x": 70,
+    "y": 176
+   },
+   "attente": 1200,
+   "lignes": []
   }
  },
  "epilogues": {
@@ -4366,6 +5100,61 @@
     "qui": "lassie",
     "texte": "Il a souri, là ? Il a souri !",
     "bouton": "Fin ▶"
+   }
+  ],
+  "5": [
+   {
+    "qui": "albert",
+    "texte": "J'ai tout lu. Ils voulaient un remède contre la rage. Ils l'ont essayé sur un homme condamné. Il a guéri."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Guéri."
+   },
+   {
+    "qui": "albert",
+    "texte": "Pendant deux jours."
+   },
+   {
+    "qui": "lassie",
+    "texte": "Et la police le savait ?"
+   },
+   {
+    "qui": "albert",
+    "texte": "Elle a ramassé les premiers mordus, et elle a classé les dossiers. Elle pensait avoir le temps."
+   },
+   {
+    "qui": "mira",
+    "texte": "On peut faire sauter le bâtiment ?"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Non, Mira. … Plus tard."
+   },
+   {
+    "qui": "albert",
+    "texte": "Mais maintenant, je sais d'où ça vient. Un remède, ça se cherche mieux par le début."
+   },
+   {
+    "qui": "sergent",
+    "texte": "Et toi, Soldat. Ton dossier. Tu veux que je l'ouvre ?"
+   },
+   {
+    "qui": "soldat",
+    "texte": "…"
+   },
+   {
+    "qui": "sergent",
+    "texte": "C'est bien ce que je pensais. Je le mets sous la cafetière. Personne n'y touche, à la cafetière."
+   },
+   {
+    "qui": "brutus",
+    "texte": "Chef, je peux le lire ?"
+   },
+   {
+    "qui": "sergent",
+    "texte": "Personne, Brutus.",
+    "bouton": "Fin du chapitre 5"
    }
   ]
  }

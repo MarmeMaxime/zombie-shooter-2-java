@@ -260,7 +260,7 @@ public class EcranCaisses extends Menu {
         alpha(g, 1);
         petit(ui, x, y + 304, !tourne && max >= 1, Ui.BLANC, "", () -> echanger(1));
         alpha(g, !tourne && max >= 1 ? 1 : 0.5);
-        avecGrain(ui, "1 000 💀 → 1", x + PETIT / 2, y + 331, false, Ui.BLANC);
+        avecGrain(ui, Caisse.CRANES_PAR_GRAIN + " 💀 → 1", x + PETIT / 2, y + 331, false, Ui.BLANC);
         alpha(g, 1);
         petit(ui, x + PETIT + 8, y + 304, !tourne && max >= 2, Ui.BLANC, max < 2 ? "Tout échanger" : "Tout échanger (" + EcranStats.nombre(max) + " grains)", () -> echanger(Progres.compte("cranes") / Caisse.CRANES_PAR_GRAIN));
         petit(ui, x + 2 * (PETIT + 8), y + 304, !tourne, "#b070ff", Vertige.sousCafe() ? "🧪 L'antidote, vite" : "☕ Et ce café bizarre ?", this::bizarre);
