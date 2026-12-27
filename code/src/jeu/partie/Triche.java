@@ -6,6 +6,7 @@ import java.awt.geom.AffineTransform;
 import java.util.*;
 import jeu.base.Boite;
 import jeu.base.Monde;
+import jeu.camp.Horloge;
 import jeu.monstres.Espece;
 import jeu.monstres.Monstre;
 import jeu.persos.Joueur;
@@ -29,6 +30,7 @@ public final class Triche {
         invincible = pouvoir = gel = inverse = moonwalk = contacts = infos = false;
         vitesse = taille = 1;
         seul = null; decor = null; camp = -1;
+        Horloge.heure = -1; Horloge.jour = null;
         Vertige.disco = Vertige.ivresse = 0;
     }
 

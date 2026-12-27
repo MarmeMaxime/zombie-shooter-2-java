@@ -6,7 +6,9 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 import jeu.base.Boite;
 import jeu.base.Images;
@@ -16,6 +18,7 @@ import jeu.commandes.Manette;
 import jeu.modes.Bizarrerie;
 import jeu.monstres.AntiEmeute;
 import jeu.monstres.Monstre;
+import jeu.partie.Contrat;
 import jeu.partie.Partie;
 
 /** Les projectiles des quatre armes, les explosions et la foudre en chaîne. */
@@ -46,6 +49,8 @@ public final class Tirs {
     private final List<Explosion> explosions = new ArrayList<>();
     private final List<Arc> arcs = new ArrayList<>();
     private int compteur;
+    /** Le contrat « Économe » : pour chaque tir en l'air, ses projectiles restants ; retiré dès que l'un d'eux touche. */
+    private final Map<Integer, Integer> comptes = new HashMap<>();
     /** Qui a tiré, tel qu'il était à ce moment-là (au relais, un autre perso a pu prendre sa place depuis). */
     public record Auteur(Joueur joueur, Perso perso, Tenue tenue) { }
     /** Le numéro du premier tir de chaque suite, et son auteur. Ce qui est encore en l'air reste à lui. */
@@ -89,12 +94,24 @@ public final class Tirs {
         t.pouvoir = j.pouvoir.enRafale();
         t.tir = compteur;
         projectiles.add(t);
+        if (!t.pouvoir && p.sousContrat(Contrat.ECONOME)) comptes.merge(t.tir, 1, Integer::sum);
         return t;
     }
 
+    /** Ce tir a touché quelqu'un : il ne coûte rien. */
+    public void reussi(int tir) { comptes.remove(tir); }
+    private void tombe(Projectile t) {
+        Integer n = comptes.get(t.tir);
+        if (n == null) return;
+        if (n > 1) { comptes.put(t.tir, n - 1); return; }
+        comptes.remove(t.tir);
+        if (p.sousContrat(Contrat.ECONOME)) p.vagues.tirRate();
+    }
+
     public void maj(double dt) {
+        if (!comptes.isEmpty() && !p.sousContrat(Contrat.ECONOME)) comptes.clear();
         List<Projectile> restants = new ArrayList<>();
-        for (Projectile t : projectiles) if (avancer(t, dt)) restants.add(t);
+        for (Projectile t : projectiles) if (avancer(t, dt)) restants.add(t); else tombe(t);
         projectiles = restants;
         for (Explosion e : explosions) e.age += dt;
         explosions.removeIf(e -> e.age >= e.duree);
@@ -113,11 +130,13 @@ public final class Tirs {
         t.rotation += dt * 12;
         Monstre cible = null;
         for (Monstre z : p.monstres) if (trajet.touche(z.silhouette()) && (cible == null || (dx < 0 ? z.x > cible.x : z.x < cible.x))) cible = z;
+        if (cible != null) reussi(t.tir);
         if (t.sorte == Sorte.GRENADE) {   // un muret ou une voiture avant le premier zombie : elle explose contre
             double mur = p.regle().obstacle(trajet);
             if (!Double.isNaN(mur) && (cible == null || cible.x > mur)) { t.x = mur - t.l; exploser(t.x + 5, t.y + 5, t.degats, t.tir); return false; }
         }
         if (p.surprises != null && p.surprises.tiree(trajet, cible)) {   // la caisse larguée
+            reussi(t.tir);
             if (t.sorte == Sorte.GRENADE) exploser(t.x + 5, t.y + 5, t.degats, t.tir);
             return false;
         }

@@ -3042,8 +3042,8 @@
    "perso": "soldat",
    "decor": "batiment",
    "objectif": {
-    "normal": 80,
-    "hardcore": 105
+    "normal": 73,
+    "hardcore": 97
    },
    "encerclement": {
     "allure": 0.64,
@@ -3076,16 +3076,16 @@
    },
    "apparition": {
     "normal": {
-     "depart": 1.15,
-     "min": 0.72,
+     "depart": 1.21,
+     "min": 0.77,
      "acceleration": 0.006,
      "groupe": 0.12,
      "tank": 0.09,
      "emeutier": 0.06
     },
     "hardcore": {
-     "depart": 1.05,
-     "min": 0.64,
+     "depart": 1.11,
+     "min": 0.68,
      "acceleration": 0.007,
      "groupe": 0.14,
      "tank": 0.11,

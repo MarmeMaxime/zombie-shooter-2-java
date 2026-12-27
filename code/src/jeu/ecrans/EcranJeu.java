@@ -32,6 +32,7 @@ import jeu.modes.Entrainement;
 import jeu.modes.Relais;
 import jeu.monstres.Espece;
 import jeu.partie.Attente;
+import jeu.partie.Contrat;
 import jeu.partie.Dialogue;
 import jeu.partie.Partie;
 import jeu.partie.Scenario;
@@ -430,6 +431,7 @@ public final class EcranJeu implements Ecran {
     }
     private static String[] jauge(Pouvoir q, String numero, String couleur, String touche) {
         boolean pret = q.pret();
+        if (q.bloque()) return new String[] { numero, numero.isEmpty() ? Ui.BLANC : couleur, "u1f512", "", " " + 100 * q.charge / q.requis() + " %", "#888888" };
         return new String[] { numero, numero.isEmpty() ? Ui.BLANC : couleur, pret ? "★ PRÊT" : "★ " + 100 * q.charge / q.requis() + " %", pret ? Ui.OR : Ui.BLANC, " (" + touche + ")", Ui.BLANC };
     }
     private static double largeJauge(Ui ui, String[] jauge) { return Math.max(112, large(ui, 13, jauge) + 16); }
@@ -439,7 +441,7 @@ public final class EcranJeu implements Ecran {
         String[] pouvoir = jauge(q, numero, couleur, touche);
         double texte = large(ui, 13, pouvoir), l = largeJauge(ui, pouvoir);
         plaque(ui, x, l, pret ? Ui.OR : null);
-        rect(ui.g, x + 3, HAUT + 3, (l - 6) * Math.min(1, (double) q.charge / q.requis()), EPAIS - 6, pret ? "#7a5a10" : "#5a4a78");
+        rect(ui.g, x + 3, HAUT + 3, (l - 6) * Math.min(1, (double) q.charge / q.requis()), EPAIS - 6, q.bloque() ? "#3a3a3a" : pret ? "#7a5a10" : "#5a4a78");
         ecrire(ui, x + (l - texte) / 2, 13, pouvoir);
         return x + l;
     }
@@ -473,6 +475,11 @@ public final class EcranJeu implements Ecran {
         if (modeVagues) {
             List<String> v = new ArrayList<>(List.of("Vague " + p.vagues.numero + " · ", Ui.BLANC, "zombie", "", " " + p.vagues.restants() + " · " + temps, Ui.BLANC));
             List<String> reserve = p.vagues.reserve();
+            Contrat c = p.vagues.contrat;
+            if (c != null) {
+                v.addAll(List.of(" · ", Ui.BLANC, c.icone, "", " " + c.nom, p.vagues.rate ? "#888888" : CONTRAT));
+                if (p.vagues.amende > 0) v.addAll(List.of(" −" + p.vagues.amende, "#ff6b6b"));
+            }
             if (!reserve.isEmpty()) v.addAll(List.of(" ", Ui.BLANC));
             for (String icone : reserve) v.addAll(List.of(icone, ""));
             m = v.toArray(String[]::new);
@@ -542,12 +549,15 @@ public final class EcranJeu implements Ecran {
     private void boutique(Ui ui) {
         Vagues v = p.vagues;
         double y = ui.bilan("VAGUE " + v.numero + " TERMINÉE", Ui.OR), x = ui.cx() - Ui.LARGE / 2;
-        ui.gauche("Points : " + p.score, x + 14, y - 24, 14, true, Ui.OR);
+        ui.gauche("Points : " + p.score, x + 14, v.verse != 0 ? y - 32 : y - 24, 14, true, Ui.OR);
+        if (v.verse != 0) ui.gauche(v.verse > 0 ? "Contrat réussi : +" + v.verse : "Contrat raté", x + 14, y - 15, 12, true, v.verse > 0 ? "#6fbf4a" : "#ff6b6b");
         if (!Attente.existe()) ui.bouton("PLUS TARD", x + Ui.LARGE - 124, y - 44, 114, 28, 13, Ui.Style.CONTOUR, () -> { if (boutiquePrete()) plusTard(); });
         int n = v.propositions.size();
-        ui.texte("Achète une amélioration, si tu en as les moyens", ui.cx(), y + 13, 14, true, Ui.OR);
-        double l = (Ui.LARGE - 8 * (n - 1)) / n;
+        int cartes = v.propose == null ? n : n + 1;   // la dernière est le contrat
+        double l = (Ui.LARGE - 8 * (cartes - 1)) / cartes, large = n * (l + 8) - 8;
+        ui.ajuste("Achète une amélioration, si tu en as les moyens", x + large / 2, y + 13, 14, true, large, Ui.OR, 0);
         for (int i = 0; i < n; i++) amelioration(ui, v, v.propositions.get(i), x + i * (l + 8), y + 22, l);
+        if (v.propose != null) contrat(ui, v, x + n * (l + 8), y + 22, l);
         ui.texte("Objets : ils servent une fois", ui.cx(), y + 193, 14, true, Ui.OR);
         double lo = (Ui.LARGE - 8 * (v.objets.size() - 1)) / v.objets.size();
         for (int i = 0; i < v.objets.size(); i++) objet(ui, v, v.objets.get(i), x + i * (lo + 8), y + 201, lo);
@@ -568,6 +578,21 @@ public final class EcranJeu implements Ecran {
         rect(ui.g, x + demi + 8, y + 304, demi, 44, survol ? "#ff5a5a" : Ui.ROUGE);
         ui.texte("VAGUE SUIVANTE ▶", x + demi * 1.5 + 8, y + 332, 18, true, Ui.BLANC);
         alpha(ui.g, 1);
+    }
+
+    private static final String CONTRAT = "#ff9a4a";
+    /** Un pari pour la prochaine vague : un clic le prend, un autre y renonce. */
+    private void contrat(Ui ui, Vagues v, double x, double y, double l) {
+        Contrat c = v.propose;
+        double m = x + l / 2;
+        ui.texte("Contrat pour la prochaine vague", m, y - 9, 14, true, CONTRAT);
+        ui.tuile(x, y, l, 154, false, boutiquePrete() ? () -> { v.changerAvis(); f.ui.revenir(); } : null);
+        ui.cadre(x, y, l, 154, v.accepte ? 2 : 1, v.accepte ? "#6fbf4a" : CONTRAT);
+        ui.emoji(c.icone, m, y + 26, 28);
+        ui.ajuste(c.nom, m, y + 60, 15.2, true, l - 14, Ui.BLANC, 0);
+        ui.ajuste(c.gain(), m, y + 79, 13.5, true, l - 14, Ui.OR, 0);
+        paragraphe(ui.g, c.contrainte, m, y + 97, l - 20, 14, police(11.5, false, 0), Ui.GRIS, 0);
+        ui.texte(v.accepte ? "Accepté · Annuler" : "Accepter", m, y + 146, 13.5, true, v.accepte ? "#6fbf4a" : Ui.BLANC);
     }
 
     private void amelioration(Ui ui, Vagues v, Vagues.Amelioration a, double x, double y, double l) {

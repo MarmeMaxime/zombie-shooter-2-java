@@ -17,6 +17,7 @@ import jeu.base.Monde;
 import jeu.base.Photos;
 import jeu.base.Son;
 import jeu.boxe.Parfait;
+import jeu.camp.Tente;
 import jeu.campagne.Bebe;
 import jeu.campagne.Campagne;
 import jeu.commandes.Manette;
@@ -65,6 +66,7 @@ public final class Fenetre {
     /** Reprend les réglages de la sauvegarde (au lancement, et après un import). */
     public void relire() {
         Campagne.migrer();
+        Tente.migrer();
         Langue.choisir(Sauvegarde.lire("langue", "fr"));
         String nom = Sauvegarde.lire("perso", "SOLDAT");
         perso = Perso.SOLDAT;

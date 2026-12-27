@@ -110,6 +110,8 @@ public final class Partie {
     }
     public boolean frapper(Boite b) { return frapper(j -> j.boite().touche(b)); }
 
+    /** Ce contrat est-il en cours ? (en Vagues seulement) */
+    public boolean sousContrat(Contrat c) { return vagues != null && vagues.a(c); }
     /** Où ranger ses records. */
     public String regles() { return cafe ? "cafe" : hardcore ? "hardcore" : "normal"; }
     public void bandeau(String texte) { bandeau = texte; ageBandeau = 0; }
@@ -261,6 +263,7 @@ public final class Partie {
     public Monstre ajouter(Espece e) {
         Monstre z = e.creer(this);
         if (facteur(z) != 1 && !e.estBoss()) z.tailler(facteur(z));
+        if (sousContrat(Contrat.PRESSES)) z.vitesse *= Contrat.PRESSE;
         z.apparait();
         monstres.add(z);
         return z;
@@ -305,6 +308,7 @@ public final class Partie {
 
     /* ---------- Coups reçus et donnés ---------- */
     public void toucher(Monstre z, double degats, int tir) {
+        tirs.reussi(tir);
         if (!monstres.contains(z)) return;   // déjà mort
         degats = scenario != null && scenario.infaillible() && !z.espece.estBoss() ? z.pv : z.degats(degats, tir);
         if (degats < 0) return;
@@ -343,13 +347,15 @@ public final class Partie {
         if (vagues != null && vagues.gilet()) return;
         dernierCoup = par;
         parLeTrain = train;
-        vies--;
+        boolean fatal = sousContrat(Contrat.TOUT_OU_RIEN);
+        vies = fatal ? 0 : vies - 1;
         viesPerdues++;
+        if (vagues != null) vagues.blesse();
         suivi.degat();
         Son.effet("degat");
         if (touche == null) Manette.vibrer(1, 200); else Manette.vibrer(joueurs.indexOf(touche), 1, 200);
         sursaut(touche);
-        if (vies <= 0 && (vagues == null || !vagues.trousse()) && (scenario == null || !scenario.releve())) enCours = false;
+        if (vies <= 0 && (vagues == null || fatal || !vagues.trousse()) && (scenario == null || !scenario.releve())) enCours = false;
     }
 
     private void sursaut(Joueur touche) { for (Joueur j : joueurs) if (touche == null || j == touche) j.touche(); }

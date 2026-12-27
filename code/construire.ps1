@@ -55,6 +55,7 @@ $paquets = @(
     @{ nom = 'personnages'; ou = '^(persos|tenues)/'; options = @() }
     @{ nom = 'monstres'; ou = '^monstres/'; options = @() }
     @{ nom = 'campagne'; ou = '^campagne/.*\.png$'; options = @() }
+    @{ nom = 'camp'; ou = '^camp/.*\.png$'; options = @() }
     @{ nom = 'interface'; ou = '\.png$'; options = @() })
 $contenu = @{}
 $reste = foreach ($f in Get-Fichiers 'ressources') {

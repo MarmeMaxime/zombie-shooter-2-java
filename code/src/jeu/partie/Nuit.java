@@ -59,13 +59,13 @@ public final class Nuit {
         g.setColor(new Color(6, 10, 28, (int) (255 * 0.985 * niveau)));
         g.fillRect(0, 0, l, h);
         g.setComposite(AlphaComposite.DstOut);
+        boolean coupee = p.sousContrat(Contrat.SANS_LAMPE);   // plus de lampe : juste de quoi deviner où on est
         for (Joueur j : p.joueurs) {   // chacun a sa lampe
             double sens = j.gauche ? -1 : 1, x = j.cx() + sens * (Joueur.CANON_X - Joueur.TAILLE / 2), y = j.y + Joueur.CANON_Y, portee = Monde.largeur * 0.62, ouverture = Math.tan(0.34) * portee;
             Path2D cone = new Path2D.Double();
             cone.moveTo(x, y); cone.lineTo(x + sens * portee, y - ouverture); cone.lineTo(x + sens * portee, y + ouverture); cone.closePath();
-            g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85));
-            g.fill(cone);
-            eclairer(g, j.cx(), j.y + 34, 70, 0.85);
+            if (coupee) eclairer(g, j.cx(), j.y + 32, 34, 0.3);
+            else { g.setPaint(degrade(x, y, portee, 1, 0.7f, 0.85)); g.fill(cone); eclairer(g, j.cx(), j.y + 34, 70, 0.85); }
             if (j.animTir > 0) eclairer(g, x + sens * 30, y, 260, Confort.doux(0.55));
         }
         double[][] lumieres = p.enMission() ? p.scenario.neons() : neons ? NEONS_METRO : null;   // part de la largeur, y, et parfois rayon et force
@@ -85,7 +85,9 @@ public final class Nuit {
         for (Monstre z : p.monstres) {   // les yeux brillent dans le noir
             for (int[] o : z.yeux()) {
                 double k = z.taille / z.espece.taille, ox = z.x + (z.aLEnvers() ? z.taille - o[0] * k - 2 : o[0] * k), oy = z.y + o[1] * k;
-                if (!p.fumee.cache(ox, oy)) rect(ecran, Math.round(ox), Math.round(oy), 2, 2, "#ffe070");
+                if (p.fumee.cache(ox, oy)) continue;
+                if (coupee) { alpha(ecran, 0.3 * niveau); couleur(ecran, "#ffc040"); ovale(ecran, ox + 1, oy + 1, 6, 6); alpha(ecran, niveau); }
+                rect(ecran, Math.round(ox), Math.round(oy), 2, 2, "#ffe070");
             }
             if (z instanceof Infirmier i) image(ecran, i.brassard(), z.aLEnvers() ? z.x + z.taille : z.x, z.y, z.aLEnvers() ? -z.taille : z.taille, z.taille);
         }

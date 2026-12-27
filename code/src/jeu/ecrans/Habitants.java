@@ -8,6 +8,7 @@ import jeu.base.Dessin;
 import jeu.base.Donnees;
 import jeu.base.Monde;
 import jeu.base.Son;
+import jeu.camp.Horloge;
 import jeu.campagne.Campagne;
 import jeu.campagne.Decors;
 import jeu.persos.Perso;
@@ -44,11 +45,22 @@ public final class Habitants {
 
     public List<Habitant> tous() { List<Habitant> l = new ArrayList<>(promeneurs); l.add(sergent); l.sort(Comparator.comparingDouble(h -> h.y)); return l; }
 
-    /** Ceux qui sont là : tous les persos débloqués, moins celui qui se bat devant. */
+    /** La nuit, tout le monde dort, sauf le Sergent et l'un d'eux, à tour de rôle : il reste toujours quelqu'un à qui parler. */
+    private Perso veilleur(Perso garde) {
+        if (Horloge.moment() != Horloge.Moment.NUIT) return null;
+        List<Perso> l = Arrays.stream(Perso.values()).filter(q -> q != garde && Campagne.debloque(q)).toList();
+        return l.isEmpty() ? null : l.get((int) (Horloge.nuit() % l.size()));
+    }
+    /** Débloqué, mais couché. */
+    boolean dort(Perso q) { return q != null && Horloge.moment() == Horloge.Moment.NUIT && Campagne.debloque(q) && promeneurs.stream().noneMatch(h -> h.perso == q); }
+
+    /** Ceux qui sont là : tous les persos débloqués, moins celui qui se bat devant et ceux qui dorment. */
     private void recenser(Perso garde) {
-        promeneurs.removeIf(h -> h.perso == garde || !Campagne.debloque(h.perso));
+        Perso veille = veilleur(garde);
+        boolean nuit = Horloge.moment() == Horloge.Moment.NUIT;
+        promeneurs.removeIf(h -> h.perso == garde || !Campagne.debloque(h.perso) || nuit && h.perso != veille);
         for (Perso q : Perso.values()) {
-            if (q == garde || !Campagne.debloque(q) || promeneurs.stream().anyMatch(h -> h.perso == q)) continue;
+            if (q == garde || !Campagne.debloque(q) || nuit && q != veille || promeneurs.stream().anyMatch(h -> h.perso == q)) continue;
             List<Integer> libres = new ArrayList<>();
             for (int k = 0; k < LIEUX.length; k++) if (libre(k)) libres.add(k);
             promeneurs.add(new Habitant(q, libres.get((int) (Math.random() * libres.size()))));

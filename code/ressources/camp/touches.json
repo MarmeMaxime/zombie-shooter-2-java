@@ -1,0 +1,51 @@
+{
+ "poses": {
+  "potager": {"son": "pelletee", "ton": 1, "eclats": "#4a9a40 #e08030 #7a5030", "geste": "tremble", "effet": "feuilles"},
+  "linge": {"son": "esquive", "ton": 1, "eclats": "#ffffff #dfe8f0", "geste": "vague"},
+  "citerne": {"son": "crachat", "ton": 1, "eclats": "#8ae0ff #e8f8ff #5ab0ff", "geste": "tremble", "effet": "eau"},
+  "cantine": {"son": "pose", "ton": 0.8, "eclats": "#8a5a34 #6a4226 #c8a070", "geste": "saut"},
+  "bois": {"son": "impactTerre", "ton": 1.4, "eclats": "#8a5a34 #6a4226 #c8a070", "geste": "tremble", "effet": "nuage"},
+  "stand": {"son": "ricochet", "ton": 1, "eclats": "#f4efe0 #d8ccb0", "geste": "culbute", "effet": "etoiles"},
+  "rocher1": {"son": "pelletee", "ton": 0.9, "eclats": "#c8a070 #a07848", "geste": "tremble", "effet": "nuage"},
+  "rocher2": {"son": "pelletee", "ton": 0.9, "eclats": "#c8a070 #a07848", "geste": "tremble", "effet": "nuage"},
+  "cactus": {"son": "degat", "ton": 1, "eclats": "#4a9a40 #8ad070", "geste": "balance", "effet": "etoiles"},
+  "bonhomme": {"son": "pelletee", "ton": 1.2, "eclats": "#ffffff #dfe8f0", "geste": "gonfle", "effet": "plumes"},
+  "feuilles": {"son": "esquive", "ton": 1.2, "eclats": "#d87828 #b04820 #e0a838", "geste": "envol", "effet": "feuilles"},
+  "cafetiere": {"son": "pschitt", "ton": 1, "eclats": "#ffffff #dfe8f0", "geste": "sonne", "effet": "vapeur"},
+  "citrouille1": {"son": "grognement", "ton": 1, "eclats": "#ff9a30 #ffd060", "geste": "saut", "effet": "halo fumee"},
+  "citrouille2": {"son": "grognement", "ton": 1, "eclats": "#ff9a30 #ffd060", "geste": "saut", "effet": "halo fumee"},
+  "bougie": {"son": "pschitt", "ton": 1.5, "eclats": "#ffd23c #fff0a0", "geste": "tremble", "effet": "fumee"},
+  "sapin": {"son": "cloche", "ton": 1.4, "eclats": "#ff5a4a #ffe060 #5af08a #6ac8ff", "geste": "tremble", "effet": "confettis halo"},
+  "jeep": {"son": "klaxonTrain", "ton": 1.7, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "effet": "fumee ondes"}
+ },
+ "camp": [
+  {"son": "pose", "ton": 1, "eclats": "#c8a070 #a07848", "zone": [222, 0, 28, 400]},
+  {"son": "klaxonTrain", "ton": 1, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [250, 117, 9000, 31], "effet": "etincelles"},
+  {"son": "klaxonTrain", "ton": 1, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [250, 201, 9000, 31], "effet": "etincelles"},
+  {"son": "pose", "ton": 1.2, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [203, 0, 9, 252], "etape": 1},
+  {"son": "pose", "ton": 1.2, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [203, 292, 9, 108], "etape": 1},
+  {"son": "clang", "ton": 0.8, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [96, 160, 50, 38], "geste": "tremble", "effet": "nuage fumee"},
+  {"son": "pschitt", "ton": 1, "eclats": "#ff6a4a #ffc040 #fff0a0", "zone": [152, 300, 40, 28], "effet": "etincelles halo fumee"},
+  {"son": "pose", "ton": 0.9, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [133, 212, 40, 78], "etape": 1, "effet": "faisceau"},
+  {"son": "bipCharge", "ton": 1, "eclats": "#ff6a4a #ffc040 #fff0a0", "zone": [170, 19, 38, 26], "etape": 3, "geste": "tremble", "effet": "etincelles fumee"},
+  {"son": "clang", "ton": 1.6, "eclats": "#ffd23c #fff0a0", "zone": [156, 25, 16, 24], "etape": 3, "geste": "sonne", "effet": "etoiles"},
+  {"son": "pelletee", "ton": 0.8, "eclats": "#c8a070 #a07848", "zone": [174, 55, 33, 18], "etape": 3, "effet": "nuage"},
+  {"son": "clang", "ton": 1.2, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [67, 60, 24, 24], "geste": "tremble"},
+  {"son": "clang", "ton": 1.2, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [78, 337, 21, 23], "geste": "tremble"},
+  {"son": "clang", "ton": 1.4, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [185, 81, 22, 18], "geste": "tremble"},
+  {"son": "foudreImpact", "ton": 1, "eclats": "#8ae0ff #e8f8ff #5ab0ff", "zone": [150, 60, 21, 59], "etape": 5, "effet": "eclairs etincelles halo"}
+ ],
+ "tente": [
+  {"son": "grognement", "eclats": "#ffffff #dfe8f0", "zone": [386, 50, 42, 27], "passant": true},
+  {"son": "bouton", "ton": 1, "eclats": "#ffd23c #fff0a0", "zone": [351, 20, 20, 22], "lampe": true, "effet": "halo"},
+  {"son": "clang", "ton": 1, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [183, 122, 20, 31], "geste": "tremble"},
+  {"son": "clang", "ton": 1, "eclats": "#d8d8e0 #9aa0a8 #ffd23c", "zone": [526, 122, 20, 31], "geste": "tremble"},
+  {"son": "couinement", "ton": 0.8, "eclats": "#d8c8b0 #b0a088", "zone": [217, 117, 82, 24], "effet": "plumes"},
+  {"son": "clang", "ton": 0.9, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [244, 140, 35, 15], "geste": "tremble", "effet": "nuage"},
+  {"son": "pose", "ton": 0.8, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [304, 41, 76, 102], "geste": "tremble", "effet": "nuage"},
+  {"son": "pose", "ton": 0.8, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [381, 107, 60, 18], "geste": "tremble"},
+  {"son": "pose", "ton": 1.1, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [391, 136, 28, 20], "geste": "tremble"},
+  {"son": "pose", "ton": 0.9, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [461, 131, 38, 26], "geste": "tremble", "effet": "nuage"},
+  {"son": "pose", "ton": 1.3, "eclats": "#8a5a34 #6a4226 #c8a070", "zone": [180, 150, 366, 50]}
+ ]
+}

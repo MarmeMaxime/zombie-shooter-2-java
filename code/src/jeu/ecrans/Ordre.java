@@ -9,6 +9,7 @@ import jeu.boutique.Caisse;
 import jeu.boutique.EcranCaisses;
 import jeu.boxe.BoxeADeux;
 import jeu.boxe.CombatSergent;
+import jeu.camp.Horloge;
 import jeu.campagne.Campagne;
 import jeu.campagne.EcranScene;
 import jeu.campagne.Mission;
@@ -281,6 +282,14 @@ public record Ordre(String nom, String args, String description, boolean libre, 
             if (a.length > 0 && !a[0].matches("[0-5]")) throw non("De 0 à 5.");
             Triche.camp = a.length == 0 ? -1 : Integer.parseInt(a[0]);
             return a.length == 0 ? "Le camp est comme dans ta campagne." : "Camp à l'étape " + a[0] + " : ferme la console pour le voir au menu."; }),
+        libre("heure", "[heure]", "Mettre le camp à une heure, de 0 à 23 (sans nombre : la vraie)", (c, a) -> {
+            if (a.length > 0 && !a[0].matches("1?\\d|2[0-3]")) throw non("De 0 à 23.");
+            Horloge.heure = a.length == 0 ? -1 : Integer.parseInt(a[0]);
+            return a.length == 0 ? "Le camp est à l'heure." : "Il est " + a[0] + " h au camp."; }),
+        libre("date", "[jour/mois]", "Mettre le camp à une date (sans date : la vraie). Par exemple : date 25/12", (c, a) -> {
+            try { Horloge.jour = a.length == 0 ? null : java.time.MonthDay.of(Integer.parseInt(a[0].split("/")[1]), Integer.parseInt(a[0].split("/")[0])); }
+            catch (RuntimeException e) { throw non("Par exemple : date 25/12."); }
+            return a.length == 0 ? "Le camp est à la bonne date." : "Au camp, on est le " + a[0] + "."; }),
         libre("son", "[bruitage]", "Jouer un bruitage (sans nom : la liste)", (c, a) -> {
             String nom = Son.noms().stream().filter(n -> n.equalsIgnoreCase(mot(a))).findFirst().orElseThrow(() -> non("Au choix : " + String.join(", ", Son.noms()) + "."));
             if (!Son.actif) throw non("Le son est coupé dans les options.");

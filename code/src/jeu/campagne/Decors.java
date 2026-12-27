@@ -59,7 +59,7 @@ public final class Decors {
     }
     static BufferedImage sergent(boolean pyjama, boolean parle) { return Images.une("campagne/sergent" + (pyjama ? "-pyjama" : "") + (parle ? "/parle" : "/repos")); }
     /** Les ampoules des guirlandes (étape 5), pour la nuit. */
-    static List<double[]> ampoules() {
+    public static List<double[]> ampoules() {
         List<double[]> l = new ArrayList<>();
         for (double[] f : GUIRLANDES) for (int k = 0; k < 7; k++) {
             double p = (k + 0.5) / 7;

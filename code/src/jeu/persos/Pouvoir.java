@@ -13,6 +13,7 @@ import jeu.campagne.regles.Regle;
 import jeu.commandes.Manette;
 import jeu.monstres.Monstre;
 import jeu.partie.Conseils;
+import jeu.partie.Contrat;
 import jeu.partie.Partie;
 import jeu.partie.Triche;
 
@@ -38,10 +39,13 @@ public final class Pouvoir {
     }
     public boolean pret() {
         Regle.Special s = p.regle().special();
-        return (s == null || s.possible()) && (Triche.pouvoir || charge >= requis());
+        return !bloque() && (s == null || s.possible()) && (Triche.pouvoir || charge >= requis());
     }
     public void victime() { remplir(1); }
+    /** Le contrat « Sans pouvoir » gèle la jauge. */
+    public boolean bloque() { return p.sousContrat(Contrat.SANS_POUVOIR); }
     public void remplir(int n) {
+        if (bloque()) return;
         boolean avant = pret();
         charge = Math.min(requis(), charge + n);
         if (!avant && pret()) { Son.effet("pouvoirPret"); Conseils.pouvoirPret(p); }

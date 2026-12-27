@@ -5,13 +5,14 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Path2D;
 import jeu.Fenetre;
+import jeu.base.Boite;
 import jeu.base.Donnees;
 import jeu.base.Langue;
 import jeu.base.MiseAJour;
 import jeu.base.Monde;
 import jeu.boutique.EcranCaisses;
+import jeu.camp.EcranCamp;
 import jeu.campagne.Bebe;
 import jeu.campagne.Campagne;
 import jeu.partie.Vertige;
@@ -20,10 +21,14 @@ import jeu.persos.Tenue;
 import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
-public class MenuPrincipal extends Menu {
-    @Override protected Lieu lieu() { return null; }
+public class MenuPrincipal extends SurCamp {
     public MenuPrincipal(Fenetre f) { super(f); }
     @Override public void retour() { }
+    @Override public void clic(double x, double y) {
+        double dx = Math.abs(x - f.ui.cx()), dy = y - f.ui.cy();
+        if (dx < panneau(f.ui.l / Monde.largeur) / 2 && dy > -135 && dy < 150 || dx < 384 && dy > 148 && dy < 194) return;   // sur le panneau ou la barre
+        super.clic(x, y);
+    }
     @Override public void dessiner(Ui ui) {
         ui.vignette(new Color(0, 0, 0, 60), new Color(0, 0, 0, 150), 1);
         Graphics2D g = ui.g;
@@ -35,8 +40,10 @@ public class MenuPrincipal extends Menu {
         neon(ui, nom, debut + titre / 2, y - 151.5, 44, 0, false);
         texte(g, MiseAJour.VERSION, debut + titre + 18, y - 165.5, petite, "#aaaaaa", -1, "#3a0000");
 
-        habitants(ui);
-        panneau(ui, panneau(ui.l / Monde.largeur), y - 135);
+        double large = panneau(ui.l / Monde.largeur);
+        habitants(ui, x - 138);
+        tentes(ui, false, new Boite(4, 62, x - large / 2 - 8, y + 85));     // entre les boutons ronds, le panneau et la barre
+        panneau(ui, large, y - 135);
         barre(ui, x - 384, y + 151);
         Color noir = new Color(0, 0, 0, 102);
         ui.rond("?", 20, 20, 40, 19, noir, Color.WHITE, () -> f.montrer(new EcranBriefing(f)));
@@ -109,11 +116,13 @@ public class MenuPrincipal extends Menu {
         Rubrique[] l = {
             new Rubrique("u1f480", "Boutique", () -> f.montrer(new EcranCaisses(f)), tenue),
             new Rubrique("u1f455", "Vestiaire", () -> f.montrer(new EcranVestiaire(f, this)), tenue),
+            new Rubrique("tente", "Camp", () -> f.montrer(new EcranCamp(f)), false),
             new Rubrique("u1f3af", "Défis", () -> f.montrer(new EcranDefis(f)), false),
             new Rubrique("u1f3c6", "Succès", () -> f.montrer(new EcranSucces(f)), false),
             new Rubrique("u1f4d6", "Bestiaire", () -> f.montrer(new EcranBestiaire(f)), monstre),
             new Rubrique("u1f4ca", "Stats", () -> f.montrer(new EcranStats(f)), false) };
-        double large = 768.0 / l.length;
+        double large = 768.0 / l.length, taille = 13.5;
+        for (Rubrique r : l) while (taille > 8 && largeur(g, r.nom, police(taille, true, 0)) > large - 48) taille -= 0.25;   // la même pour toutes
         alpha(g, 0.9);
         rect(g, x, y, 768, 44, "#1a1a1a");
         alpha(g, 1);
@@ -125,47 +134,10 @@ public class MenuPrincipal extends Menu {
             if (survol) { rect(g, x0 + 1, y + 1, large - 2, 42, "#3a3a3a"); rect(g, x0 + 1, y + 41, large - 2, 2, Ui.ROUGE); }
             if (i > 0) rect(g, x0, y + 10, 1, 24, "#444444");
             ui.emoji(r.icone, x0 + 24, y + 22, 22);
-            double taille = 13.5;
-            while (taille > 8 && largeur(g, r.nom, police(taille, true, 0)) > large - 50) taille -= 0.25;
             ui.gauche(r.nom, x0 + 42, y + (crane ? 19.5 : 26.5), taille, true, survol ? Ui.BLANC : "#dddddd");
             if (crane) { String c = Langue.fixe(Progres.compte("cranes") + " " + Langue.traduire("crânes")); ui.gauche(c, x0 + 42, y + 34, Math.min(11, 11 * (large - 48) / largeur(g, c, police(11, true, 0))), true, "#ffb04a"); }
             if (r.nouveau) ui.pastille(x0 + large - 8, y + 6, temps());
         }
-    }
-
-    /** Ceux qui se promènent dans le camp, derrière : un clic, et ils répondent. */
-    private void habitants(Ui ui) {
-        Habitants h = f.fond.habitants;
-        double k = ui.l / Monde.largeur, recul = FondMenu.recul();   // du décor à l'écran
-        for (Habitants.Habitant r : h.tous()) {
-            double x = (r.x - recul) * k, bas = ui.cy() + (r.y - Monde.HAUTEUR / 2) * k;
-            if (ui.zone(x - 15 * k, bas - 60 * k, 30 * k, 60 * k, true, () -> h.parler(r)) && h.parle != r) etiquette(ui, r, x, bas - 66 * k);
-        }
-        Habitants.Habitant q = h.parle;                        // la bulle en dernier, par-dessus les noms
-        if (q != null) { double bas = ui.cy() + (q.y - Monde.HAUTEUR / 2) * k; bulle(ui, q, h.bulle, (q.x - recul) * k, bas - 60 * k, bas); }
-    }
-    private void etiquette(Ui ui, Habitants.Habitant q, double x, double y) {
-        double l = largeur(ui.g, q.nom(), police(12.8, true, 0)) + 16, x0 = Math.max(6, x - l / 2);
-        teinte(ui.g, 0, 0.75);
-        rect(ui.g, x0, y - 14, l, 20);
-        ui.texte(q.nom(), x0 + l / 2, y + 0.5, 12.8, true, q.couleur());
-    }
-    /** Sa réplique, au-dessus de lui ou à ses pieds : elle reste dans le camp, sans cacher ni le titre ni les boutons (quatre lignes au plus). */
-    private void bulle(Ui ui, Habitants.Habitant q, String texte, double x, double tete, double pieds) {
-        Graphics2D g = ui.g;
-        Font police = police(12, true, 0);
-        double l = 214, h = 25 + 15 * lignes(g, texte, l - 18, police), x0 = Monde.borner(x - 60, 8, Math.max(8, ui.cx() - 138 - l)), haut = ui.cy() - 141;
-        boolean dessous = tete - h - 8 < haut && pieds + 10 + h < ui.cy() + 148;
-        double y0 = dessous ? pieds + 10 : Math.max(haut, tete - h - 8), p = Monde.borner(x, x0 + 14, x0 + l - 14), base = dessous ? y0 + 1 : y0 + h - 1;
-        couleur(g, "#000000");
-        Path2D.Double pointe = new Path2D.Double();
-        pointe.moveTo(p - 8, base); pointe.lineTo(p + 8, base); pointe.lineTo(p, base + (dessous ? -9 : 9)); pointe.closePath();
-        g.fill(pointe);
-        rect(g, x0, y0, l, h);
-        rect(g, x0 + 2, y0 + 2, l - 4, h - 4, "#f4efe0");
-        rect(g, x0 + 2, y0 + 2, l - 4, 16, "#2a2a2a");
-        ui.gauche(q.nom(), x0 + 9, y0 + 14, 11.2, true, q.couleur());
-        paragraphe(g, texte, x0 + 9, y0 + 31, l - 18, 15, police, "#1a1a1a", -1);
     }
 
     /** Sous café, plus de difficulté à choisir : le chemin vers l'antidote. */

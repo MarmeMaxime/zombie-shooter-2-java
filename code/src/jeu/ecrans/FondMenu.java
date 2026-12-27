@@ -7,7 +7,9 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import jeu.base.Monde;
-import jeu.campagne.Campagne;
+import jeu.base.Son;
+import jeu.camp.Climat;
+import jeu.camp.Tente;
 import jeu.campagne.Decors;
 import jeu.monstres.Espece;
 import jeu.persos.Perso;
@@ -17,11 +19,12 @@ import jeu.persos.Tenue;
 public final class FondMenu {
     private static final Espece[] ARRIVANTS = { Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.TANK, Espece.JOGGEUR, Espece.EMEUTE, Espece.PONDEUSE, Espece.INFIRMIER };
 
-    private static final class Passant { Espece e; double x, y, v, temps, mort = -1; int pv; }
+    private static final class Passant { Espece e; double x, y, v, temps, saut, mort = -1; int pv; }
 
     private final List<Passant> passants = new ArrayList<>();
     private final List<double[]> balles = new ArrayList<>();
     public final Habitants habitants = new Habitants();
+    private final Climat climat = new Climat();
     private double t, arrivee, y = 200, recharge = 1, tir;
 
     /** Juste devant le mur du camp, et la largeur qu'il prend avec son arme. */
@@ -41,13 +44,24 @@ public final class FondMenu {
         passants.add(z);
     }
 
-    void dessiner(Graphics2D g, double dt, Perso perso) {
+    private static final double SAUT = 0.3;
+    /** Un clic sur le décor, en coordonnées du monde : un zombie sursaute, le perso tire, le reste du camp réagit. */
+    void toucher(double x, double y, double dx) {
+        for (Passant z : passants.reversed()) if (z.mort < 0 && x > z.x + 10 && x < z.x + 54 && y > z.y && y < z.y + 64) { z.saut = SAUT; z.x += 14; Son.effet("grognement"); return; }
+        double devant = DEVANT + dx;
+        if (x > devant && x < devant + 52 && y > this.y && y < this.y + 64) { tir = 0.25; balles.add(new double[] { devant + 50, this.y + 28 }); Son.effet("fusil"); return; }
+        climat.toucher(x - dx, y);
+    }
+
+    /** dx : où est le camp dans l'écran (négatif : il dépasse à gauche). */
+    void dessiner(Graphics2D g, double dt, Perso perso, double dx) {
         t += dt;
-        double recul = recul(), xPerso = DEVANT - recul;
+        double xPerso = DEVANT + dx;
         if ((arrivee -= dt) <= 0) { arriver(); arrivee = 1.4 + Math.random() * 1.2; }
         Passant cible = null;
         for (Passant z : passants) {
             z.temps += dt;
+            z.saut -= dt;
             if (z.mort >= 0) { z.mort += dt; continue; }
             z.x -= z.v * dt;
             if (z.x < Monde.largeur * 0.85 && (cible == null || z.x < cible.x)) cible = z;
@@ -64,16 +78,17 @@ public final class FondMenu {
         });
 
         habitants.maj(dt, perso);
+        climat.avancer(dt);
         AffineTransform avant = g.getTransform();
-        g.translate(-recul, 0);
-        Decors.camp(g, Monde.largeur + recul, Campagne.etape());
+        g.translate(dx, 0);
+        climat.sol(g, dx, Monde.largeur - dx);
         Decors.feu(g, t);
         habitants.dessiner(g, t);
-        Decors.poser(g, Decors.JEEP, Decors.JEEP_X, Decors.JEEP_Y);
+        climat.jeep(g);
         g.setTransform(avant);
         for (Passant z : passants) {
             BufferedImage img = z.e.marche[(int) (z.temps / z.e.dureeImage) % z.e.marche.length];
-            if (z.mort < 0) { image(g, img, z.x, z.y, 64, 64); continue; }
+            if (z.mort < 0) { image(g, img, z.x, z.y - 10 * Math.sin(Math.max(0, z.saut) / SAUT * Math.PI), 64, 64); continue; }
             alpha(g, 1 - z.mort / 0.8);
             g.translate(z.x + 32, z.y + 64);
             g.rotate(Math.min(1, z.mort / 0.3) * Math.PI / 2);
@@ -85,6 +100,10 @@ public final class FondMenu {
         Tenue tenue = Tenue.portee(perso);
         Tenue.Sprites s = Tenue.sprites(perso, tenue);
         Tenue.dessiner(g, tenue, tir > 0 ? s.tir() : s.arret(), xPerso, y, 64, 0, System.nanoTime() / 1e9);
+        climat.ciel(g, dx, t);
+        g.translate(dx, 0);
+        for (Tente q : Tente.montees()) if (q.perso != perso && habitants.dort(q.perso)) Climat.dormir(g, q.dehors, t + q.ordinal());
+        g.setTransform(avant);
     }
 
 }

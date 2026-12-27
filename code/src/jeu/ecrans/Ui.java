@@ -109,6 +109,8 @@ public final class Ui {
     private boolean sous(Boite b, Boite masque) { return sous(b) && (masque == null || sous(masque)); }
     private boolean sous(Boite b) { return sourisX >= b.x() && sourisX < b.x() + b.l() && sourisY >= b.y() && sourisY < b.y() + b.h(); }
     private int choisi() { return focus >= 0 && focus < boutons.size() ? focus : parDefaut; }
+    /** Après un clic de souris, Entrée revient au bouton principal (aux flèches ou à la manette, on reste où on est). */
+    void revenir() { if (!clavier) focus = -1; }
     public void valider() { if (choisi() < boutons.size()) presser(boutons.get(choisi())); }
     private void presser(Bouton b) {
         if (!b.actif || b.action == null) return;

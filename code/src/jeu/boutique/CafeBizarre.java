@@ -4,6 +4,7 @@ import static jeu.base.Dessin.*;
 import java.awt.Graphics2D;
 import jeu.Fenetre;
 import jeu.base.Son;
+import jeu.camp.Tente;
 import jeu.ecrans.Menu;
 import jeu.ecrans.Ui;
 import jeu.progression.Sauvegarde;
@@ -22,6 +23,7 @@ class CafeBizarre extends Menu {
     @Override public void dessinerFond(Graphics2D g, double dt) { super.dessinerFond(g, dt); this.dt = dt; }
     @Override public void retour() { f.montrer(boutique); boutique.dire("Voilà une décision raisonnable. On en prend peu, dans ma boutique."); }
     private void boire() {
+        Tente.cafeBu();
         Sauvegarde.ecrire("sousCafe", true);
         Son.effet("danseur");
         f.montrer(boutique);
