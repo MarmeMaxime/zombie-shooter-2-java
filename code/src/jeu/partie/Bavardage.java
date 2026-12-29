@@ -24,7 +24,7 @@ public final class Bavardage {
     public void toutDeSuite(Donnees ligne) { file.addFirst(ligne); reste = Math.min(reste, 0); }
     public void vider() { file.clear(); reste = 0; }
     public static Donnees ligne(String qui, String texte) { return new Donnees(Map.of("qui", qui, "texte", texte)); }
-    void dire(Donnees l) { m.dire(Donnees.orateur(l.texte("qui")), l.texte("texte")); }
+    void dire(Donnees l) { m.dire(Orateur.de(l.texte("qui")), l.texte("texte")); }
 
     /** Rend la réplique qui vient de commencer (vide sinon). */
     public Donnees maj(double dt) {

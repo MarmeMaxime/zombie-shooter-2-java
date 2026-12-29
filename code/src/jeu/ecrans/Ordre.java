@@ -10,6 +10,7 @@ import jeu.boutique.EcranCaisses;
 import jeu.boxe.BoxeADeux;
 import jeu.boxe.CombatSergent;
 import jeu.camp.Horloge;
+import jeu.camp.Visite;
 import jeu.campagne.Campagne;
 import jeu.campagne.EcranScene;
 import jeu.campagne.Mission;
@@ -290,6 +291,10 @@ public record Ordre(String nom, String args, String description, boolean libre, 
             try { Horloge.jour = a.length == 0 ? null : java.time.MonthDay.of(Integer.parseInt(a[0].split("/")[1]), Integer.parseInt(a[0].split("/")[0])); }
             catch (RuntimeException e) { throw non("Par exemple : date 25/12."); }
             return a.length == 0 ? "Le camp est à la bonne date." : "Au camp, on est le " + a[0] + "."; }),
+        libre("visite", "[nom]", "Choisir qui l'on surprend dans sa tente (sans nom : au hasard)", (c, a) -> {
+            Visite v = a.length == 0 ? null : Visite.LISTE.stream().filter(q -> q.id().equalsIgnoreCase(a[0])).findFirst().orElseThrow(() -> non("Au choix : " + String.join(", ", Visite.LISTE.stream().map(Visite::id).toList()) + "."));
+            Visite.forcee = v == null ? null : v.id();
+            return v == null ? "Les visites se font au hasard." : v.tente().titre + " : va voir."; }),
         libre("son", "[bruitage]", "Jouer un bruitage (sans nom : la liste)", (c, a) -> {
             String nom = Son.noms().stream().filter(n -> n.equalsIgnoreCase(mot(a))).findFirst().orElseThrow(() -> non("Au choix : " + String.join(", ", Son.noms()) + "."));
             if (!Son.actif) throw non("Le son est coupé dans les options.");

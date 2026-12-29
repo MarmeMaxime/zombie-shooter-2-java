@@ -9,8 +9,8 @@ import jeu.Fenetre;
 import jeu.base.Boite;
 import jeu.base.Donnees;
 import jeu.base.Langue;
-import jeu.base.MiseAJour;
 import jeu.base.Monde;
+import jeu.base.Version;
 import jeu.boutique.EcranCaisses;
 import jeu.camp.EcranCamp;
 import jeu.campagne.Bebe;
@@ -36,13 +36,14 @@ public class MenuPrincipal extends SurCamp {
         // Le titre et sa version, centrés ensemble
         Font petite = police(17, true, 0);
         String nom = Langue.fixe("ZOMBIE SHOOTER 2");
-        double titre = largeur(g, nom, police(44, true, 0)), version = largeur(g, MiseAJour.VERSION, petite), debut = x - (titre + 18 + version) / 2;
+        double titre = largeur(g, nom, police(44, true, 0)), version = largeur(g, Version.ACTUELLE, petite), debut = x - (titre + 18 + version) / 2;
         neon(ui, nom, debut + titre / 2, y - 151.5, 44, 0, false);
-        texte(g, MiseAJour.VERSION, debut + titre + 18, y - 165.5, petite, "#aaaaaa", -1, "#3a0000");
+        texte(g, Version.ACTUELLE, debut + titre + 18, y - 165.5, petite, "#aaaaaa", -1, "#3a0000");
 
         double large = panneau(ui.l / Monde.largeur);
-        habitants(ui, x - 138);
-        tentes(ui, false, new Boite(4, 62, x - large / 2 - 8, y + 85));     // entre les boutons ronds, le panneau et la barre
+        Boite libre = new Boite(4, 62, x - large / 2 - 8, y + 85);     // entre les boutons ronds, le panneau et la barre
+        habitants(ui, x - 138, libre);
+        tentes(ui, false, libre);
         panneau(ui, large, y - 135);
         barre(ui, x - 384, y + 151);
         Color noir = new Color(0, 0, 0, 102);

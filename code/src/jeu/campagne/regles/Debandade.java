@@ -54,10 +54,10 @@ public class Debandade extends Regle {
         if (x >= Monde.largeur * 0.5) return true;
         parle = true;
         p.monstres.clear();
-        List<Dialogue.Replique> lignes = new ArrayList<>(d.repliques());
+        List<Dialogue.Replique> lignes = new ArrayList<>(Dialogue.Replique.toutes(d));
         if (averti) {   // il le fait remarquer, après « Ne m'appelle pas comme ça. »
             List<Dialogue.Replique> plainte = new ArrayList<>();
-            for (Dialogue.Replique r : tirAmi().de("touche").repliques()) plainte.add(new Dialogue.Replique(r.qui(), r.texte().replace("{n}", "" + (touches + 1)), r.bouton(), r.action()));
+            for (Dialogue.Replique r : Dialogue.Replique.toutes(tirAmi().de("touche"))) plainte.add(new Dialogue.Replique(r.qui(), r.texte().replace("{n}", "" + (touches + 1)), r.bouton(), r.action()));
             lignes.addAll(Math.min(5, lignes.size()), plainte);
         }
         m.raconter(lignes, () -> m.terminer(true));
@@ -73,7 +73,7 @@ public class Debandade extends Regle {
         if (!averti) {
             averti = true;
             m.plusTard(0, this::arreterLesTirs);   // celles déjà en vol ne comptent pas
-            m.raconter(tirAmi().de("avertissement").repliques(), this::arreterLesTirs);
+            m.raconter(Dialogue.Replique.toutes(tirAmi().de("avertissement")), this::arreterLesTirs);
             return true;
         }
         List<Donnees> cris = tirAmi().liste("cris");
@@ -88,7 +88,7 @@ public class Debandade extends Regle {
         p.monstres.clear();
         Son.effet("mort");
         p.secouer(3);
-        m.plusTard(0.9, () -> m.raconter(tirAmi().de("fin").repliques(), () -> {
+        m.plusTard(0.9, () -> m.raconter(Dialogue.Replique.toutes(tirAmi().de("fin")), () -> {
             Sauvegarde.poser("campagne.secret.tirAmi", 1);
             Sauvegarde.sauver();
             Progres.verifierSucces();

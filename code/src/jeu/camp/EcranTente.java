@@ -17,12 +17,15 @@ import jeu.base.Son;
 import jeu.camp.Horloge.Moment;
 import jeu.commandes.Manette;
 import jeu.ecrans.Ecran;
+import jeu.ecrans.Habitants;
 import jeu.ecrans.Menu;
 import jeu.ecrans.MenuPrincipal;
 import jeu.ecrans.Ui;
 import jeu.monstres.Espece;
 import jeu.partie.Dialogue;
 import jeu.partie.Orateur;
+import jeu.persos.Tenue;
+import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** Dans une tente. Chaque chose a sa place, et n'est là qu'une fois gagnée : rien ne dit ce qui manque. */
@@ -36,8 +39,9 @@ public final class EcranTente extends Menu {
     private String nom = "", phrase = "", cle = "";
     private List<Tente.Objet> contenu = List.of();
     private BufferedImage piece;
+    private final Presents presents;
 
-    public EcranTente(Fenetre f, Tente tente, Ecran avant) { super(f); this.tente = tente; this.avant = avant; }
+    public EcranTente(Fenetre f, Tente tente, Ecran avant) { super(f); this.tente = tente; this.avant = avant; presents = new Presents(f.fond.habitants); presents.installer(tente); }
     @Override public void retour() { f.montrer(avant instanceof EcranCamp ? new EcranCamp(f) : new MenuPrincipal(f)); }
 
     /* ---------- Toucher ---------- */
@@ -56,11 +60,36 @@ public final class EcranTente extends Menu {
         Boite b = o.zone() != null ? o.zone() : new Boite(o.poses().getFirst().x(), o.poses().getFirst().y(), 40, 20);
         reactions.jouer(o.bruit(), x + (b.x() + b.l() / 2) * p, (b.y() + b.h() / 2) * p);
         nom = o.nom(); phrase = o.dit();
+        Tente.noter(Tente.TOUCHE, tente.id() + "." + o.id());
         if (!o.interdit() || tente.menaces.isEmpty()) return;
         phrase = "";
         boolean derniere = ++essais >= tente.menaces.size();
-        dialogue.dire(Orateur.valueOf(tente.name()), tente.menaces.get(essais - 1), "Suite ▶", () -> { if (derniere) sortir(); });
+        dialogue.dire(Orateur.valueOf(tente.name()), tente.menaces.get(essais - 1), "Suite ▶", () -> { if (derniere) { Tente.noter(Tente.VIREE, tente.id()); sortir(); } });
     }
+    /* ---------- Ceux qui sont là ---------- */
+    private void parler(Presents.Present q) {
+        List<String> l = Habitants.repliques(q.perso);
+        phrase = "";
+        Tente.noter(Tente.TOUCHE, "qui." + q.orateur().name().toLowerCase());
+        dialogue.dire(q.orateur(), l.get((int) (Math.random() * l.size())), "Suite ▶", null);
+    }
+    private void jouer(Visite v) {
+        phrase = "";
+        dialogue.raconter(v.lignes(), () -> { v.vue(); if (v.dehors()) sortir(); });
+    }
+    /** Il est couché : la nuit, seulement si on ne le voit pas debout. */
+    private boolean endormi() { return tente.perso != null && tente.perso != f.perso && f.fond.habitants.dort(tente.perso) && !presents.contient(tente.perso); }
+    /** Sa tête sur l'oreiller, ou au-dessus des coussins pour Lassie ; ce qui la couvre vient après. */
+    private void dormeur(Graphics2D g) {
+        BufferedImage i = Tenue.sprites(tente.perso, Tenue.portee(tente.perso)).arret();
+        if (tente == Tente.LASSIE) { g.drawImage(i.getSubimage(0, 0, 64, 30), 231, 109, null); return; }
+        var droit = g.getTransform();
+        g.translate(217, 136);
+        g.rotate(-Math.PI / 2);
+        g.drawImage(i.getSubimage(12, 0, 28, 19), 0, 0, null);
+        g.setTransform(droit);
+    }
+
     /** Les ombres restent par terre. */
     private static boolean fixe(Tente.Pose p) { return p.image().endsWith("-ombre"); }
     /** Trois fois, c'est trop : on nous met dehors. */
@@ -80,6 +109,7 @@ public final class EcranTente extends Menu {
         for (Donnees d : TOUCHES.liste("tente")) {
             double[] z = d.nombres("zone");
             if (!new Boite(z[0], z[1], z[2], z[3]).contient(tx, ty)) continue;
+            Tente.noter(Tente.TOUCHE, "meuble." + TOUCHES.liste("tente").indexOf(d));
             if (d.a("lampe")) eteinte = !eteinte;
             if (d.a("passant")) passant = 0;
             if (d.a("geste")) {   // un meuble : on secoue ce morceau de l'image
@@ -119,6 +149,7 @@ public final class EcranTente extends Menu {
         essais = 0;
         List<Tente> l = Tente.montees();
         tente = l.get(Math.floorMod(l.indexOf(tente) + sens, l.size()));
+        presents.installer(tente);
         phrase = "";
     }
 
@@ -129,6 +160,10 @@ public final class EcranTente extends Menu {
         avancer(dt);
         reactions.avancer(dt);
         dialogue.maj(dt);
+        f.fond.habitants.maj(dt, f.perso);           // le camp continue de vivre, dehors
+        presents.avancer(dt, dialogue.ouvert());
+        Visite v = dialogue.ouvert() ? null : presents.aJouer(dt);
+        if (v != null) jouer(v);
         if (passant >= 0 && (passant += dt) > TRAVERSEE) passant = -1;
         preparer();
         double x = bord();
@@ -137,6 +172,13 @@ public final class EcranTente extends Menu {
         image(g, piece, x, 0, Tente.LARGEUR * Tente.PIXEL, Tente.HAUTEUR * Tente.PIXEL);
         if (passant >= 0) passant(g, x);
         reactions.gestes(g, teinte());
+        if (endormi()) {
+            var droit = g.getTransform();
+            g.translate(x, 0); g.scale(Tente.PIXEL, Tente.PIXEL);
+            Climat.dormir(g, new Boite(tente == Tente.LASSIE ? 244 : 216, tente == Tente.LASSIE ? 96 : 116, 20, 20), temps());
+            g.setTransform(droit);
+        }
+        presents.dessiner(g, temps(), teinte(), dialogue.bouche(Orateur.SERGENT) ? Orateur.SERGENT : null, dialogue.ouvert());
         reactions.eclats(g);
     }
     private static BufferedImage img(String nom) { return Images.une("camp/" + nom); }
@@ -144,7 +186,8 @@ public final class EcranTente extends Menu {
     private void preparer() {
         Moment m = Horloge.moment();
         contenu = tente.contenu();
-        String neuve = tente + " " + m + eteinte + Horloge.saison() + contenu.stream().map(o -> reactions.bouge(o.id()) ? "~" + o.id() : o.id()).toList();
+        boolean endormi = endormi();
+        String neuve = tente + " " + m + eteinte + endormi + Horloge.saison() + contenu.stream().map(o -> reactions.bouge(o.id()) ? "~" + o.id() : o.id()).toList();
         if (neuve.equals(cle)) return;
         cle = neuve;
         String dossier = "tentes/" + tente.id() + "/";
@@ -159,6 +202,7 @@ public final class EcranTente extends Menu {
             g.fillRect((int) PHOTO.x(), (int) PHOTO.y(), (int) PHOTO.l(), (int) PHOTO.h());
         }
         g.setComposite(AlphaComposite.SrcOver);
+        if (endormi) dormeur(g);
         for (Tente.Objet o : contenu) for (Tente.Pose p : o.poses()) if (fixe(p) || !reactions.bouge(o.id())) g.drawImage(img(dossier + p.image()), p.x(), p.y(), null);
         g.setColor(teinte(m));
         g.fillRect(0, 0, Tente.LARGEUR, Tente.HAUTEUR);
@@ -204,6 +248,11 @@ public final class EcranTente extends Menu {
             alpha(g, 0.4 + 0.12 * Math.sin(temps() * 5));
             for (Tente.Pose q : o.poses()) { BufferedImage s = Images.filtree(img("tentes/" + tente.id() + "/" + q.image()), Images.Filtre.BLANC); image(g, s, x0 + q.x() * p, y0 + q.y() * p, s.getWidth() * p, s.getHeight() * p); }
             alpha(g, 1);
+        }
+        for (Presents.Present q : List.copyOf(presents.tous())) {       // ceux qui sont là, devant les objets
+            double large = 48 * k, haut = 112 * k;
+            if (q.x < 24 || q.x > Monde.largeur - 24 || !ui.zone(q.x * k - large / 2, ui.cy() + (q.y - Monde.HAUTEUR / 2) * k - haut, large, haut, true, () -> parler(q))) continue;
+            ui.ajuste(q.orateur().nom, q.x * k, ui.cy() + (q.y - Monde.HAUTEUR / 2) * k - haut - 6, 13, true, 120, Ui.OR, 0);
         }
         if (!phrase.isEmpty()) {
             double large = 560, h = 16 + 19 * lignes(g, phrase, large - 28, police(14.4, true, 0)), y = Math.max(6, y0 + 8), titre = nom.isEmpty() ? 0 : 16;

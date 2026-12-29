@@ -12,6 +12,7 @@ import jeu.base.Son;
 import jeu.campagne.Decors;
 import jeu.commandes.Manette;
 import jeu.monstres.Monstre;
+import jeu.partie.Dialogue;
 import jeu.partie.Orateur;
 import jeu.partie.Partie;
 import jeu.persos.Joueur;
@@ -65,7 +66,7 @@ public class Charges extends Regle implements Regle.Special {
         if (chute > 2 && !dit) {
             dit = true;
             m.taire();
-            m.raconter(d.de("boum").repliques(), () -> m.terminer(true));
+            m.raconter(Dialogue.Replique.toutes(d.de("boum")), () -> m.terminer(true));
         }
         return true;
     }

@@ -33,6 +33,8 @@ public enum Orateur {
         this.nom = nom; this.voix = voix.isEmpty() ? "" : "voix" + voix; this.repos = repos; this.parle = parle; this.perso = perso; this.x = x; this.y = y;
     }
 
+    /** « sergentRadio » devient SERGENT_RADIO. */
+    public static Orateur de(String id) { return valueOf(id.replaceAll("([A-Z])", "_$1").toUpperCase()); }
     boolean parRadio() { return repos.startsWith("radio/"); }
     /** Un perso, dans cette tenue-là. */
     public BufferedImage visage(Tenue t) { return perso == null ? visage(false) : Tenue.sprites(perso, t).arret().getSubimage(x, y, 22, 22); }

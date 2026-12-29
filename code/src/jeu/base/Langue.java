@@ -1,8 +1,7 @@
 package jeu.base;
 
 import java.util.*;
-import jeu.campagne.Campagne;
-import jeu.persos.Perso;
+import java.util.function.Predicate;
 
 /** Une langue du jeu. Tout le jeu est écrit en français ; Dessin passe chaque texte par ici juste avant de l'écrire. */
 public abstract class Langue {
@@ -14,7 +13,7 @@ public abstract class Langue {
             @Override String etirer(String cri, int n) { return (cri + cri.substring(cri.length() - 1).repeat(n)).substring(0, n); }
         },
         // Un jappement : « yiiip », et deux pour un mot long : « yip-yiiip »
-        new Cris("renard", "Renard 🦊", Perso.LASSIE, "yip yap kon wif kyu glap ouap nyip kekk snif kyah raow awou miw") {
+        new Cris("renard", "Renard 🦊", "lassie", "yip yap kon wif kyu glap ouap nyip kekk snif kyah raow awou miw") {
             @Override String etirer(String cri, int n) {
                 String debut = n > 6 ? cri + "-" : "";
                 int plus = Math.max(1, n - debut.length() - cri.length() + 1);
@@ -26,13 +25,14 @@ public abstract class Langue {
     private static Langue courante = TOUTES.getFirst();
 
     public final String code, nom;
-    public final Perso perso;                                       // elle s'apprend en débloquant ce perso (ou null)
-    Langue(String code, String nom, Perso perso) { this.code = code; this.nom = nom; this.perso = perso; }
+    public final String perso;                                      // elle s'apprend en débloquant ce perso : son Perso.id (ou null)
+    public static Predicate<String> debloque = id -> false;         // (la fenêtre le branche sur la campagne)
+    Langue(String code, String nom, String perso) { this.code = code; this.nom = nom; this.perso = perso; }
     Langue(String code, String nom) { this(code, nom, null); }
 
     /** Ce texte français, dans cette langue. */
     abstract String dire(String t);
-    public boolean connue() { return perso == null || Campagne.debloque(perso); }
+    public boolean connue() { return perso == null || debloque.test(perso); }
     public boolean choisie() { return this == courante; }
 
     public static void choisir(String code) {
@@ -59,7 +59,7 @@ public abstract class Langue {
     private abstract static class Cris extends Langue {
         private static final java.util.regex.Pattern MOT = java.util.regex.Pattern.compile("[A-Za-zÀ-ÿŒœ]+(?:['’-][A-Za-zÀ-ÿŒœ]+)*");
         private final String[] cris;
-        Cris(String code, String nom, Perso perso, String cris) { super(code, nom, perso); this.cris = cris.split(" "); }
+        Cris(String code, String nom, String perso, String cris) { super(code, nom, perso); this.cris = cris.split(" "); }
         abstract String etirer(String cri, int n);
         @Override String dire(String t) { return MOT.matcher(t).replaceAll(m -> crier(m.group())); }
         private String crier(String mot) {

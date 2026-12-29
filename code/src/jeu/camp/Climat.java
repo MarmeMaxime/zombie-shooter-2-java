@@ -69,14 +69,16 @@ public final class Climat {
             int l = p.image.getWidth(), h = p.image.getHeight();
             if (!new Boite(p.x - 3, p.y - 3, l + 6, h + 6).contient(x, y)) continue;
             Donnees d = TOUCHES.de("poses").de(p.nom);
+            Tente.noter(Tente.TOUCHE, "camp." + p.nom);
             if (d.a("geste")) reactions.bouger(p.nom, p.image, p.dessous, p.x, p.y, l, h, d.texte("geste"), 0);
             reactions.jouer(d, x, y);
             return;
         }
-        if (new Boite(Decors.JEEP_X, Decors.JEEP_Y + 26, 90, 56).contient(x, y)) { klaxon = 0.36; reactions.jouer(TOUCHES.de("poses").de("jeep"), x, y); return; }
+        if (new Boite(Decors.JEEP_X, Decors.JEEP_Y + 26, 90, 56).contient(x, y)) { klaxon = 0.36; Tente.noter(Tente.TOUCHE, "camp.jeep"); reactions.jouer(TOUCHES.de("poses").de("jeep"), x, y); return; }
         for (Donnees d : TOUCHES.liste("camp").reversed()) {
             double[] z = d.nombres("zone");
             if (d.nombre("etape") <= Campagne.etape() && new Boite(z[0], z[1], z[2], z[3]).contient(x, y)) {
+                Tente.noter(Tente.TOUCHE, "camp." + TOUCHES.liste("camp").indexOf(d));
                 if (d.a("geste")) reactions.bouger("camp", EcranTente.copie(sol, (int) z[0] + gauche, (int) z[1], (int) z[2], (int) z[3]), null, z[0], z[1], z[2], z[3], d.texte("geste"), 0);
                 reactions.jouer(d, x, y);
                 return;

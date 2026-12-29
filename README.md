@@ -52,7 +52,8 @@ Une classe va dans le paquet de son sujet, et n'est `public` que si un autre paq
 | Paquet | Ce qu'il contient |
 |---|---|
 | `jeu` | `Fenetre` seulement : c'est elle que le lanceur appelle, elle ne doit changer ni de nom ni de place |
-| `jeu.base` | les outils communs : dessin, images, son, langues, données, mises à jour |
+| `jeu.base` | les outils communs : dessin, images, son, langues, données ; il ne dépend d'aucun autre paquet |
+| `jeu.miseajour` | la recherche des nouvelles versions, et ce que le joueur en voit |
 | `jeu.commandes` | le clavier, la souris, la manette et leurs réglages |
 | `jeu.progression` | la sauvegarde, les succès, les défis, les statistiques |
 | `jeu.persos` | les personnages, leurs armes, leurs pouvoirs et leurs tenues |
@@ -67,7 +68,7 @@ Une classe va dans le paquet de son sujet, et n'est `public` que si un autre paq
 
 - `lanceur.Lanceur` : ce que le `.exe` ouvre ; il démarre le jeu, et revient à la version d'avant si une mise à jour ne marche pas. `MiseAJour` : cherche et télécharge la suivante. `QuoiDeNeuf` : ce qu'elle apporte, écrit dans `code/ressources/nouveautes.json` (à compléter avant de publier).
 - `Fenetre` : la fenêtre et la boucle de jeu. `Ui` : les boutons et les textes. `Dessin` : les formes et l'écriture.
-- `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie.
+- `Ecran` (interface) : ce que la fenêtre affiche. `Menu` et `EcranListe` (abstraites) et leurs écrans, `EcranJeu` pendant la partie : son déroulement et ses commandes ; ce qu'on y lit est dans `BarreDuHaut`, `BoutiqueVagues` et `FinDePartie`.
 - `Pilote` : le Sergent qui joue tout seul en difficulté Bébé (`Bebe` : ce qu'elle ouvre, ce qu'il raconte).
 - `Habitants` : les persos débloqués qui se promènent dans le camp du menu, et leurs répliques (`code/ressources/camp.json` ; « apres » : seulement une fois cette mission réussie).
 - `Climat` dessine le camp selon `Horloge` (console : `heure` et `date` pour la forcer). `Tente` : ce qu'il y a dans chacune et quand ça arrive (`code/ressources/camp/tentes.json`) ; `Reactions` : ce que font les choses quand on y touche (gestes, bruits, effets ; pour le décor, `touches.json`). `Contrat` : les contrats du mode Vagues.

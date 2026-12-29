@@ -17,7 +17,7 @@ import jeu.progression.Sauvegarde;
  *  Elle ouvre la suite, les persos et les modes, mais ne donne ni succès, ni crânes, ni tenues, ni records. */
 public final class Bebe {
     private static final Donnees RECIT = Donnees.lire("campagne/bebe");
-    public static final List<Dialogue.Replique> COMMANDES = RECIT.de("commandes").repliques();   // quand on touche aux commandes
+    public static final List<Dialogue.Replique> COMMANDES = Dialogue.Replique.toutes(RECIT.de("commandes"));   // quand on touche aux commandes
     private static final String SCENE = "bebe.", APRES = SCENE + "apres.", FIN = SCENE + "fin";
 
     /* ---------- Le choix ---------- */

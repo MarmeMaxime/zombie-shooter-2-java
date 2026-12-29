@@ -1,0 +1,33 @@
+[
+  { "id": "conserves", "tente": "SOLDAT", "lignes": [
+    ["BRUTUS", "Je vérifiais ses conserves."],
+    ["SOLDAT", "…"],
+    ["BRUTUS", "Il en manque trois. Elles étaient bonnes."]
+  ] },
+  { "id": "sieste", "tente": "MIRA", "lignes": [
+    ["LASSIE", "Je dors ici. C'est la seule tente sèche."],
+    ["MIRA", "Tu es couchée sur une bombe."],
+    ["LASSIE", "Elle est tiède."]
+  ] },
+  { "id": "allumettes", "tente": "SERGENT", "dehors": true, "lignes": [
+    ["MIRA", "Je cherche mes allumettes."],
+    ["SERGENT", "Elles sont bien cachées."],
+    ["MIRA", "Dans la cafetière ?"],
+    ["SERGENT", "Sortez. Tous les deux."]
+  ] },
+  { "id": "haltere", "tente": "BRUTUS", "lignes": [
+    ["SERGENT", "Ton haltère est mal rangé."],
+    ["BRUTUS", "Alors range-le, Chef Cigare."],
+    ["SERGENT", "… Il est très bien là."]
+  ] },
+  { "id": "chauve", "tente": "LASSIE", "lignes": [
+    ["BRUTUS", "Je peux emprunter le sèche-cheveux ?"],
+    ["LASSIE", "Tu es chauve."],
+    ["BRUTUS", "C'est pour la chèvre."]
+  ] },
+  { "id": "inventaire", "tente": "SOUVENIRS", "lignes": [
+    ["SERGENT", "Je fais l'inventaire."],
+    ["SOLDAT", "…"],
+    ["SERGENT", "Non, je ne suis pas ému. C'est la poussière."]
+  ] }
+]

@@ -6,7 +6,7 @@ import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import jeu.base.MiseAJour;
+import jeu.base.Version;
 import jeu.persos.Perso;
 
 /** Les réglages et les records, dans un petit fichier texte du dossier de l'utilisateur. */
@@ -40,7 +40,7 @@ public final class Sauvegarde {
     public static void noter(Throwable erreur) {
         erreur.printStackTrace();
         StringWriter t = new StringWriter();
-        t.write("Version " + MiseAJour.VERSION + ", " + System.getProperty("os.name") + "\n");
+        t.write("Version " + Version.ACTUELLE + ", " + System.getProperty("os.name") + "\n");
         erreur.printStackTrace(new PrintWriter(t));
         try {
             Files.createDirectories(FICHIER.toAbsolutePath().getParent());

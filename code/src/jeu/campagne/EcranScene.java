@@ -63,7 +63,7 @@ public final class EcranScene implements Ecran {
         this.perso = perso != null ? perso : Campagne.MISSIONS.stream().filter(m -> m.texte("id").equals(id)).findFirst().map(Campagne::dernierPerso).orElse(f.perso);
         Donnees base = Campagne.scene(id);
         d = sortie ? base.avec(base.de("decorOutro")) : base;
-        this.lignes = sortie ? lignes : d.de("lignes").pour(this.perso).repliques();
+        this.lignes = sortie ? lignes : Dialogue.Replique.toutes(d.de("lignes").pour(this.perso.id));
         lieu = LIEUX.getOrDefault(d.texte("lieu"), LIEUX_RAGE.getOrDefault(d.texte("lieu"), LieuCamp::dessiner));
         Son.ambiance("menu");
         if (d.a("jeep")) moteur = Son.boucle("moteur", 0.8);   // la jeep qui arrive

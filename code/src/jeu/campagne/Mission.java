@@ -76,7 +76,7 @@ public final class Mission extends Scenario {
         regle.demarrer();
         p.bandeau("MISSION " + (int) d.nombre("numero") + "\n" + d.texte("titre").toUpperCase());
         Runnable go = () -> { if (d.a("bandeauRue")) p.bandeau(d.texte("bandeauRue")); regle.go(); };
-        List<Dialogue.Replique> debut = bebe ? recit().de("debut").repliques() : d.de("debut").pour(perso).repliques();
+        List<Dialogue.Replique> debut = bebe ? Dialogue.Replique.toutes(recit().de("debut")) : Dialogue.Replique.toutes(d.de("debut").pour(perso.id));
         plusTard(1.7, debut.isEmpty() ? go : () -> { if (!fini) dialogue.raconter(debut, go); });
     }
     @Override public void arreter() { regle.arreter(); }
@@ -146,7 +146,7 @@ public final class Mission extends Scenario {
         List<Donnees> pendant = bebe ? List.of() : d.liste("pendant");
         if (dits < pendant.size() && tues >= pendant.get(dits).nombre("a") * objectif()) {
             Donnees l = pendant.get(dits++);
-            dialogue.dire(Donnees.orateur(l.texte("qui")), l.texte("texte"), "Compris !", Dialogue.LECTURE, false, null, null);
+            dialogue.dire(Orateur.de(l.texte("qui")), l.texte("texte"), "Compris !", Dialogue.LECTURE, false, null, null);
         }
         if (tues < objectif()) return;
         if (!d.a("boss")) { if (!regle.objectifAtteint()) terminer(true); return; }
@@ -176,22 +176,22 @@ public final class Mission extends Scenario {
             battus = Campagne.gagner(this, soins);
         }
         // D'abord le débriefing, puis la scène de sortie, le retour au camp, l'épilogue du chapitre, et l'écran de fin
-        List<Dialogue.Replique> sortie = gagnee ? d.de("sortie").pour(perso).repliques() : List.of(), retour = gagnee ? d.de("retour").pour(perso).repliques() : List.of(), ep = epilogue;
+        List<Dialogue.Replique> sortie = gagnee ? Dialogue.Replique.toutes(d.de("sortie").pour(perso.id)) : List.of(), retour = gagnee ? Dialogue.Replique.toutes(d.de("retour").pour(perso.id)) : List.of(), ep = epilogue;
         String scene = "epilogue" + chapitre();
         Runnable fin2 = fin, dernier = ep.isEmpty() ? fin2 : Campagne.aScene(scene) ? () -> scene(scene, ep, fin2) : () -> dialogue.raconter(ep, fin2);
         Runnable apres = retour.isEmpty() ? dernier : () -> scene(id() + "retour", retour, dernier);
         Runnable suite = sortie.isEmpty() ? apres : () -> scene(id(), sortie, apres);
-        Donnees texte = gagnee ? d.de("debrief").pour(perso).mode(hardcore) : (d.a(raison) ? d.de(raison) : d.de("echec")).pour(perso);
+        Donnees texte = gagnee ? d.de("debrief").pour(perso.id).mode(hardcore) : (d.a(raison) ? d.de(raison) : d.de("echec")).pour(perso.id);
         if (texte.vide()) { suite.run(); return; }
-        String qui = d.de("debriefQui").pour(perso).texte();
-        dialogue.dire(Donnees.orateur(qui.isEmpty() ? "sergent" : qui), texte.texte(), gagnee ? "Mission accomplie !" : d.a("echecBouton") ? d.texte("echecBouton") : "Compris, sergent…", Dialogue.LECTURE, false, suite, null);
+        String qui = d.de("debriefQui").pour(perso.id).texte();
+        dialogue.dire(Orateur.de(qui.isEmpty() ? "sergent" : qui), texte.texte(), gagnee ? "Mission accomplie !" : d.a("echecBouton") ? d.texte("echecBouton") : "Compris, sergent…", Dialogue.LECTURE, false, suite, null);
     }
     private void finBebe() {
         p.monstres.clear();
         if (!victoire) { fin.run(); return; }
         Son.effet("fanfare");
         Bebe.gagner(id());
-        List<Dialogue.Replique> apres = new ArrayList<>(recit().de("apres").repliques());
+        List<Dialogue.Replique> apres = new ArrayList<>(Dialogue.Replique.toutes(recit().de("apres")));
         apres.add(apres.removeLast().bouton("Mission accomplie !"));
         dialogue.raconter(apres, Campagne.suivante(d) != null || fenetre == null ? fin : () -> fenetre.montrer(Bebe.fin(fenetre, fin)));
     }
@@ -207,7 +207,7 @@ public final class Mission extends Scenario {
         int n = chapitre();
         if (finChapitre) return Campagne.CHAPITRES.size() > n ? "Fin du chapitre " + n + ". Le chapitre " + (n + 1) + " t'attend dans la campagne." : "Fin du chapitre " + n + ". La suite de l'histoire arrive bientôt…";
         Donnees t = d.de("texteFin");
-        if (!t.vide()) return (victoire ? t.de("victoire") : t.a(raison) ? t.de(raison) : t.de("echec")).pour(perso).texte();
+        if (!t.vide()) return (victoire ? t.de("victoire") : t.a(raison) ? t.de(raison) : t.de("echec")).pour(perso.id).texte();
         if (victoire) return "Le camp tient. Le labo aussi. Pour l'instant.";
         if (!regle.texteEchec().isEmpty()) return regle.texteEchec();
         return d.a("boss") && p.vies > 0 ? "Elle est entrée dans le camp. Elle te cherche toujours. Le Sergent s'est caché dans la jeep." : "Le camp est tombé. Le labo avec. Le Sergent va être de très mauvaise humeur.";

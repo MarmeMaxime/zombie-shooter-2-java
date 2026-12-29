@@ -7,13 +7,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.sound.sampled.*;
-import jeu.boxe.DuelSpectacle;
 
 /** Le son : un petit mélangeur maison. Les bruitages sont décodés au lancement, la musique au fil de la lecture. */
 public final class Son {
     private static final int FREQUENCE = 48000, BLOC = 512, MAX_PAREILS = 6;
     private static final String[] PLAYLIST_NORMALE = { "musiques/normal", "musiques/siege", "musiques/traque", "musiques/rempart", "musiques/percee" };
     private static final String[] PLAYLIST_HARDCORE = { "hardcore_gamer_music", "hardcore_gamer2", "hardcore_gamer3", "hardcore_gamer4", "hardcore_gamer5" };
+    public static final String MUSIQUE_DU_DUEL = "sergentVSzombie";
     private static final Map<String, String> FICHIERS = new LinkedHashMap<>();
     private static final Set<String> VARIES = Set.of("grognement", "grognementTank", "clang", "armure", "voix", "chevre");   // un peu différents à chaque fois
 
@@ -205,7 +205,7 @@ public final class Son {
                     default -> "musiques/" + nom;
                 };
                 // Mêmes volumes que la version web ; le 5e morceau hardcore est enregistré moins fort, celui du duel beaucoup plus fort
-                double volume = nom.equals(DuelSpectacle.MUSIQUE) ? 0.06 : !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
+                double volume = nom.equals(MUSIQUE_DU_DUEL) ? 0.06 : !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
                 try { neuve = new Musique(new DecodeurMp3(octets(chemin)), volume); }
                 catch (RuntimeException | IOException e) { System.err.println("Musique ignorée, " + chemin + " : " + e.getMessage()); }
             }

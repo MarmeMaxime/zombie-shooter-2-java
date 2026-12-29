@@ -7,6 +7,7 @@ import jeu.base.Donnees;
 import jeu.base.Monde;
 import jeu.campagne.Decors;
 import jeu.monstres.Monstre;
+import jeu.partie.Orateur;
 import jeu.persos.Joueur;
 
 /** « Au fond du trou » : le monte-charge ne se recharge que si Lassie reste en haut, contre la réserve de courant. */
@@ -17,7 +18,7 @@ public class MonteCharge extends Regle {
 
     private boolean proche() { return p.joueur.y <= mode("zone"); }
     private double part() { return charge / mode("duree"); }
-    private void dire(Donnees l) { m.dire(Donnees.orateur(l.texte("qui")), l.texte("texte")); }
+    private void dire(Donnees l) { m.dire(Orateur.de(l.texte("qui")), l.texte("texte")); }
 
     @Override public double cible() { return Math.max(Monde.Y_MIN, mode("zone") - 14); }   // bien dedans, pas au bord
     @Override public boolean maj(double dt) {

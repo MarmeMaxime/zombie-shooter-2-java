@@ -81,7 +81,7 @@ public final class DuelSpectacle {
     double finale = -1;                                       // depuis combien de temps il dure, ou -1
     private int elu, acheve = -1;                             // celui qui va porter le dernier coup, puis celui qui l'a porté
     private int chute = -1;                                   // celui que ce coup couche, et qui va se relever
-    public static final String MUSIQUE = "sergentVSzombie";
+    public static final String MUSIQUE = Son.MUSIQUE_DU_DUEL;
     public static final double EXPLOSION = 270.18, APOGEE = 292.73;  // ses deux grands départs, en secondes : quand l'un se relève, et sur le coup final
 
     /* ---------- D'un match à l'autre ---------- */

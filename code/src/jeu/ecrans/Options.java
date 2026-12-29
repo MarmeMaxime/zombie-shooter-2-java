@@ -12,7 +12,7 @@ import java.util.function.DoubleConsumer;
 import jeu.Fenetre;
 import jeu.base.Confort;
 import jeu.base.Langue;
-import jeu.base.MiseAJour;
+import jeu.miseajour.MiseAJour;
 import jeu.base.Son;
 import jeu.boxe.BoxeADeux;
 import jeu.commandes.Commande;
@@ -20,6 +20,7 @@ import jeu.commandes.CommandeBoxe;
 import jeu.commandes.CommandeDuo;
 import jeu.commandes.Manette;
 import jeu.commandes.Reglable;
+import jeu.miseajour.PanneauMiseAJour;
 import jeu.partie.Conseils;
 import jeu.progression.Sauvegarde;
 
@@ -115,7 +116,7 @@ public class Options extends EcranListe {
         bascule(ui, "Secousses et flashs : ", !Confort.reduit, "normaux", "réduits", x, y += 44, l, () -> { Confort.reduit = !Confort.reduit; Sauvegarde.ecrire("confort", Confort.reduit); });
         bascule(ui, "Mises à jour automatiques : ", MiseAJour.actives, "activées", "coupées", x, y += 44, l, MiseAJour::basculer);
         ui.gauche(MiseAJour.etat(), x + 12, y += 58, 11.5, false, "#999999");
-        MiseAJour.barre(ui, x + 12, y + 8, l - 24, 4);
+        PanneauMiseAJour.barre(ui, x + 12, y + 8, l - 24, 4);
         ui.bouton("Quoi de neuf ?", x + 4, y += 26, (l - 16) / 2, 34, 13, Ui.Style.CONTOUR, () -> f.montrer(new QuoiDeNeuf(f, this)));
         ui.bouton("Signaler un problème", x + 12 + (l - 16) / 2, y, (l - 16) / 2, 34, 13, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
         return y + 38;

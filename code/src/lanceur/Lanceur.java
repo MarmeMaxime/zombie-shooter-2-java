@@ -9,7 +9,7 @@ import java.util.*;
 import javax.swing.JOptionPane;
 
 /**
- * Démarre le jeu avec les paquets que nomme app/version.properties. Une mise à jour (jeu.MiseAJour) ajoute des paquets
+ * Démarre le jeu avec les paquets que nomme app/version.properties. Une mise à jour (jeu.miseajour.MiseAJour) ajoute des paquets
  * et change ce petit fichier : rien n'est jamais remplacé pendant que le jeu s'en sert.
  * Si une nouvelle version n'arrive pas à démarrer, on revient à celle d'avant (precedente.properties).
  * Ce lanceur-ci ne se met pas à jour tout seul : il doit rester tout petit.

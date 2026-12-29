@@ -10,6 +10,7 @@ import jeu.ecrans.ChoixPersoMission;
 import jeu.ecrans.EcranCampagne;
 import jeu.ecrans.EcranJeu;
 import jeu.partie.Dialogue;
+import jeu.partie.Orateur;
 import jeu.partie.Triche;
 import jeu.partie.Vertige;
 import jeu.persos.Perso;
@@ -30,12 +31,12 @@ public final class Campagne {
     private static int rang(Donnees m) { for (int i = 0; i < MISSIONS.size(); i++) if (MISSIONS.get(i).texte("id").equals(m.texte("id"))) return i; return -1; }
     public static Donnees suivante(Donnees m) { int i = rang(m) + 1; return i < MISSIONS.size() ? MISSIONS.get(i) : null; }
     static boolean derniere(Donnees m) { Donnees s = suivante(m); return s == null || s.nombre("chapitre") != m.nombre("chapitre"); }
-    static List<Dialogue.Replique> epilogue(int chapitre) { return HISTOIRE.de("epilogues").de("" + chapitre).repliques(); }
+    static List<Dialogue.Replique> epilogue(int chapitre) { return Dialogue.Replique.toutes(HISTOIRE.de("epilogues").de("" + chapitre)); }
     static boolean aScene(String id) { return HISTOIRE.de("scenes").a(id); }
     static Donnees scene(String id) { return Bebe.estScene(id) ? Bebe.scene(id) : HISTOIRE.de("scenes").de(id); }
-    public static Perso perso(Donnees m) { return m.de("perso").perso(); }
+    public static Perso perso(Donnees m) { return Perso.de(m.de("perso")); }
     /** Au choix parmi ceux-là ; vide si la mission a son perso. */
-    public static List<Perso> persos(Donnees m) { return m.liste("persos").stream().map(Donnees::perso).toList(); }
+    public static List<Perso> persos(Donnees m) { return m.liste("persos").stream().map(Perso::de).toList(); }
 
     /* ---------- Progression ---------- */
     private static boolean vrai(String cle) { return Progres.compte("campagne." + cle) > 0; }
@@ -129,12 +130,12 @@ public final class Campagne {
     public static void revoirFin(Fenetre f, Donnees m, Perso perso, boolean hardcore, Runnable ensuite) {
         String id = m.texte("id");
         int chapitre = (int) m.nombre("chapitre");
-        List<Dialogue.Replique> lignes = new ArrayList<>(m.de("brutus").repliques());
-        String qui = m.de("debriefQui").pour(perso).texte();
-        if (m.a("debrief")) lignes.add(Dialogue.Replique.de(Donnees.orateur(qui.isEmpty() ? "sergent" : qui), m.de("debrief").pour(perso).mode(hardcore).texte()));
-        lignes.addAll(m.de("sortie").pour(perso).repliques());
+        List<Dialogue.Replique> lignes = new ArrayList<>(Dialogue.Replique.toutes(m.de("brutus")));
+        String qui = m.de("debriefQui").pour(perso.id).texte();
+        if (m.a("debrief")) lignes.add(Dialogue.Replique.de(Orateur.de(qui.isEmpty() ? "sergent" : qui), m.de("debrief").pour(perso.id).mode(hardcore).texte()));
+        lignes.addAll(Dialogue.Replique.toutes(m.de("sortie").pour(perso.id)));
         String scene = "epilogue" + chapitre;
-        List<Dialogue.Replique> ep = derniere(m) ? epilogue(chapitre) : List.of(), retour = m.de("retour").pour(perso).repliques();
+        List<Dialogue.Replique> ep = derniere(m) ? epilogue(chapitre) : List.of(), retour = Dialogue.Replique.toutes(m.de("retour").pour(perso.id));
         if (!aScene(scene)) lignes.addAll(ep);
         if (lignes.getLast().bouton().isEmpty()) lignes.add(lignes.removeLast().bouton("Fin ▶"));
         Runnable dernier = !ep.isEmpty() && aScene(scene) ? () -> f.montrer(new EcranScene(f, scene, ep, perso, ensuite)) : ensuite;
@@ -164,7 +165,7 @@ public final class Campagne {
     }
     static void annoncer(Perso p) {
         Progres.annoncer("🔓 Nouveau personnage débloqué : " + p.nom + " !");
-        for (Langue l : Langue.TOUTES) if (l.perso == p) Progres.annoncer("💬 Nouvelle langue dans les options : " + l.nom);
+        for (Langue l : Langue.TOUTES) if (p.id.equals(l.perso)) Progres.annoncer("💬 Nouvelle langue dans les options : " + l.nom);
     }
     /** Une sauvegarde d'avant le déblocage garde les persos déjà joués. */
     public static void migrer() {

@@ -4,7 +4,8 @@ import static jeu.base.Dessin.*;
 import java.util.List;
 import jeu.Fenetre;
 import jeu.base.Donnees;
-import jeu.base.MiseAJour;
+import jeu.base.Version;
+import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** Ce que chaque version apporte aux joueurs (nouveautes.json) : montré une fois après une mise à jour, puis à relire depuis les options. */
@@ -15,11 +16,18 @@ public final class QuoiDeNeuf extends EcranListe {
     private final Ecran avant;                    // les options, ou null après une mise à jour
     private final String depuis;                  // on ne montre que ce qui est plus récent ; vide : tout
 
-    /** Au lancement, avant que MiseAJour ne note la nouvelle version. */
+    /** Au lancement, avant de noter la nouvelle version. */
     static void preparer() { vue = Sauvegarde.lire("versionVue", ""); }
     public static boolean prevu() { return !vue.isEmpty() && VERSIONS.stream().anyMatch(v -> neuve(v, vue)); }
+    /** Le jeu tourne pour de bon : cette version est vue. Si elle n'a rien à montrer, un mot suffit. */
+    public static void noter() {
+        String derniere = Sauvegarde.lire("versionVue", "");
+        if (derniere.equals(Version.ACTUELLE)) return;
+        Sauvegarde.ecrire("versionVue", Version.ACTUELLE);
+        if (!derniere.isEmpty() && !prevu()) Progres.annoncer("Le jeu est passé à la version " + Version.ACTUELLE);
+    }
     private static boolean neuve(Donnees v, String depuis) {
-        return depuis.isEmpty() || MiseAJour.plusRecente(v.texte("version"), depuis) && !MiseAJour.plusRecente(v.texte("version"), MiseAJour.VERSION);
+        return depuis.isEmpty() || Version.plusRecente(v.texte("version"), depuis) && !Version.plusRecente(v.texte("version"), Version.ACTUELLE);
     }
 
     public QuoiDeNeuf(Fenetre f, Ecran avant) {

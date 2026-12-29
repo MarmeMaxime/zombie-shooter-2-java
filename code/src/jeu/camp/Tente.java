@@ -75,8 +75,21 @@ public enum Tente {
             default -> true;
         };
     }
+    /** Combien de souvenirs on a, et combien il y en a en tout (l'album, lui, est toujours là). */
+    public static int souvenirs() { return (int) SOUVENIRS.objets.stream().filter(o -> !o.id.equals("album") && gagne(o.id)).count(); }
+    public static int tousLesSouvenirs() { return SOUVENIRS.objets.size() - 1; }
     private static boolean chapitre(int n) { return Progres.chapitre(n, "normal", "hardcore") == 5; }
     private static boolean chapitreSousCafe() { return IntStream.rangeClosed(1, 5).anyMatch(n -> Progres.chapitre(n, "cafe") == 5); }
+
+    /* ---------- Pour les succès du camp ---------- */
+    /** Ce qu'on a touché au camp, et les tentes d'où on s'est fait sortir. */
+    public static final String TOUCHE = "camp.touche", VIREE = "camp.viree";
+    /** Une fois de plus dans cette liste, si elle n'y était pas. */
+    static void noter(String liste, String quoi) {
+        if (!Progres.ajouter(liste, quoi)) return;
+        Progres.verifierSucces();
+        Sauvegarde.sauver();
+    }
 
     /* ---------- Le café bizarre : la sauvegarde ne disait que s'il fait encore effet ---------- */
     private static final String CAFE_BU = "cafeBu", MIGREE = "tentesMigrees";

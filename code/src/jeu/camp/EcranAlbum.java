@@ -18,6 +18,7 @@ import jeu.base.Photos;
 import jeu.ecrans.Ecran;
 import jeu.ecrans.Menu;
 import jeu.ecrans.Ui;
+import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** L'album : les photos prises pendant les parties. On les feuillette, et on en accroche une dans la tente. */
@@ -54,7 +55,7 @@ public final class EcranAlbum extends Menu {
             ui.ajuste(Langue.fixe(nom.replaceFirst("\\.[^.]+$", "")), droite + 122, y + 138, 12, false, 216, Ui.GRIS, 0);
             boolean la = nom.equals(Sauvegarde.lire(EcranTente.ACCROCHEE, ""));
             ui.parDefaut();
-            if (la || Album.image(nom, 960) != Album.ILLISIBLE) ui.bouton(la ? "Décrocher" : "Accrocher dans la tente", droite + 14, y + 160, 216, 38, 13.5, la ? Ui.Style.CHOISI : Ui.Style.PLEIN, () -> Sauvegarde.ecrire(EcranTente.ACCROCHEE, la ? "" : nom));
+            if (la || Album.image(nom, 960) != Album.ILLISIBLE) ui.bouton(la ? "Décrocher" : "Accrocher dans la tente", droite + 14, y + 160, 216, 38, 13.5, la ? Ui.Style.CHOISI : Ui.Style.PLEIN, () -> { Sauvegarde.ecrire(EcranTente.ACCROCHEE, la ? "" : nom); Progres.verifierSucces(); });
             // En bas, celles d'à côté
             int n = Math.min(VIGNETTES, l.size()), de = (int) Monde.borner(page - VIGNETTES / 2, 0, l.size() - n);
             for (int i = 0; i < n; i++) {

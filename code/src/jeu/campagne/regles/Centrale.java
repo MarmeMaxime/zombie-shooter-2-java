@@ -8,6 +8,7 @@ import jeu.base.Son;
 import jeu.campagne.Decors;
 import jeu.commandes.Commande;
 import jeu.monstres.Monstre;
+import jeu.partie.Orateur;
 import jeu.persos.Joueur;
 
 /** « Le Courant » : avancer jusqu'à la centrale avant que les batteries du camp ne soient vides. */
@@ -16,7 +17,7 @@ public class Centrale extends Regle {
     private List<Donnees> lignes = List.of();
     private final Set<Donnees> dites = new HashSet<>();
 
-    @Override public void demarrer() { jauge = mode("jauge"); lignes = d.de("repliques").pour(m.perso).liste(); }
+    @Override public void demarrer() { jauge = mode("jauge"); lignes = d.de("repliques").pour(m.perso.id).liste(); }
     @Override public void go() { if (!m.bebe) p.bandeau("AVANCER : " + Commande.AVANCER.libelle()); }
     private double distance() { return d.nombre("distance"); }
     private double partJauge() { return jauge / mode("jauge"); }
@@ -38,7 +39,7 @@ public class Centrale extends Regle {
             if (dites.contains(l) || (courant ? partJauge() > l.nombre("jauge") : partRoute() < l.nombre("route"))) continue;
             if (!m.sousTitre.isEmpty() && m.ageSousTitre < 2.5 && !courant) continue;   // (un avertissement du courant passe avant)
             dites.add(l);
-            m.dire(Donnees.orateur(l.texte("qui")), l.texte("texte"));
+            m.dire(Orateur.de(l.texte("qui")), l.texte("texte"));
         }
         return xCentrale() < Monde.largeur + 40;   // arrivé devant, plus personne ne sort
     }

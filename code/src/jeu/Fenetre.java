@@ -9,10 +9,11 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.locks.LockSupport;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import java.util.Arrays;
 import jeu.base.Confort;
 import jeu.base.Images;
 import jeu.base.Langue;
-import jeu.base.MiseAJour;
+import jeu.miseajour.MiseAJour;
 import jeu.base.Monde;
 import jeu.base.Photos;
 import jeu.base.Son;
@@ -28,7 +29,9 @@ import jeu.ecrans.EcranTitre;
 import jeu.ecrans.FondMenu;
 import jeu.ecrans.Menu;
 import jeu.ecrans.MenuPrincipal;
+import jeu.ecrans.QuoiDeNeuf;
 import jeu.ecrans.Ui;
+import jeu.miseajour.PanneauMiseAJour;
 import jeu.modes.Entrainement;
 import jeu.partie.Conseils;
 import jeu.partie.Partie;
@@ -67,6 +70,7 @@ public final class Fenetre {
     public void relire() {
         Campagne.migrer();
         Tente.migrer();
+        Langue.debloque = id -> Arrays.stream(Perso.values()).anyMatch(q -> q.id.equals(id) && Campagne.debloque(q));
         Langue.choisir(Sauvegarde.lire("langue", "fr"));
         String nom = Sauvegarde.lire("perso", "SOLDAT");
         perso = Perso.SOLDAT;
@@ -226,7 +230,7 @@ public final class Fenetre {
                 dernier = maintenant;
                 if (!reduite) image(dt);                       // (rangée, elle ne fait plus que lire les événements)
                 rates = 0;
-                if (images >= 120) MiseAJour.demarrer();
+                if (images >= 120) { QuoiDeNeuf.noter(); MiseAJour.demarrer(); }
             } catch (RuntimeException | StackOverflowError e) {   // plutôt que de figer la fenêtre : on le note, et on revient au menu
                 Sauvegarde.noter(e);
                 if (++rates > 5) break;
@@ -321,7 +325,7 @@ public final class Fenetre {
         if (nue) return;
         ui.commencer(g, l, h);
         ecran.dessiner(ui);
-        MiseAJour.dessiner(ui, ecran instanceof MenuPrincipal || ecran instanceof EcranTitre);
+        PanneauMiseAJour.dessiner(ui, ecran instanceof MenuPrincipal || ecran instanceof EcranTitre);
         ui.annonce(dt, ecran instanceof EcranJeu j ? j.sousLaBarre() : 0);
         g.setTransform(origine);
     }

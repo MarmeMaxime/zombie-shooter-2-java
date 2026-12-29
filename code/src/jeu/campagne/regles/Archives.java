@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import jeu.base.Monde;
 import jeu.base.Son;
 import jeu.monstres.Monstre;
+import jeu.partie.Dialogue;
 import jeu.persos.Joueur;
 
 /** Les lumières s'allument et s'éteignent ; quelque part, un dossier à ramasser. */
@@ -29,7 +30,7 @@ public class Archives extends Regle {
             Son.effet("pouvoirPret");
             p.bandeau("DOSSIER TROUVÉ");
             boolean fini = tues >= objectif();
-            m.raconter(d.de("trouve").repliques(), () -> { if (fini) m.terminer(true); });
+            m.raconter(Dialogue.Replique.toutes(d.de("trouve")), () -> { if (fini) m.terminer(true); });
         }
         return false;
     }

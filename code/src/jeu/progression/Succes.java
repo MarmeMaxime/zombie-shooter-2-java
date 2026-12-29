@@ -5,6 +5,8 @@ import java.util.function.IntSupplier;
 import jeu.boxe.BoxeADeux;
 import jeu.boxe.Championnat;
 import jeu.boxe.CombatSergent;
+import jeu.camp.Tente;
+import jeu.camp.Visite;
 import jeu.campagne.Campagne;
 import jeu.modes.BossALaChaine;
 import jeu.modes.Duo;
@@ -191,6 +193,16 @@ public record Succes(String id, String nom, String description, String titre, St
             "Tu bois pour compenser à l'envers ?", 1500, 5, "", false, () -> Progres.chapitre(4, "cafe")),
         new Succes("campagne_c5_cafe", "Double dose", "Terminer le chapitre 5 de la campagne sous café", "Cas d'école",
             "Le vaccin, c'était le café.", 1800, 5, "", false, () -> Progres.chapitre(5, "cafe")),
+        new Succes("camp_photo", "Bien cadré", "Accrocher une photo dans la tente aux souvenirs", "Photographe du camp",
+            "Elle est un peu floue. Comme les souvenirs.", 50, 1, "", false, () -> Sauvegarde.lire("tente.photo", "").isEmpty() ? 0 : 1),
+        new Succes("camp_dehors", "Dehors !", "Se faire virer de cinq tentes", "Persona non grata",
+            "Cinq tentes, cinq coups de pied.", 150, 5, "", false, () -> Progres.liste(Tente.VIREE).size()),
+        new Succes("camp_touche", "Touche-à-tout", "Toucher à 50 choses différentes au camp", "Doigts partout",
+            "Même le cactus.", 150, 50, "", false, () -> Progres.liste(Tente.TOUCHE).size()),
+        new Succes("camp_visites", "Mauvais moment", "Surprendre les six visites dans les tentes", "Voisin curieux",
+            "Tu aurais pu frapper. À une tente, c'est vrai que…", 250, 6, "", false, Visite::vues),
+        new Succes("camp_souvenirs", "Souvenirs, souvenirs", "Remplir la tente aux souvenirs", "Conservateur du musée",
+            "Il n'y a plus de place. Arrête de vivre des choses.", 500, Tente.tousLesSouvenirs(), "", false, Tente::souvenirs),
         new Succes("veteran_soldat", "Vétéran : Soldat", "Réussir les 20 défis du Soldat", "Sergent",
             "Le Sergent a hoché la tête. Venant de lui, c'est énorme.", 500, 20, "", false, () -> Defi.reussis(Perso.SOLDAT)),
         new Succes("veteran_brute", "Vétéran : Brutus", "Réussir les 20 défis de Brutus", "Boucher",

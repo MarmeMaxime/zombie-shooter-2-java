@@ -4,6 +4,7 @@ import static jeu.base.Dessin.*;
 import java.awt.Color;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import jeu.base.Donnees;
 import jeu.base.Son;
 import jeu.commandes.Manette;
 import jeu.ecrans.Ui;
@@ -14,6 +15,8 @@ public final class Dialogue {
     public record Replique(Orateur qui, String texte, String bouton, String action) {
         Replique(Orateur qui, String texte) { this(qui, texte, "", ""); }
         public static Replique de(Orateur qui, String texte) { return new Replique(qui, texte); }
+        /** Les répliques écrites dans les données de l'histoire. */
+        public static List<Replique> toutes(Donnees d) { return d.liste().stream().map(r -> new Replique(Orateur.de(r.texte("qui")), r.texte("texte"), r.texte("bouton"), r.texte("action"))).toList(); }
         public Replique bouton(String b) { return new Replique(qui, texte, b, action); }
         Replique action(String a) { return new Replique(qui, texte, bouton, a); }
     }
