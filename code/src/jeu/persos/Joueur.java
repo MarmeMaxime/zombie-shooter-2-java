@@ -36,12 +36,15 @@ public final class Joueur {
     private double energie, force;        // Le Prototype : ses lignes s'emballent pendant la rafale
     public boolean incendiaire;
     // Les commandes du moment
-    public boolean haut, bas, tir, tirManette;   // (à la manette, tenir le bouton suffit)
+    public boolean haut, bas, tir, tirManette;
+    /** L'option « Tir automatique » : tenir le bouton suffit, au clavier, à la souris et à la manette. */
+    public static boolean tirAuto;
+    public boolean tirPilote;                    // le pilote automatique : lui, il n'a pas à réappuyer
     public boolean avancer, avancerManette;      // vers la droite, quand la mission le permet
     public boolean reculer, reculerManette;      // … et vers la gauche
     public boolean avance;                       // … et il avance vraiment
     public double axe;                           // le stick, de -1 à 1
-    private boolean gachetteRelachee = true, bouge;
+    private boolean gachetteRelachee = true, manetteRelachee = true, bouge;
     private double tempsImage, touche, elan;     // elan : de -1 (en haut) à 1 (en bas)
     private int etape;
 
@@ -53,7 +56,11 @@ public final class Joueur {
     public void releve(Perso p) { changer(p); recharge = animTir = foreuse = touche = tempsImage = energie = force = 0; depuisTir = depuisOnde = 99; }
     /** Quelqu'un d'autre à l'écran, avec l'arme et le pouvoir de ce perso. */
     public void incarner(Tenue.Sprites s) { tenue = null; sprites = s; }
-    public void relacher() { haut = bas = tir = tirManette = avancer = avancerManette = reculer = reculerManette = avance = false; axe = 0; gachetteRelachee = true; }
+    public void relacher() { haut = bas = tir = tirManette = tirPilote = avancer = avancerManette = reculer = reculerManette = avance = false; axe = 0; gachetteRelachee = manetteRelachee = true; }
+    /** Un nouvel appui sur la gâchette, même si l'écran n'a pas eu le temps de la voir se relever. */
+    public void appuyer() { tir = true; gachetteRelachee = true; }
+    /** Pareil à la manette : A et la gâchette comptent chacun pour un appui. */
+    public void appuyerManette() { manetteRelachee = true; }
     /** Il bouge ou il tire. */
     public boolean agit() { return bouge || animTir > 0; }
     public void touche() { touche = 0.5; }
@@ -82,9 +89,10 @@ public final class Joueur {
         depuisOnde += dt;
         force = Monde.borner(force + (pouvoir.enRafale() ? 6 : -1.5) * dt, 0, 1);
         energie += dt * (0.8 + 2.4 * force);
-        // Un tir par appui, limité par la cadence de l'arme
+        // Un tir par appui (sauf en tir automatique), limité par la cadence de l'arme
         if (!tir) gachetteRelachee = true;
-        if ((tir && gachetteRelachee || tirManette) && recharge == 0) { gachetteRelachee = false; tirer(p, perso.delaiTir * cadence); }
+        if (!tirManette) manetteRelachee = true;
+        if ((tir && (gachetteRelachee || tirAuto) || tirManette && (manetteRelachee || tirAuto) || tirPilote) && recharge == 0) { gachetteRelachee = manetteRelachee = false; tirer(p, perso.delaiTir * cadence); }
         if (!bouge) tempsImage = 0;
         else if ((tempsImage += dt) >= IMAGE_MARCHE) { tempsImage -= IMAGE_MARCHE; etape = (etape + 1) % 8; }
     }

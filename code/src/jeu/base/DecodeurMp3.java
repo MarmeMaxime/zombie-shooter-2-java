@@ -65,6 +65,12 @@ public final class DecodeurMp3 implements AutoCloseable {
         return (v == 3 ? 144 : 72) * 1000 * (v == 3 ? DEBITS1 : DEBITS2)[debit] / FREQUENCES[v][f] + (b2 >> 1 & 1);
     }
 
+    /** La durée du morceau, en secondes : on compte ses trames sans les décoder. */
+    public double duree() {
+        int n = 0;
+        for (int i = premiere; i >= 0; i = trameSuivante(i + longueurTrame(i), i)) n++;
+        return (double) n * (un ? 2 : 1) * LIGNES / frequence;
+    }
     /** Va à cet instant du morceau. Rend les échantillons de la trame où il se trouve, à partir de lui. */
     public short[] aller(double secondes) {
         int parTrame = (un ? 2 : 1) * LIGNES, voulu = (int) (secondes * frequence), trame = voulu / parTrame;

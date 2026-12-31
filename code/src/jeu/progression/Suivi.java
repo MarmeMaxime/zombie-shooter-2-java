@@ -52,6 +52,12 @@ public final class Suivi {
         Progres.plus(quoi, combien);
         succes.addAll(Progres.verifierSucces());
     }
+    /** Un exploit de la partie, à garder s'il est meilleur que le précédent. */
+    public void atteindre(String quoi, int valeur) {
+        if (!actif) return;
+        Progres.auMoins(quoi, valeur);
+        succes.addAll(Progres.verifierSucces());
+    }
     public void pouvoir(Perso perso) {
         if (!actif) return;
         Progres.plus(Progres.cle(perso, "pouvoirs"), 1);

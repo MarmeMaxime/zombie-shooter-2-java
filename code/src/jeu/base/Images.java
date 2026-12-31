@@ -10,7 +10,7 @@ import javax.imageio.ImageIO;
 
 /** Charge les PNG de ressources/ (une seule fois chacun) et prépare leurs variantes. */
 public final class Images {
-    public enum Filtre { BLANC, ROUGE, ELECTRO, INVERSE, GRIS }
+    public enum Filtre { ECLAT, BLANC, ROUGE, ELECTRO, INVERSE, GRIS }
 
     private record CleFiltre(BufferedImage image, Filtre filtre) { }
     private record CleTranche(BufferedImage image, int de, int a) { }
@@ -65,6 +65,7 @@ public final class Images {
                 int gris = (rouge * 3 + vert * 6 + bleu) / 10;
                 int couleur = switch (filtre) {
                     case BLANC -> rgb(rouge * 3, vert * 3, bleu * 3);
+                    case ECLAT -> rgb(150 + rouge * 4 / 10, 150 + vert * 4 / 10, 150 + bleu * 4 / 10);
                     case ROUGE -> rgb(90 + gris * 2, gris / 2, gris / 2);
                     case ELECTRO -> rgb(gris, 60 + gris * 2, 110 + gris * 2);
                     case GRIS -> rgb(gris * 6 / 10, gris * 6 / 10, gris * 6 / 10);

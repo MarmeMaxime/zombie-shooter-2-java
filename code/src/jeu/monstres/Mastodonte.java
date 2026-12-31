@@ -13,6 +13,8 @@ import jeu.partie.Partie;
 /** Crache de l'acide sur la ligne du joueur et invoque des zombies. */
 public class Mastodonte extends Boss {
     private static final BufferedImage[] CHARGE = Images.serie("monstres/mastodonte/charge", 8);
+    private static final int[][] YEUX = { { 23, 41 }, { 24, 40 }, { 24, 42 }, { 23, 43 }, { 23, 41 }, { 23, 41 }, { 22, 44 }, { 22, 44 } },
+        YEUX_CHARGE = { { 23, 42 }, { 24, 39 }, { 23, 43 }, { 24, 41 }, { 23, 42 }, { 23, 40 }, { 22, 44 }, { 23, 42 } };
     private double chronoCrachat = 2.7, chronoInvocation = 3.25, second;
     private boolean charge;
 
@@ -51,7 +53,7 @@ public class Mastodonte extends Boss {
         }
     }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 60, "#6a8a2a", "#8fa83e", "#3a5a1a"); }
-    @Override public int[][] yeux() { return oeil(22, 39 + (etape % 4 < 2 ? 0 : 2)); }
+    @Override public int[][] yeux() { return oeil(charge ? YEUX_CHARGE : YEUX); }
     @Override public void dessiner(Graphics2D g) {
         double t = charge ? taille * (1 + 0.05 * Math.sin(p.horloge * 25)) : taille;
         if (charge) {
@@ -60,6 +62,6 @@ public class Mastodonte extends Boss {
             ovale(g, x + taille * 0.14, y + taille * 0.45, 22, 16);
             alpha(g, 1);
         }
-        image(g, (charge ? CHARGE : espece.marche)[etape], x - (t - taille) / 2, y - (t - taille), t, t);
+        image(g, eclairee((charge ? CHARGE : espece.marche)[etape]), x - (t - taille) / 2, y - (t - taille), t, t);
     }
 }

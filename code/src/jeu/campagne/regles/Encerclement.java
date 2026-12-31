@@ -60,7 +60,7 @@ public class Encerclement extends Regle {
         j.avancer = !j.reculer;
         double dy = z.silhouette().y() + z.silhouette().h() / 2 - Joueur.CANON_Y - 5 - j.y;
         j.axe = Math.abs(dy) < 3 ? 0 : Monde.borner(dy / (j.vitesse * Math.max(dt, 1e-3)), -1, 1);
-        j.tirManette = Math.abs(dy) < z.silhouette().h() * 0.35 && j.gauche == j.reculer;
+        j.tirPilote = Math.abs(dy) < z.silhouette().h() * 0.35 && j.gauche == j.reculer;
         if (p.pouvoir.pret() && p.monstres.size() >= 4) p.pouvoir.activer();
         return true;
     }

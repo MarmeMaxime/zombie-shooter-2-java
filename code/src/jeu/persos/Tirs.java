@@ -174,6 +174,11 @@ public final class Tirs {
     /** duCiel : une bombe qui tombe, aucun mur ne protège d'elle. */
     void exploser(double x, double y, double degats, int tir, boolean duCiel) {
         double rayon = RAYON * p.regle().souffle();
+        souffler(x, y, rayon, degats, tir, duCiel);
+        montrer(x, y, rayon, tir, duCiel);
+    }
+    /** Ce que fait une explosion : elle blesse tout le monde dans ce rayon, et ça s'entend. Le dessin et le son sont à part. */
+    public void souffler(double x, double y, double rayon, double degats, int tir, boolean duCiel) {
         p.regle().explosion(x, y, rayon, duCiel);
         if (p.surprises != null) p.surprises.souffle(x, y, rayon);
         for (Monstre z : List.copyOf(p.monstres)) {
@@ -182,6 +187,8 @@ public final class Tirs {
             double dx = Math.max(Math.max(b.x() - x, 0), x - b.x() - b.l()), dy = Math.max(Math.max(b.y() - y, 0), y - b.y() - b.h());
             if (dx * dx + dy * dy <= rayon * rayon) p.toucher(z, degats, tir);
         }
+    }
+    private void montrer(double x, double y, double rayon, int tir, boolean duCiel) {
         Explosion e = new Explosion();
         e.x = x; e.y = y; e.rayon = rayon;
         if (teto(tir)) {   // Kasane Teto : des paillettes à la place du feu, et un claquement de feu d'artifice

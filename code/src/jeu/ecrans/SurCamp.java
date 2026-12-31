@@ -56,6 +56,14 @@ public abstract class SurCamp extends Menu {
             if (noms || survol) etiquette(ui, t.nom, survol ? Ui.OR : Ui.BLANC, noms ? m : Monde.borner(m, x0, x1), noms ? nom : Math.max(libre.y() + 14, haut - 8));
         }
     }
+    /** Autre chose du camp qu'on ouvre d'un clic, son nom au-dessus. */
+    protected final void porte(Ui ui, String nom, Boite b, Boite libre, Runnable action) {
+        double k = ui.l / Monde.largeur, x = (b.x() + decalage()) * k, y = ui.cy() + (b.y() - Monde.HAUTEUR / 2) * k, haut = y - 22;
+        if (!libre.contient(x + b.l() * k / 2, y)) return;
+        boolean survol = ui.zone(x, haut, b.l() * k, b.h() * k + 22, true, action);
+        if (survol) ui.cadre(x - 3, y - 3, b.l() * k + 6, b.h() * k + 6, 2, Ui.OR);
+        etiquette(ui, nom, survol ? Ui.OR : Ui.BLANC, x + b.l() * k / 2, y - 8);
+    }
     private static void etiquette(Ui ui, String nom, String couleur, double x, double y) {
         double l = largeur(ui.g, nom, police(12.8, true, 0)) + 16, x0 = Math.max(6, x - l / 2);
         teinte(ui.g, 0, 0.75);

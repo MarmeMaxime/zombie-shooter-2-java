@@ -14,6 +14,7 @@ import jeu.campagne.regles.Regle;
 import jeu.campagne.regles.Vannes;
 import jeu.commandes.Manette;
 import jeu.modes.Bizarrerie;
+import jeu.monstres.AntiEmeute;
 import jeu.monstres.Boss;
 import jeu.monstres.Cadavre;
 import jeu.monstres.Chanteuse;
@@ -46,7 +47,9 @@ public final class Partie {
     public Vannes vannes;                               // de l'eau contre le Patient zéro, dans le désert (null sinon)
     public final Tempete tempete = new Tempete(this);
     public final Vagues vagues;                          // null en Classique
+    public final Classique classique;                    // les ruées, les lieux et la série (null dans les autres modes)
     public final Surprises surprises;                    // le train fantôme et le reste (null là où il n'y en a pas)
+    public final Vengeance vengeance;                    // celui qui nous a eus la dernière fois (null hors du Classique et des Vagues)
     private final Set<Bizarrerie> bizarreries;    // celles de la partie sur mesure
     private final List<double[]> grains = new ArrayList<>();   // Popcorn : où des petits vont sortir
     public final Scenario scenario;                      // l'entraînement, une mission… (null sinon)
@@ -60,12 +63,21 @@ public final class Partie {
     public boolean enCours = true;
     public int score, gagnes, vies = 3, viesPerdues, prixVie = PRIX_VIE, bossApparus;
     public double temps, horloge;
+    /** Pour l'écran, qui les remet à false : un gros coup vient de porter, un boss vient de tomber. Les règles n'en font rien. */
+    public boolean grosCoup, bossTombe;
+    private int coup, tombes;                           // le tir du moment, et combien il en a déjà abattu
+    private double debutCoup, dernierImpact = -9, dernierRale = -9;
     public Boss boss;
     public String bandeau = "";
     public double ageBandeau = 9;
     /** Le dernier coup reçu : ce monstre, ou le train (sinon null et false). */
     public Espece dernierCoup;
     public boolean parLeTrain;
+    /** Le coup qui a pris la dernière vie : ce monstre, le train ou une explosion (null : la partie s'est finie autrement). */
+    public record Fatal(Espece espece, Monstre monstre, boolean train, boolean explosion) { }
+    public Fatal fatal;
+    private Monstre agresseur;                          // celui dont on compte le coup en ce moment
+    private boolean explosion;
     /** Les points gagnés au fil du temps, à intervalles réguliers (l'écran de fin en fait une courbe). */
     public final List<Integer> courbe = new ArrayList<>();
     double pasCourbe = 1;
@@ -85,6 +97,8 @@ public final class Partie {
         pouvoir = installer(joueur);
         surprises = s == null || s.train() ? new Surprises(this) : null;
         vagues = modeVagues ? new Vagues(this) : null;
+        classique = s == null && !modeVagues ? new Classique(this) : null;
+        vengeance = s == null ? new Vengeance(this) : null;
         if (vagues != null) vagues.demarrer();
     }
 
@@ -105,7 +119,7 @@ public final class Partie {
     /** Ce coup atteint quelqu'un : une seule vie en moins, même s'ils sont deux dessous (mais au duel, chacun paie). */
     public boolean frapper(java.util.function.Predicate<Joueur> atteint) {
         boolean touche = false;
-        for (Joueur j : joueurs) if (atteint.test(j) && (!touche || scenario.chacunPourSoi())) { perdreVie(j, boss == null ? null : boss.espece, false); touche = true; }
+        for (Joueur j : joueurs) if (atteint.test(j) && (!touche || scenario.chacunPourSoi())) { agresseur = boss; perdreVie(j, boss == null ? null : boss.espece, false); agresseur = null; touche = true; }
         return touche;
     }
     public boolean frapper(Boite b) { return frapper(j -> j.boite().touche(b)); }
@@ -127,9 +141,10 @@ public final class Partie {
         return Math.max(0.3, k);
     }
     /** Le décor qu'on voit vraiment (la console peut en changer). */
-    public String decor() { return Triche.decor != null ? Triche.decor : scenario != null ? scenario.decor() : vagues == null ? "desert" : vagues.decor(); }
+    public String decor() { return Triche.decor != null ? Triche.decor : scenario != null ? scenario.decor() : vagues == null ? classique.decor() : vagues.decor(); }
     /** Un boss vient d'arriver, ou va le faire : pas d'autre annonce en même temps. */
-    public boolean bossArrive() { return depuisBoss < 5 || boss == null && prochainBoss - temps < 5; }
+    public boolean bossArrive() { return depuisBoss < 5 || boss == null && bossDans() < 5; }
+    double bossDans() { return prochainBoss - temps; }
     public boolean enMission() { return scenario instanceof Mission; }
     /** Le monde recule (on avance sur une route) : les monstres et tout ce qui est posé par terre. */
     public void decalerMonde(double dx) {
@@ -170,11 +185,12 @@ public final class Partie {
         tempete.maj(dt);
         piste.maj(dt);
         if (!fige) pluie.maj(dt);
+        if (vengeance != null) vengeance.maj(dt);
         suivi.maj(dt);
     }
 
     /** On quitte la partie, ou elle est finie. */
-    public void arreter() { if (scenario != null) scenario.arreter(); tempete.arreter(); }
+    public void arreter() { Son.boss(""); if (scenario != null) scenario.arreter(); tempete.arreter(); }
 
     /** Un point de la courbe ; trop longue, elle en garde un sur deux et ralentit. */
     private void relever() {
@@ -206,10 +222,12 @@ public final class Partie {
                 monstres.remove(z);
                 if (attrape == null && regle().sansLigne()) continue;   // (rien à défendre derrière)
                 if (scenario != null && scenario.arrive(z)) { if (z == boss) { finBoss(); secouer(3); } else if (z instanceof Chanteuse) z.meurt(); continue; }
-                if (z != boss) { if (z instanceof Chanteuse) z.meurt(); perdreVie(attrape, z.espece, false); continue; }
+                if (z != boss) { if (z instanceof Chanteuse) z.meurt(); agresseur = z; perdreVie(attrape, z.espece, false); agresseur = null; continue; }
                 finBoss();
                 secouer(3);
+                agresseur = z;
                 if (!enMission()) for (int k = scenario != null && scenario.unSeulCoup() ? 2 : 0; k < 3; k++) perdreVie(null, z.espece, false);   // (dans une mission, il est dans le camp : c'est un échec)
+                agresseur = null;
             }
         }
         regle().apres(dt);
@@ -227,12 +245,14 @@ public final class Partie {
         cadavres.removeIf(Cadavre::fini);
     }
 
+    /** Une voix de zombie, plus ou moins loin, toujours derrière les armes. */
+    private static void voix(String nom) { Son.Voix v = Son.effet(nom); if (v != null) v.force(Monde.hasard(0.35, 0.6)); }
     private void grogner(double dt) {
         chronoGrognement -= dt;
         if (chronoGrognement > 0 || monstres.isEmpty()) return;
-        chronoGrognement = Math.max(1.5, (2.5 + Math.random() * 4) / Math.sqrt(monstres.size()));
+        chronoGrognement = Monde.hasard(7, 18);   // de temps en temps, qu'ils soient deux ou trente
         Monstre z = monstres.get((int) (Math.random() * monstres.size()));
-        if (z != boss) Son.effet(z.espece == Espece.TANK ? "grognementTank" : "grognement");
+        if (z != boss && z.espece.parle()) voix(z.espece == Espece.TANK ? "grognementTank" : "grognement");
     }
 
     /* ---------- Apparitions du mode Classique ---------- */
@@ -242,11 +262,12 @@ public final class Partie {
     }
     public void apparitions(double dt) {
         if (boss != null) return;   // pendant un boss, seules ses invocations
+        if (classique != null && classique.maj(dt)) return;
         if (temps >= prochainBoss) { faireVenirBoss(); return; }
         int speciaux = 0;
         for (Monstre z : monstres) if (z.espece.intervalleH > 0) speciaux++;
         for (Espece e : Espece.values()) {
-            if (e != Espece.NORMAL && intervalle(e) <= 0 || !e.connue() || temps < (hardcore ? e.premiereH : e.premiereN)) continue;
+            if (!arrive(e)) continue;
             double chrono = chronos.merge(e, dt, Double::sum);
             if (chrono < intervalle(e)) continue;
             boolean special = e != Espece.NORMAL;
@@ -260,12 +281,28 @@ public final class Partie {
         }
     }
 
+    /** Cette espèce vient-elle déjà, à ce moment de la partie ? */
+    boolean arrive(Espece e) { return (e == Espece.NORMAL || intervalle(e) > 0) && e.connue() && temps >= (hardcore ? e.premiereH : e.premiereN); }
+    /** On change de lieu : il ne reste rien de l'ancien. */
+    void vider() {
+        for (Monstre z : monstres) if (z instanceof Chanteuse) z.meurt();
+        monstres.clear();
+        cadavres.clear();
+        attaques.clear();
+        grains.clear();
+        chronos.clear();
+        effets.vider();
+        fumee.vider();
+        if (surprises != null) surprises.arreter();
+    }
+
     public Monstre ajouter(Espece e) {
         Monstre z = e.creer(this);
         if (facteur(z) != 1 && !e.estBoss()) z.tailler(facteur(z));
         if (sousContrat(Contrat.PRESSES)) z.vitesse *= Contrat.PRESSE;
         z.apparait();
         monstres.add(z);
+        if (vengeance != null) vengeance.arrive(z);
         return z;
     }
 
@@ -285,7 +322,7 @@ public final class Partie {
     /** Chacun son tour. En Vagues, celui du décor. Le Patient zéro ferme la marche, une fois croisé dans la campagne. */
     void faireVenirBoss() {
         int rang = bossApparus++;
-        if (vagues != null) { faireVenirBoss(vagues.bossDuLieu()); return; }
+        if (vagues != null || classique != null) { faireVenirBoss(vagues != null ? vagues.bossDuLieu() : classique.boss()); return; }
         int tour = Espece.BOSS.length + (decor().equals("desert") && Espece.PATIENT.connue() ? 1 : 0);
         faireVenirBoss(rang % tour < Espece.BOSS.length ? Espece.BOSS[rang % tour] : Espece.PATIENT);
     }
@@ -297,6 +334,7 @@ public final class Partie {
         for (Joueur j : joueurs) j.surBoss = 0;
         if (scenario != null) boss.pv = boss.pvMax *= scenario.renfort();
         Son.effet("bossArrive");
+        Son.boss(e.name().toLowerCase());
         secouer(2);
     }
     void finBoss() {
@@ -304,6 +342,8 @@ public final class Partie {
         vannes = null;
         attaques.clear();   // ce qu'il avait encore en l'air retombe sans effet
         prochainBoss = temps + 180;
+        Son.boss("");
+        if (classique != null) classique.finBoss();
     }
 
     /* ---------- Coups reçus et donnés ---------- */
@@ -316,17 +356,21 @@ public final class Partie {
         Joueur auteur = tirs.auteur(tir).joueur();
         if (z == boss) auteur.surBoss += Math.min(degats, z.pv);
         z.pv -= degats;
-        if (z.pv > 0) { z.blesse(); regle().blesse(z); return; }
+        if (z.pv > 0) { if (degats > 0) impact(z); z.blesse(); regle().blesse(z); return; }
+        compterCoup(z, tir);
         monstres.remove(z);
+        if (vengeance != null) vengeance.abattu(z);
         if (!z.pasDeCadavre()) cadavres.add(new Cadavre(this, z));
         z.meurt();
-        int points = (int) Math.round(z.espece.points * nuit.bonus());
+        int points = (int) Math.round(z.espece.points * nuit.bonus() * (classique == null ? 1 : classique.bonus()));
         score += points;
         gagnes += points;
         if (scenario != null) scenario.marquer(z, auteur, points);
         if (a(Bizarrerie.POPCORN) && !z.popcorn && z != boss && monstres.size() + 2 * grains.size() < 30 && Math.random() < 0.35) grains.add(new double[] { z.x, z.y + z.taille });
         Son.effet("mort");
+        if (z != boss && z.espece.parle() && horloge - dernierRale > 1.5 && Math.random() < 0.35) { dernierRale = horloge; voix(z.espece.femme() ? "criFemme" : "rale"); }   // (un sur trois, et jamais deux à la fois)
         if (z.espece == Espece.POURRI) return;   // son buste continue : une seule victime pour les deux
+        if (classique != null) classique.victime();
         victimes.merge(z.espece, 1, Integer::sum);
         auteur.victimes++;
         auteur.tues.merge(z.espece, 1, Integer::sum);
@@ -337,7 +381,23 @@ public final class Partie {
         if (scenario != null) scenario.tue(z);
     }
 
+    /** Il a survécu : ça se voit, et ça s'entend un peu (une salve de plombs ne fait qu'un bruit ; un bouclier a déjà le sien). */
+    private void impact(Monstre z) {
+        z.encaisser();
+        if (horloge - dernierImpact < 0.07 || z instanceof AntiEmeute) return;
+        dernierImpact = horloge;
+        Son.effet("impact", Monde.hasard(0.9, 1.12));
+    }
+    /** Un Tank, ou trois monstres d'un seul coup. */
+    private void compterCoup(Monstre z, int tir) {
+        if (tir != coup || horloge - debutCoup > 0.15) { coup = tir; debutCoup = horloge; tombes = 0; }
+        if (++tombes == 3 || z.espece == Espece.TANK) grosCoup = true;
+        if (z == boss) bossTombe = true;
+    }
+
     public void perdreVie() { perdreVie(null, null, false); }
+    /** Trop près de ce qui vient de sauter. */
+    public void souffle() { explosion = true; perdreVie(); explosion = false; }
     /** touche : celui qui prend le coup (null : un monstre est passé, ça concerne tout le monde) ; par : le monstre, s'il y en a un. */
     void perdreVie(Joueur touche, Espece par, boolean train) {
         if (!enCours || scenario != null && (scenario.termine() || scenario.finale())) return;
@@ -351,11 +411,12 @@ public final class Partie {
         vies = fatal ? 0 : vies - 1;
         viesPerdues++;
         if (vagues != null) vagues.blesse();
+        if (classique != null) classique.blesse();
         suivi.degat();
         Son.effet("degat");
         if (touche == null) Manette.vibrer(1, 200); else Manette.vibrer(joueurs.indexOf(touche), 1, 200);
         sursaut(touche);
-        if (vies <= 0 && (vagues == null || fatal || !vagues.trousse()) && (scenario == null || !scenario.releve())) enCours = false;
+        if (vies <= 0 && (vagues == null || fatal || !vagues.trousse()) && (scenario == null || !scenario.releve())) { enCours = false; this.fatal = new Fatal(par, agresseur, train, explosion); if (vengeance != null) vengeance.perdu(par); }
     }
 
     private void sursaut(Joueur touche) { for (Joueur j : joueurs) if (touche == null || j == touche) j.touche(); }
@@ -363,11 +424,12 @@ public final class Partie {
     /** Les vies s'achètent-elles ici ? */
     public boolean achat() { return scenario == null || !scenario.sansAchat(); }
     public boolean viePossible() { return achat() && score >= prixVie; }
-    /** V en Classique, ou le bouton entre deux vagues (là, le prix n'a pas de plafond). */
+    /** V en jeu, ou le bouton entre deux vagues. Le prix n'a de plafond qu'en mission et à deux. */
     public boolean acheterVie() {
         if (!viePossible()) return false;
         score -= prixVie;
         vies++;
+        if (classique != null) { prixVie += Classique.PRIX_EN_PLUS; return true; }
         prixVie = (int) (prixVie * 1.5);
         if (vagues == null) prixVie = Math.min(PRIX_VIE_MAX, prixVie);
         return true;
@@ -428,9 +490,11 @@ public final class Partie {
         tempete.dessiner(g);
         nuit.dessiner(g);
         for (Joueur j : joueurs) j.pouvoir.dessinerEtoiles(g);
+        if (vengeance != null) vengeance.dessiner(g);
         if (surprises != null) surprises.dessinerAlerte(g);
         if (scenario != null) scenario.dessinerDessus(g);
         for (Joueur j : joueurs) j.pouvoir.dessinerFlash(g);
+        if (classique != null && classique.voile() > 0) { alpha(g, classique.voile()); rect(g, 0, 0, Monde.largeur + 1, Monde.HAUTEUR, "#000000"); alpha(g, 1); }
         if (Triche.contacts) Triche.dessinerContacts(g, this);
     }
     /** Du plus loin au plus proche : celui du bas passe devant. */
@@ -438,6 +502,7 @@ public final class Partie {
     private void dessiner(Graphics2D g, Monstre z) {
         if (z instanceof MagicalGirl m) m.dessinerAnnonce(g);
         var droit = g.getTransform();
+        g.translate(z.sursaut(), 0);
         if (z.aLEnvers()) { g.translate(2 * z.x + z.taille, 0); g.scale(-1, 1); }
         z.dessiner(g);
         g.setTransform(droit);

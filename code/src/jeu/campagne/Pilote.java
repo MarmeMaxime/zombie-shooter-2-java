@@ -44,7 +44,7 @@ public final class Pilote {
 
     void maj(double dt) {
         depuisCommande += dt;
-        j.haut = j.bas = j.tir = j.tirManette = j.avancer = j.reculer = false;
+        j.haut = j.bas = j.tir = j.tirManette = j.tirPilote = j.avancer = j.reculer = false;
         j.axe = 0;
         if (m.termine()) return;
         if (m.regle instanceof Boxe b) { boxer(b); return; }
@@ -56,8 +56,8 @@ public final class Pilote {
         double but = m.regle.finale() ? repos() : passe ? Double.isNaN(m.regle.cible()) ? j.y : m.regle.cible() : decider();
         vise = esquiver(Monde.borner(but, Monde.Y_MIN, Monde.Y_MAX));
         aller(vise, dt);
-        j.tirManette = !m.regle.finale() && bonneLigne();
-        if (j.tirManette && engage != null && echeance(engage) < 2) j.recharge = Math.min(j.recharge, 0.02);   // quand ça presse, il tire plus vite
+        j.tirPilote = !m.regle.finale() && bonneLigne();
+        if (j.tirPilote && engage != null && echeance(engage) < 2) j.recharge = Math.min(j.recharge, 0.02);   // quand ça presse, il tire plus vite
         j.avancer = passe || p.monstres.stream().noneMatch(z -> !condamne(z) && z.x < Monde.largeur * 0.42 && !hors(z));
         if (p.pouvoir.pret() && !m.regle.finale() && pouvoirUtile()) p.pouvoir.activer();
     }

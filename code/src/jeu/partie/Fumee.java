@@ -64,6 +64,7 @@ public final class Fumee {
     private void pleuvoir(double x, double sol) { cartouche(x + (Math.random() - 0.5) * 24, -10 - Math.random() * 90, (Math.random() - 0.5) * 30, 0, sol + (Math.random() - 0.5) * 16, 0.15); }
 
     public boolean vide() { return cartouches.isEmpty(); }
+    void vider() { cartouches.clear(); bouffees.clear(); }
     void decaler(double dx) { for (Cartouche c : cartouches) c.x -= dx; for (Bouffee b : bouffees) b.x -= dx; }
     /** Celles qui sont au sol avancent avec ce qui les porte : de(x, hauteur au sol) rend le déplacement. */
     public void porter(java.util.function.DoubleBinaryOperator de) { for (Cartouche c : cartouches) if (c.y >= c.sol - 2) c.x += de.applyAsDouble(c.x, c.y); }

@@ -17,6 +17,7 @@ public class Candidat extends Boss {
     private enum Acte { VISE, TIRE, PROMESSE, COUPE, DISPARAIT, ABSENT, PANNE }
     public static final BufferedImage[] DISCOURS = Images.serie("monstres/candidat/discours", 4);
     private static final BufferedImage[] BOUCHON = Images.serie("monstres/candidat/bouchon", 2), COUPE = Images.serie("monstres/candidat/coupe", 2);
+    private static final int[][] YEUX = { { 53, 19 }, { 54, 20 }, { 54, 22 }, { 53, 21 }, { 53, 19 }, { 53, 20 }, { 52, 22 }, { 52, 20 } }, YEUX_DISCOURS = { { 55, 20 }, { 58, 19 }, { 55, 20 }, { 58, 19 } }, YEUX_COUPE = { { 46, 27 }, { 46, 28 } };
     private static final Espece[] PUBLIC = { Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.NORMAL, Espece.POURRI, Espece.JOGGEUR, Espece.TANK, Espece.EMEUTIER };
     private static final double GOULOT_X = 18, GOULOT_Y = 56, DUREE_PROMESSE = 3;
     private Acte acte;
@@ -116,19 +117,24 @@ public class Candidat extends Boss {
     @Override double vitesseDuMoment() { return acte != null ? 0 : salle == null || x <= place() || age >= 90 ? avanceJusquaSaPlace(90, 22) : vitesse; }
     @Override public BufferedImage[] images() { return acte == Acte.PROMESSE || acte == Acte.PANNE ? DISCOURS : acte == Acte.COUPE ? COUPE : espece.marche; }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 60, "#2f5fc0", "#f6f4ec", "#d03038", "#ffe060"); }
-    @Override public int[][] yeux() { return sousTerre() ? new int[0][] : oeil(56, 24); }
+    @Override public int[][] yeux() { 
+        if (sousTerre()) return new int[0][];
+        if (acte == Acte.VISE) return oeil(51, 22);
+        if (acte == Acte.TIRE) return oeil(61, 21);
+        return oeil(images() == DISCOURS ? YEUX_DISCOURS : images() == COUPE ? YEUX_COUPE : YEUX);
+    }
 
     @Override public void dessiner(Graphics2D g) {
         if (acte == Acte.ABSENT) return;
         double t = p.horloge;
-        alpha(g, 0.3); couleur(g, "#000000"); ovale(g, x + 66, y + 121, 34, 6); alpha(g, 1);
+        alpha(g, 0.3); couleur(g, "#000000"); ovale(g, x + 66, y + 123, 34, 5); alpha(g, 1);
         if (acte == Acte.VISE) {   // le trait doré de ce qui va partir
             double q = 1 - reste / mode(0.95, 0.8);
             alpha(g, 0.25 + 0.5 * q);
             for (double k = x + GOULOT_X - 8; k > 0; k -= 14) rect(g, k - t * 60 % 14, y + GOULOT_Y, 7, 2, "#ffd860");
             alpha(g, 1);
-            image(g, BOUCHON[0], x + (q > 0.6 ? Math.sin(t * 70) : 0), y, taille, taille);
-        } else if (acte == Acte.TIRE) image(g, BOUCHON[1], x + 2, y, taille, taille);
+            image(g, eclairee(BOUCHON[0]), x + (q > 0.6 ? Math.sin(t * 70) : 0), y, taille, taille);
+        } else if (acte == Acte.TIRE) image(g, eclairee(BOUCHON[1]), x + 2, y, taille, taille);
         else super.dessiner(g);
         if (acte == Acte.PROMESSE) {
             couleur(g, "#ffe890");

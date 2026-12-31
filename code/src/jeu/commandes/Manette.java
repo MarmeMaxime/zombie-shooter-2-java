@@ -10,7 +10,7 @@ import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** La manette, lue par Windows (xinput1_4.dll) : aucune bibliothèque à ajouter. Mêmes boutons que la version web :
- *  en partie, stick ou croix pour bouger, A ou la gâchette pour tirer (maintenu : tir automatique), X, LB ou RB pour le pouvoir,
+ *  en partie, stick ou croix pour bouger, A ou la gâchette pour tirer (un appui, un tir), X, LB ou RB pour le pouvoir,
  *  Y pour une vie, Start pour la pause. Dans les menus, la croix ou le stick choisit, A valide et B revient.
  *  À deux, il peut y en avoir une par joueur ; seul, on se sert de l'une ou de l'autre. */
 public final class Manette {
@@ -52,6 +52,8 @@ public final class Manette {
     private static Poste enCours;                 // celle dont on traite les boutons
 
     public static boolean branchee() { return nombre() > 0; }
+    /** Est-ce avec elle qu'on joue en ce moment ? (le clavier et la souris la font oublier) */
+    public static boolean sert;
     private static int nombre() { return (int) Arrays.stream(postes).filter(q -> q.avant != null).count(); }
     private static Poste de(int joueur) { for (Poste q : postes) if (q.avant != null && q.joueur == joueur) return q; return null; }
     /** À deux, ce joueur a-t-il une manette ? */
@@ -94,7 +96,7 @@ public final class Manette {
         Etat avant = q.avant;
         q.avant = e;
         if (!actif) return;
-        if (e.boutons != 0 || Math.abs(e.axeX) > 0.5 || Math.abs(e.axeY) > 0.5) active = q;
+        if (e.boutons != 0 || Math.abs(e.axeX) > 0.5 || Math.abs(e.axeY) > 0.5) { active = q; sert = true; }
         if (f.ecran() instanceof EcranJeu j && (j.deuxJoueurs() || active == q)) {
             double axe = Math.abs(e.axeY) > ZONE_MORTE ? e.axeY : (e.appuye(Bouton.BAS) ? 1 : 0) - (e.appuye(Bouton.HAUT) ? 1 : 0);
             j.commander(axe, e.appuye(Bouton.A) || e.appuye(Bouton.GACHETTE), e.appuye(Bouton.DROITE) || e.axeX > 0.5, e.appuye(Bouton.GAUCHE) || e.axeX < -0.5);
@@ -115,6 +117,7 @@ public final class Manette {
         boolean jouait = aDeux(f) ? q.joueur >= 0 : q == active;
         if (jouait && f.ecran() instanceof EcranJeu j) { j.commander(0, false, false, false); j.perdreFocus(); Progres.annoncerVite("🎮 Manette débranchée"); }
         q.avant = null;
+        sert = false;
         q.stick = 0;
         q.envoyee = 0;
         if (q == active) active = Arrays.stream(postes).filter(r -> r.avant != null).findFirst().orElse(null);

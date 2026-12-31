@@ -2,14 +2,17 @@ package jeu.campagne.regles;
 
 import static jeu.base.Dessin.*;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.util.*;
 import jeu.base.Boite;
+import jeu.base.Confort;
 import jeu.base.Images;
 import jeu.base.Monde;
 import jeu.base.Son;
 import jeu.campagne.Decors;
 import jeu.campagne.Mission;
 import jeu.commandes.Commande;
+import jeu.commandes.Manette;
 import jeu.monstres.Espece;
 import jeu.monstres.Guetteur;
 import jeu.monstres.Monstre;
@@ -19,6 +22,8 @@ import jeu.persos.Tirs;
 /** Traverser le désert, sans limite de temps. Les zombies errent au hasard ; le bruit d'un tir ou d'une explosion attire ceux d'à côté. */
 public class Desert extends Regle {
     private static final double BRUIT = 235, BOUM = 400, SOUFFLE = 70;
+    private static final double FEU = 110, IMAGE = 0.055;                    // jusqu'où un bidon blesse les monstres ; le temps d'une image
+    private static final BufferedImage[] EXPLOSION = Images.serie("effets/explosion/bidon", 16);   // une case vaut 2 ; le feu s'arrête à FEU
     private static final String SABLE = "decors/sable";   // il se répète tous les 800
     private static final class Rocher { double x, y, l, h; String image; }      // x : sur la route, en partant du joueur
     private record Forme(String image, double l, double h) { }
@@ -32,7 +37,7 @@ public class Desert extends Regle {
     private final Map<Monstre, Errance> errants = new HashMap<>();
     private final Map<Monstre, Double> alertes = new HashMap<>();            // depuis quand
     private final List<Cercle> cercles = new ArrayList<>();
-    private final List<double[]> restes = new ArrayList<>();                 // les bidons déjà sautés
+    private final List<double[]> restes = new ArrayList<>();                 // les bidons déjà sautés : route, y, âge
     private double parcouru;
     private boolean frotte;          // il pousse contre un rocher
     private boolean repere;          // quelqu'un l'a vu ou entendu
@@ -87,6 +92,7 @@ public class Desert extends Regle {
         if (j.avance) { parcouru += pas; p.decalerMonde(pas * Monde.echelleX); }
         longer(j);
         for (Cercle c : cercles) c.age[0] += dt;
+        for (double[] b : restes) b[2] += dt;
         cercles.removeIf(c -> c.age[0] > 0.5);
         for (Bidon b : List.copyOf(bidons)) if (b.meche >= 0 && (b.meche -= dt) < 0) sauter(b, p.tirs.nouveauTir(j));
         if (parcouru >= distance()) { m.terminer(true); return true; }
@@ -199,11 +205,21 @@ public class Desert extends Regle {
     }
     private void sauter(Bidon b, int tir) {
         if (!bidons.remove(b)) return;
-        restes.add(new double[] { b.x, b.y });
+        restes.add(new double[] { b.x, b.y, 0 });
         double x = ecran(b.x) + 13, y = b.y + 18;
-        p.secouer(2);
-        p.tirs.exploser(x, y, 3, tir);
-        if (Math.hypot(p.joueur.cx() - x, p.joueur.cy() - y) < SOUFFLE + 14) p.perdreVie();
+        p.secouer(3);
+        p.tirs.souffler(x, y, FEU, 3, tir, false);
+        Son.effet("explosion", 0.75);
+        Manette.vibrer(p.joueurs.indexOf(p.joueur), 0.6, 120);
+        voler(x, y);
+        if (Math.hypot(p.joueur.cx() - x, p.joueur.cy() - y) < SOUFFLE + 14) p.souffle();
+    }
+    /** Les morceaux du bidon : son couvercle, son fond et deux bouts de tôle. */
+    private void voler(double x, double y) {
+        BufferedImage b = Images.une("campagne/objets/bidon1");
+        int l = b.getWidth(), h = b.getHeight() / 4;
+        for (int k = 0; k < 4; k++) p.effets.piece(b.getSubimage(k % 2 * l / 3, k * h, l * 2 / 3, h), x - 8, y - 10 + k * 4, (k % 2 == 0 ? -1 : 1) * Monde.hasard(60, 190), -Monde.hasard(170, 300));
+        for (int k = 0; k < 16; k++) { double a = Math.random() * Math.PI * 2, v = Monde.hasard(90, 260); p.effets.eclat(x, y, Math.cos(a) * v, Math.sin(a) * v - 60, 0.7, k % 3 == 0 ? "#ffe14d" : "#ff8f1f"); }
     }
     @Override public void explosion(double x, double y, double rayon, boolean duCiel) {
         bruit(x, y, BOUM);
@@ -253,7 +269,17 @@ public class Desert extends Regle {
         }
         alpha(g, 1);
     }
+    /** Sans les premières images, presque blanches, si le joueur ne veut pas de flash. */
+    private void feu(Graphics2D g, double x, double y, double age) {
+        int i = (int) (age / IMAGE) + (Confort.reduit ? 4 : 0);
+        if (i >= EXPLOSION.length) return;
+        if (age < 0.25) { double q = age / 0.25; alpha(g, 0.8 * (1 - q)); couleur(g, "#ffe9b0"); contour(g, x, y, FEU, FEU, 5 * (1 - q) + 1); }   // jusqu'où ça blesse
+        alpha(g, i < 9 ? 1 : 0.85);
+        image(g, EXPLOSION[i], x - 136, y - 184, 272, 304);
+        alpha(g, 1);
+    }
     @Override public void dessinerDessus(Graphics2D g) {
+        for (double[] b : restes) feu(g, ecran(b[0]) + 13, b[1] + 18, b[2]);
         alertes.forEach((z, a) -> { if (a < 0.8) texte(g, "!", z.cx(), z.y - 4 - 6 * Math.sin(Math.min(1, a * 5) * Math.PI), police(20, true, 0), "#ffe14d", 0, "#000000"); });
     }
     @Override public String resume() { return "Traverser le désert sans réveiller tout le monde"; }

@@ -26,7 +26,7 @@ public class Joggeur extends Monstre {
         switch (etat) {
             case MARCHE -> {
                 boolean loin = x - (Joueur.X + Joueur.TAILLE) > 140 * Monde.echelleX;
-                if (Math.abs(cy() - p.vise(cy()).cy()) < 16 && loin && recharge == 0 && x < Monde.largeur - 20) { etat = Etat.CRI; chrono = 0.5; Son.effet("cri"); }
+                if (Math.abs(cy() - p.vise(cy()).cy()) < 16 && loin && recharge == 0 && allure == 0 && x < Monde.largeur - 20) { etat = Etat.CRI; chrono = 0.5; Son.effet("cri"); }
             }
             case CRI -> { if (chrono <= 0) { etat = Etat.COURSE; depart = x; comptee = false; } }
             case COURSE -> { if (!p.hardcore && depart - x >= 0.5 * Monde.largeur) { etat = Etat.ESSOUFFLE; chrono = 1.6; esquivee(); } }
@@ -49,7 +49,7 @@ public class Joggeur extends Monstre {
             alpha(g, 0.3); image(g, img, x + 11, y, taille, taille);
             alpha(g, 1);
         }
-        image(g, img, x + (etat == Etat.CRI ? (Math.random() - 0.5) * 3 : 0), y, taille, taille);
+        image(g, eclairee(img), x + (etat == Etat.CRI ? (Math.random() - 0.5) * 3 : 0), y, taille, taille);
         if (etat == Etat.CRI) texte(g, "!", x + 26, y - 2, police(24, true, 0), "#ff3333", 0, "#000000");
         if (etat == Etat.ESSOUFFLE) {
             alpha(g, 0.6);

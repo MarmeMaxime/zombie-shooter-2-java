@@ -105,7 +105,7 @@ public class Patient extends Boss {
         acte = Acte.COLERE;
         etape = 0;
         reste = 1.4;
-        Son.effet("cri", 0.35);
+        Son.effet("hurlement");
         Son.effet("bossArrive");
         p.secouer(3);
     }
@@ -182,7 +182,7 @@ public class Patient extends Boss {
             for (int k = 0; k < 3; k++) { double r = ((1.4 - reste) * 190 + k * 45) % 140; alpha(g, 0.7 * (1 - r / 140)); couleur(g, "#ff3020"); contour(g, x + 30, y + 74, 20 + r, (20 + r) * 0.6, 3); }
         }
         alpha(g, 0.3); couleur(g, "#000000"); ovale(g, cx(), y + 121, 36, 6); alpha(g, 1);
-        image(g, imageDuMoment(), x + dx, y, taille, taille);
+        image(g, eclairee(imageDuMoment()), x + dx, y, taille, taille);
         if (!trempe() && phase > 1) rougeoyer(g, phase == 2 ? "#ff9030" : "#ff2020");
         if (humide > 0) for (int k = 0; k < 8; k++) {   // il dégouline
             double q = (p.horloge * 2 + k * 0.37) % 1;

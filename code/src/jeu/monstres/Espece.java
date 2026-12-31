@@ -71,6 +71,9 @@ public enum Espece {
         String mission = this == GUETTEUR ? "c5m2" : this == ARCHIVISTE ? "c5m4" : this == PATIENT ? "c5m5" : "";
         return mission.isEmpty() || Campagne.introVue(mission) || Campagne.passee(mission);
     }
+    /** Il a une voix de zombie : ni les bêtes, ni les tombes. */
+    public boolean parle() { return this != CHIEN && this != LARVE && this != TOMBE; }
+    public boolean femme() { return this == TANK || this == MAGICALGIRL || this == PONDEUSE || this == CHANTEUSE; }
     public boolean estBoss() { return ordinal() >= MASTODONTE.ordinal(); }
 
     /** Fabrique le monstre : chacun a sa classe quand il a un comportement à lui. */

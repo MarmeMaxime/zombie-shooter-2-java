@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import jeu.base.Langue;
 import jeu.base.Version;
 import jeu.persos.Perso;
 
@@ -110,8 +111,15 @@ public final class Sauvegarde {
     }
 
     /* ---------- Les emplacements : une partie chacun, avec son historique ; les réglages, eux, suivent le joueur ---------- */
-    private static final java.util.regex.Pattern REGLAGE = java.util.regex.Pattern.compile("langue|son|volume\\..*|pleinEcran|vibrations|conseils|confort|maj|versionVue|touche\\..*|duo\\.manette");
+    private static final java.util.regex.Pattern REGLAGE = java.util.regex.Pattern.compile("langue|son|volume\\..*|musique\\..*|pleinEcran|vibrations|conseils|confort|maj|versionVue|touche\\..*|duo\\.manette");
     private static final Path MARQUE = PREMIER.resolveSibling(racine() + "-emplacement.txt");   // celui de la dernière fois
+    /** Le fichier que tient le jeu ouvert : à côté de la sauvegarde, pour que chacune ait le sien. */
+    static Path verrou() { return PREMIER.resolveSibling(racine() + ".verrou"); }
+    /** Traduit ce texte sans rien charger ni rien écrire : un autre jeu tient peut-être la sauvegarde. */
+    static String dansSaLangue(String t) {
+        try { String l = lireDans(PREMIER).getProperty("langue", "fr"); Langue.choisir(l.equals("en") || l.equals("es") ? l : "fr"); return Langue.traduire(t); }
+        catch (IOException | RuntimeException e) { return t; }
+    }
     private static String racine() { return PREMIER.getFileName().toString().replaceFirst("\\.properties$", ""); }
     private static Path fichier(int n) { return n == 1 ? PREMIER : PREMIER.resolveSibling(racine() + "-" + n + ".properties"); }
     private static void placer(int n) {

@@ -107,7 +107,11 @@ public class BoxeADeux extends Duo implements Combat.Suites {
     public static boolean possible() { return Campagne.passee("c2m4"); }
     public static String cle(boolean solo) { return solo ? "boxe.solo" : "boxe.persos"; }
     /** Les deux boxeurs choisis, gardés d'une fois sur l'autre. */
-    public static List<Pugiliste> boxeurs(boolean solo) { return boxeurs(cle(solo), Pugiliste.disponibles()); }
+    public static List<Pugiliste> boxeurs(boolean solo) {
+        List<Pugiliste> l = boxeurs(cle(solo), Pugiliste.disponibles());
+        if (solo && Sauvegarde.lire(cle(true), "").isEmpty() && Pugiliste.disponibles().contains(Pugiliste.BRUTUS)) l.set(1, Pugiliste.BRUTUS);   // (rien de choisi : pas le plus dur pour commencer)
+        return l;
+    }
     static List<Pugiliste> boxeurs(String cle, List<Pugiliste> camp) {
         List<Pugiliste> l = new java.util.ArrayList<>();
         for (String n : Sauvegarde.lire(cle, "").split(",")) for (Pugiliste q : camp) if (q.name().equals(n) && l.size() < 2) l.add(q);
@@ -117,7 +121,7 @@ public class BoxeADeux extends Duo implements Combat.Suites {
     public static boolean choix() { return Pugiliste.disponibles().size() > 1; }
     public static void choisir(boolean solo, int joueur, int sens) { choisir(cle(solo), Pugiliste.disponibles(), joueur, sens); }
     static void choisir(String cle, List<Pugiliste> camp, int joueur, int sens) {
-        List<Pugiliste> l = boxeurs(cle, camp);
+        List<Pugiliste> l = cle.equals(cle(true)) ? boxeurs(true) : boxeurs(cle, camp);
         l.set(joueur, camp.get(Math.floorMod(camp.indexOf(l.get(joueur)) + sens, camp.size())));
         Sauvegarde.ecrire(cle, l.get(0).name() + "," + l.get(1).name());
     }

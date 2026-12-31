@@ -20,6 +20,7 @@ import jeu.commandes.CommandeDuo;
 import jeu.commandes.Geste;
 import jeu.commandes.Manette;
 import jeu.commandes.Reglable;
+import jeu.modes.Cauchemar;
 import jeu.modes.Duo;
 import jeu.modes.Entrainement;
 import jeu.modes.Relais;
@@ -30,12 +31,13 @@ import jeu.partie.Scenario;
 import jeu.partie.Triche;
 import jeu.partie.Vertige;
 import jeu.persos.Joueur;
+import jeu.poker.Bourses;
 import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
 /** La partie à l'écran : son déroulement et ses commandes. Ce qu'on y lit est dans BarreDuHaut, BoutiqueVagues et FinDePartie. */
 public final class EcranJeu implements Ecran {
-    private enum Etat { JEU, PAUSE, PHOTO, DECOMPTE, BOUTIQUE, FIN }
+    private enum Etat { JEU, PAUSE, PHOTO, DECOMPTE, BOUTIQUE, FIN, REVOIR }
 
     final Fenetre f;
     private final Partie p;
@@ -46,6 +48,7 @@ public final class EcranJeu implements Ecran {
     private final Dialogue dialogue = new Dialogue();
     private final MenuPause menu = new MenuPause();
     private final BarreDuHaut barre;
+    private final BarreDesMonstres monstres;   // on joue les monstres (mode Cauchemar), ou null
     private final BoutiqueVagues boutique;
     private final FinDePartie fin;
     private Etat etat = Etat.JEU;
@@ -53,6 +56,11 @@ public final class EcranJeu implements Ecran {
     private double decompte, ageFin, images = 60;
     String record = "";
     int recordAvant;       // celui à battre, avant cette partie : des points, ou des secondes au relais
+    private boolean paye;          // ses crânes sont déjà donnés
+    private final Ralenti ralenti = new Ralenti();
+    private final Rappel rappel;
+    private final RecordEnDirect direct;
+    private final Revoir revoir;   // ses dernières secondes, ou null là où on ne les garde pas
     private boolean reprise;       // mise de côté à la boutique, puis reprise
 
     public EcranJeu(Fenetre f, boolean modeVagues) { this(f, new Partie(f.perso, f.hardcore, modeVagues, Vertige.sousCafe())); }
@@ -66,8 +74,12 @@ public final class EcranJeu implements Ecran {
         duo = scenario instanceof Duo d ? d : null;
         p.dialogue = dialogue;
         barre = new BarreDuHaut(this);
+        monstres = scenario instanceof Cauchemar c ? new BarreDesMonstres(c) : null;
         boutique = new BoutiqueVagues(this);
         fin = new FinDePartie(this);
+        rappel = new Rappel(p);
+        direct = new RecordEnDirect(p);
+        revoir = scenario == null || mission != null && !mission.bebe ? new Revoir(p) : null;
         Son.ambiance(scenario != null ? scenario.musique() : p.hardcore ? "hardcore" : "normal");
         recordAvant = scenario instanceof Relais r ? Relais.record(r.equipe().size(), p.regles()) : scenario == null ? Sauvegarde.nombre(cle("score"), 0) : 0;
         if (scenario == null) return;
@@ -85,6 +97,7 @@ public final class EcranJeu implements Ecran {
         j.recordAvant = r.recordAvant();
         j.record = r.record();
         j.reprise = true;
+        if (r.partie().vagues.battu) j.direct.dejaBattu();
         j.etat = Etat.BOUTIQUE;
         return j;
     }
@@ -93,7 +106,7 @@ public final class EcranJeu implements Ecran {
         f.montrer(new MenuPrincipal(f));
     }
 
-    private void changer(Etat e) { etat = e; menu.oublier(); for (Joueur j : p.joueurs) j.relacher(); f.ui.changerEcran(); }
+    private void changer(Etat e) { etat = e; menu.oublier(); ralenti.oublier(); for (Joueur j : p.joueurs) j.relacher(); if (monstres != null) monstres.relacher(); f.ui.changerEcran(); }
 
     /* ---------- Déroulement ---------- */
     @Override public void dessinerFond(Graphics2D g, double dt) {
@@ -103,23 +116,28 @@ public final class EcranJeu implements Ecran {
             if (decompte <= 0) { etat = Etat.JEU; Son.pause(false); reprendreLesGestes(); }
             else if (Math.ceil(decompte * 2) != Math.ceil(avant * 2)) Son.effet(decompte <= 0.5 ? "ton660" : "ton440");
         }
+        if (etat == Etat.REVOIR) { ageFin += dt; if (!revoir.maj(dt)) changer(Etat.FIN); else { revoir.dessiner(g); return; } }
         if (etat == Etat.JEU && dialogue.ouvert()) dialogue.maj(dt);
-        else if (etat == Etat.JEU) {
-            double reste = dt * Triche.vitesse;   // jeu accéléré : plusieurs petits pas, jamais un grand
+        else if (etat == Etat.JEU && !ralenti.fige(dt)) {
+            double reste = ralenti.temps() * Triche.vitesse;   // jeu accéléré : plusieurs petits pas, jamais un grand
+            if (monstres != null) monstres.maj(reste);
             do { p.maj(Math.min(reste, Partie.DT_MAX)); reste -= Partie.DT_MAX; } while (reste > 0 && p.enCours && !dialogue.ouvert() && f.ecran() == this && (p.vagues == null || !p.vagues.boutique));
-            if (dialogue.ouvert()) { p.joueur.relacher(); f.ui.changerEcran(); }
+            ralenti.apres(p);
+            direct.maj(dt);
+            if (dialogue.ouvert()) { ralenti.oublier(); p.joueur.relacher(); f.ui.changerEcran(); }
             if (!p.enCours) finir();
-            else if (p.vagues != null && p.vagues.boutique) { enregistrer(); changer(Etat.BOUTIQUE); }
+            else if (p.vagues != null && p.vagues.boutique && !ralenti.boss() && !direct.annonce()) { enregistrer(); changer(Etat.BOUTIQUE); }
         }
-        if (etat == Etat.FIN || etat == Etat.BOUTIQUE || duo != null && etat == Etat.PAUSE) ageFin += dt; else ageFin = 0;
+        if (finie() || etat == Etat.BOUTIQUE || duo != null && etat == Etat.PAUSE) ageFin += dt; else ageFin = 0;
         if (dt > 0) images += (1 / dt - images) * Math.min(1, dt * 3);
         p.dessiner(g);
+        if (revoir != null && etat == Etat.JEU && p.enCours && !dialogue.ouvert() && (scenario == null || !scenario.termine())) revoir.prendre();
     }
 
     /** C'est fini, et tout a été raconté : le bilan. */
     private void bilan() { p.enCours = false; if (f.ecran() != this) f.montrer(this); finir(); }
     private void finir() {
-        if (etat == Etat.FIN) return;
+        if (finie()) return;
         p.arreter();
         if (scenario instanceof Championnat c && c.defi()) { Progres.verifierSucces(); Sauvegarde.sauver(); f.montrer(new EcranJeu(f, new CombatSergent(c.coins.get(0), true))); return; }
         enregistrer();
@@ -127,13 +145,40 @@ public final class EcranJeu implements Ecran {
             Campagne.debloquerPersos(true);
             if (!mission.battus.isEmpty()) record = "Record de la mission : " + String.join(" et ", mission.battus) + " !";
         } else if (mission == null && scenario != null) record = scenario.record();
+        Accueil.finie(p, scenario == null && !record.isEmpty());
         p.suivi.finPartie();
-        cranes = sansCranes() ? 0 : p.score / 10;
-        Progres.plus("cranes", cranes);
+        if (p.suivi.actif) Bourses.regagner();
+        payer();
         Progres.verifierSucces();
         Sauvegarde.point("Fin de partie (" + p.joueur.perso.nom + ", score " + p.score + ")");
         changer(Etat.FIN);
         Son.ambiance("");
+    }
+
+    private boolean finie() { return etat == Etat.FIN || etat == Etat.REVOIR; }
+    /** On a perdu, et les dernières secondes sont là. */
+    boolean revoyable() { return revoir != null && revoir.possible() && (mission == null || !mission.victoire && !mission.finSecrete); }
+    void revoir() { if (etat != Etat.FIN || !revoyable()) return; changer(Etat.REVOIR); revoir.lancer(); ageFin = 0; }
+    /** On n'y joue plus : les images des dernières secondes ne servent plus à rien. */
+    public static void oublier() { Revoir.rendre(); }
+    private void passer() { if (ageFin > 0.3) changer(Etat.FIN); }
+
+    /** Ses crânes, une seule fois par partie. */
+    private void payer() {
+        if (paye) return;
+        paye = true;
+        cranes = sansCranes() ? 0 : p.score / 10;
+        Progres.plus("cranes", cranes);
+    }
+    /** On la laisse avant la fin : ses records sont gardés et, en Classique ou en Vagues, elle rapporte autant qu'une mort. */
+    private void laisser() {
+        if (finie()) return;
+        enregistrer();
+        if (scenario != null || paye) return;
+        payer();
+        if (cranes > 0) Progres.annoncerVite("+" + EcranStats.nombre(cranes) + " 💀");
+        Progres.verifierSucces();
+        Sauvegarde.sauver();
     }
 
     private void enregistrer() {
@@ -158,14 +203,14 @@ public final class EcranJeu implements Ecran {
         else if (reprise) f.montrer(new EcranJeu(f, new Partie(p.joueur.perso, p.hardcore, true, p.cafe)));
         else f.jouer(modeVagues);
     }
-    void quitter() { if (etat != Etat.FIN) enregistrer(); p.arreter(); f.montrer(new MenuPrincipal(f)); }
+    void quitter() { laisser(); p.arreter(); f.montrer(new MenuPrincipal(f)); }
     /** Une mission déjà gagnée garde son bilan, même si on n'écoute pas la fin. */
     private void abandonner() { if (mission != null && mission.termine()) { dialogue.fermer(); Son.pause(false); bilan(); } else quitter(); }
     /** Rien à perdre : un seul clic suffit. */
     private boolean sansRisque() { return scenario != null && !(scenario instanceof Championnat) && !(scenario instanceof CombatDeBots b && b.pari != null) && (scenario.termine() || scenario instanceof Entrainement || sansRecompense()); }
     private boolean sansRecompense() { return scenario != null && scenario.sansRecompense(); }
     boolean sansCranes() { return scenario != null && (scenario.sansRecompense() || scenario.sansCranes()); }
-    private void recommencer() { enregistrer(); rejouer(); }
+    private void recommencer() { laisser(); rejouer(); }
 
     /** En Bébé, on regarde le Sergent jouer. */
     private boolean regarde() { return mission != null && mission.bebe; }
@@ -189,7 +234,7 @@ public final class EcranJeu implements Ecran {
         switch (c) {
             case HAUT -> j.haut = appui;
             case BAS -> j.bas = appui;
-            case TIR -> j.tir = appui;
+            case TIR -> ralenti.gachette(j, appui);
             case POUVOIR -> { if (appui) j.pouvoir.activer(); }
             case VIE -> { if (appui) acheterVie(); }
             default -> { }
@@ -198,6 +243,8 @@ public final class EcranJeu implements Ecran {
     private void reprendreLesGestes() { for (Geste c : tenues) if (c.action() == Commande.BAS || c.action() == Commande.HAUT && !p.regle().toutSeule()) agir(p.joueurs.get(c.joueur()), c.action(), true); }
     /** En pleine partie, un clic est un tir : il ne presse aucun bouton. */
     @Override public boolean souris(int bouton, boolean appui) {
+        if (etat == Etat.REVOIR && f.ui.surBouton()) return bouton != Reglable.CLIC_GAUCHE;
+        if (etat == Etat.REVOIR) { if (appui) passer(); return true; }
         if (duo == null) return seul(bouton, appui);
         if (lecon() && CommandeBoxe.de(true, bouton) == null) return false;   // (la leçon a des boutons à l'écran)
         if (!appui) { aDeux(bouton, false); return false; }
@@ -209,8 +256,9 @@ public final class EcranJeu implements Ecran {
     }
     /** Seul, un clic tire, sauf sur un bouton de l'écran. On mitraillait encore quand un menu s'ouvre : il attend un peu. */
     private boolean seul(int bouton, boolean appui) {
-        if (!appui) { touche(bouton, false); return false; }
+        if (!appui) { if (monstres != null) { if (bouton == Reglable.CLIC_GAUCHE) monstres.clic(f.ui, false); } else touche(bouton, false); return false; }
         Commande c = Commande.de(bouton);
+        if (monstres != null && etat == Etat.JEU) { if (bouton != Reglable.CLIC_GAUCHE) return true; if (f.ui.surBouton()) return false; monstres.clic(f.ui, true); return true; }
         if (etat == Etat.PHOTO) return true;
         if (etat == Etat.FIN) return ageFin < ATTENTE_DUO;
         if (etat == Etat.BOUTIQUE) return !boutiquePrete();
@@ -235,12 +283,16 @@ public final class EcranJeu implements Ecran {
             case PAUSE -> reprendre();
             case PHOTO -> changer(Etat.PAUSE);
             case FIN -> { if (ageFin > 0.6) quitter(); }
-            case BOUTIQUE -> { }
+            case REVOIR -> passer();
+            case BOUTIQUE -> boutique.retour(f.ui);
         }
     }
     @Override public boolean calme() { return etat == Etat.PAUSE || etat == Etat.PHOTO; }
+    @Override public void molette(double crans) { if (monstres != null && etat == Etat.JEU) monstres.molette(crans); }
+    @Override public double reserve() { return monstres != null && (etat == Etat.JEU || etat == Etat.PAUSE || etat == Etat.DECOMPTE) ? BarreDesMonstres.LARGE : 0; }
     @Override public void perdreFocus() { tenues.clear(); pause(); }
     @Override public boolean touche(int code, boolean appui) {
+        if (etat == Etat.REVOIR) { if (appui && code == KeyEvent.VK_G) revoir.garder(f); else if (appui) passer(); return true; }
         if (etat == Etat.FIN && ageFin < (duo != null ? ATTENTE_DUO : 0.6)) return true;   // une touche encore enfoncée au moment de mourir
         if (etat == Etat.PHOTO) {
             if (!appui && duo != null) aDeux(code, false);
@@ -264,11 +316,12 @@ public final class EcranJeu implements Ecran {
         }
         if (c == null || duo != null) return code != KeyEvent.VK_ESCAPE;   // (Entrée ne doit pas presser le bouton pause)
         if (regarde()) { if (appui) mission.agacer(); return true; }
+        if (monstres != null) { monstres.touche(c, appui); return true; }
         if (p.regle().commande(c, appui)) return true;
         switch (c) {
             case HAUT -> p.joueur.haut = appui;
             case BAS -> p.joueur.bas = appui;
-            case TIR -> p.joueur.tir = appui;
+            case TIR -> ralenti.gachette(p.joueur, appui);
             case POUVOIR -> { if (appui) p.pouvoir.activer(); }
             case VIE -> { if (appui) acheterVie(); }
             case AVANCER -> p.joueur.avancer = appui;
@@ -283,16 +336,17 @@ public final class EcranJeu implements Ecran {
         Commande c = Commande.de(code);
         if (c == Commande.HAUT || c == Commande.BAS || c == Commande.AVANCER || c == Commande.GAUCHE) touche(code, true);
     }
-    /** On ferme la fenêtre en pleine partie : ses records sont gardés, comme en l'abandonnant. */
-    public void fermer() { if (etat != Etat.FIN) enregistrer(); Sauvegarde.sauver(); }
+    /** On ferme la fenêtre en pleine partie : comme en l'abandonnant. */
+    public void fermer() { laisser(); Sauvegarde.sauver(); }
     private void acheterVie() { if (!modeVagues && p.acheterVie()) Son.effet("pouvoirPret"); }
 
     /** La manette : ce qui est tenu… */
     public void commander(double axe, boolean tir, boolean avancer, boolean reculer) {
         if (etat != Etat.JEU || !aLaManette()) return;
         if (regarde()) { if (axe != 0 || tir || avancer) mission.agacer(); return; }
+        if (monstres != null) { monstres.stick(axe, tir); return; }
         Joueur j = manetteDe();
-        j.axe = axe; j.tirManette = tir; j.avancerManette = avancer; j.reculerManette = reculer;
+        j.axe = axe; j.tirManette = tir || ralenti.arrete() && j.tirManette; j.avancerManette = avancer; j.reculerManette = reculer;
     }
     private Joueur manetteDe() { return deuxJoueurs() ? p.joueurs.get(Manette.auteur()) : p.joueur; }
     /** … et ce qui vient d'être pressé. */
@@ -310,9 +364,11 @@ public final class EcranJeu implements Ecran {
                 if (b == Manette.Bouton.START) { pause(); return true; }
                 if (regarde()) { mission.agacer(); return true; }
                 if (!aLaManette()) return true;
+                if (monstres != null) { monstres.manette(b); return true; }
                 switch (b) {
                     case X, LB, RB -> { if (duo != null) agir(manetteDe(), Commande.POUVOIR, true); else if (!p.regle().commande(Commande.POUVOIR, true)) p.pouvoir.activer(); }
                     case Y -> { if (duo != null) agir(manetteDe(), Commande.VIE, true); else acheterVie(); }
+                    case A, GACHETTE -> manetteDe().appuyerManette();
                     default -> { }
                 }
             }
@@ -327,6 +383,7 @@ public final class EcranJeu implements Ecran {
                 }
             }
             case BOUTIQUE -> { if (!boutiquePrete()) return true; if (b == Manette.Bouton.START) vagueSuivante(); else return false; }
+            case REVOIR -> { if (b == Manette.Bouton.Y) revoir.garder(f); else passer(); }
             case FIN -> { return ageFin < (duo != null ? ATTENTE_DUO : 0.6); }
         }
         return true;
@@ -340,19 +397,25 @@ public final class EcranJeu implements Ecran {
     /* ---------- Interface ---------- */
     @Override public void dessiner(Ui ui) {
         if (etat == Etat.PHOTO) { photo(ui); return; }
+        if (etat == Etat.REVOIR) { revoir.dessiner(ui, () -> revoir.garder(f)); return; }
+        double large = ui.l;
+        ui.l -= reserve();                                // (tout se centre sur le terrain)
         barre.dessiner(ui, etat == Etat.JEU);
         if (Triche.infos) barre.infos(ui, images);
         if (etat == Etat.JEU && p.ageBandeau < 2.4) barre.bandeau(ui);
         if (etat == Etat.JEU && scenario instanceof Entrainement) passerEntrainement(ui);
         if (etat == Etat.JEU && scenario instanceof LeconBoxe b) b.interfaceLecon(ui, this::quitterLecon);
         if (scenario != null && etat != Etat.FIN) barre.sousTitre(ui);
+        ui.l = large;
+        if (monstres != null && etat != Etat.FIN) monstres.dessiner(ui, etat == Etat.JEU);
+        if (etat == Etat.JEU && !dialogue.ouvert()) { rappel.dessiner(ui); direct.dessiner(ui); }
         if (etat == Etat.JEU) dialogue.dessiner(ui, false);
         switch (etat) {
             case PAUSE -> menu.dessiner(ui, sansRisque(), this::reprendre, this::recommencer, this::abandonner, () -> changer(Etat.PHOTO));
             case DECOMPTE -> texte(ui.g, "" + (int) Math.ceil(decompte * 2), ui.cx(), ui.h * 0.34 + 72, police(80, true, 0), Ui.BLANC, 0, "#8a0000");
             case BOUTIQUE -> boutique.dessiner(ui);
             case FIN -> fin.dessiner(ui);
-            case JEU, PHOTO -> { }
+            case JEU, PHOTO, REVOIR -> { }
         }
     }
     /** Rien que les touches, en bas ; la photo ne les montre pas. */

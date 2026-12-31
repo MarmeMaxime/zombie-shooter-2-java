@@ -7,6 +7,8 @@ import jeu.commandes.Manette;
 public interface Ecran {
     /** L'écran sur lequel celui-ci est ouvert, et où il reviendra (ou null). */
     default Ecran dessous() { return null; }
+    /** La place gardée à droite pour l'interface, en unités de l'interface : le terrain s'arrête là. */
+    default double reserve() { return dessous() != null ? dessous().reserve() : 0; }
     /** Ce qui est derrière l'interface, en coordonnées du monde (400 de haut). */
     void dessinerFond(Graphics2D g, double dt);
     /** Les textes et les boutons. */

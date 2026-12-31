@@ -37,9 +37,11 @@ public final class Ui {
     private double prise = -1;        // où la souris tient le curseur ; négatif : elle ne le tient pas
     private boolean suivre;           // on vient de bouger au clavier : la liste doit montrer le bouton choisi
 
+    /** Combien de pixels fait une unité, dans une fenêtre de cette taille. */
+    public static double echelle(int largeur, int hauteur) { return Monde.borner(Math.min(hauteur / 400.0, largeur / 800.0), 0.5, 2.6 * ZOOM_WINDOWS); }
     public void commencer(Graphics2D g, int largeurEcran, int hauteurEcran) {
         this.g = g;
-        echelle = Monde.borner(Math.min(hauteurEcran / 400.0, largeurEcran / 800.0), 0.5, 2.6 * ZOOM_WINDOWS);
+        echelle = echelle(largeurEcran, hauteurEcran);
         l = largeurEcran / echelle;
         h = hauteurEcran / echelle;
         reduction = 1;
@@ -54,6 +56,8 @@ public final class Ui {
 
     /* ---------- Souris et clavier ---------- */
     public void souris(int x, int y) { sourisX = x / echelle; sourisY = y / echelle; clavier = false; }
+    double sourisX() { return sourisX; }
+    double sourisY() { return sourisY; }
     /** La souris est-elle sur un vrai bouton ? */
     boolean surBouton() { int i = vise(); return i >= 0 && boutons.get(i).action != null; }
     /** Rend false si le clic est tombé à côté de tous les boutons. */

@@ -8,6 +8,7 @@ import java.util.List;
 import jeu.base.Images;
 import jeu.base.Monde;
 import jeu.commandes.Commande;
+import jeu.ecrans.Rappel;
 import jeu.monstres.Espece;
 import jeu.monstres.Monstre;
 import jeu.monstres.Zombie;
@@ -102,6 +103,9 @@ public final class Entrainement extends Scenario {
         for (int i = 0; i < lignes.length; i++) l.add(placer(new Zombie(p), part + i % colonnes * ecart, lignes[i], vitesse));
         return l;
     }
+    private static final int TIR = 1;
+    /** On en est à l'étape où l'on apprend à tirer. */
+    public boolean tir() { return numero == TIR && etape != null; }
     private boolean plusPersonne() { return cibles.stream().noneMatch(p.monstres::contains); }
     /** Les cibles ne doivent pas atteindre la recrue : on les renvoie au fond. */
     private void repousser() { for (Monstre z : cibles) if (z.x < Joueur.X + Joueur.TAILLE + 20) z.x = Monde.largeur * 0.82; }
@@ -111,6 +115,7 @@ public final class Entrainement extends Scenario {
         etape = null;
         bravo = 0;
         cibles = List.of();
+        if (numero == TIR) Rappel.connu();
         Etape e = etapes.get(++numero);
         boolean derniere = numero == etapes.size() - 1, explication = numero == etapes.size() - 2;
         dialogue.dire(Orateur.SERGENT, (numero > 0 && !derniere ? "Bien. " : "") + e.consigne(), derniere ? "Au combat !" : "Compris, sergent !", () -> {

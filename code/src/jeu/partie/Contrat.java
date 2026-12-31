@@ -21,11 +21,13 @@ public enum Contrat {
     Contrat(String icone, String nom, String contrainte, double bonus) { this.icone = icone; this.nom = nom; this.contrainte = contrainte; this.bonus = bonus; }
     public String gain() { return bonus == Math.rint(bonus) ? "Points ×" + (int) bonus : "+" + Math.round((bonus - 1) * 100) + " % de points"; }
 
+    /** Ces deux-là demandent la même chose : jamais ensemble. */
+    Contrat jumeau() { return this == INTOUCHABLE ? TOUT_OU_RIEN : this == TOUT_OU_RIEN ? INTOUCHABLE : null; }
     /** Au hasard, mais jamais deux fois de suite le même ; aucun avant la vague 4, ni contre un boss. */
-    static Contrat proposer(int vague, boolean boss, Contrat dernier) {
+    static Contrat proposer(int vague, boolean boss, Contrat... exclus) {
         if (vague < PREMIERE || boss) return null;
         List<Contrat> l = new ArrayList<>(List.of(values()));
-        l.remove(dernier);
+        for (Contrat c : exclus) l.remove(c);
         return l.get((int) (Math.random() * l.size()));
     }
 }

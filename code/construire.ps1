@@ -42,14 +42,18 @@ Invoke-Outil javac ($java + 'construction\lanceur' + 'src\lanceur\Lanceur.java')
 Copy-Item version.txt construction\classes
 # Les paquets, du plus precis au plus general : chaque fichier va dans le premier qui le reconnait, et le reste avec le code.
 # Un paquet deja publie qui ne change pas n'est jamais retelecharge : ne pas renommer ni melanger sans raison.
-# Les decors : ceux de la 1.2 restent ensemble (changer cette liste ferait tout retelecharger, 95 Mo).
+# Les decors : ceux de la 1.2 restent ensemble (changer cette liste ferait tout retelecharger, 45 Mo).
 # Un decor plus recent a son propre paquet, tout seul : decors/ile-1000.png va dans decors-ile.
 $anciens = 'archives|arene|batiment|bouchon|camp|camp-etape[1-5]|caserne|casse|centrale|desert|entrainement|entrepot|gala|labo|ligne|lotissement|metro|mine|pont|prefecture|ville'
 $nouveaux = Get-ChildItem ressources\decors -Filter *.png | ForEach-Object { $_.BaseName -replace '-\d+$' } | Sort-Object -Unique | Where-Object { $_ -notmatch "^($anciens)$" }
 $paquets = @(
     @{ nom = 'decors'; ou = "^decors/($anciens)(-\d+)?\.png$"; options = @('--no-compress') }
     $nouveaux | ForEach-Object { @{ nom = "decors-$_"; ou = "^decors/$_(-\d+)?\.png$"; options = @('--no-compress') } }
-    @{ nom = 'musique-hardcore'; ou = '^son/hardcore_'; options = @('--no-compress') }
+    @{ nom = 'musique-hardcore'; ou = '^son/hardcore_gamer(_music|[2-5])\.mp3$'; options = @('--no-compress') }
+    @{ nom = 'musique-hardcore-2'; ou = '^son/hardcore_'; options = @('--no-compress') }
+    @{ nom = 'musique-2'; ou = '^son/musiques/(horde|cendres|aube|eclipse|ouragan)\.mp3$'; options = @('--no-compress') }
+    @{ nom = 'musique-eurobeat'; ou = '^son/eurobeat/'; options = @('--no-compress') }
+    @{ nom = 'musique-boss'; ou = '^son/boss/'; options = @('--no-compress') }
     @{ nom = 'musique'; ou = '^son/musiques/'; options = @('--no-compress') }
     @{ nom = 'bruitages'; ou = '^son/'; options = @('--no-compress') }
     @{ nom = 'personnages'; ou = '^(persos|tenues)/'; options = @() }
@@ -73,7 +77,7 @@ Write-Texte 'construction\version.properties' $manifeste
 Invoke-Outil jar @('--create', '--file', 'construction\jar\lanceur.jar', '--main-class', 'lanceur.Lanceur', '-C', 'construction\lanceur', '.')
 Invoke-Outil jpackage @('--type', 'app-image', '--name', 'Zombie Shooter 2', '--app-version', $version, '--icon', 'icone.ico',
     '--input', 'construction\jar', '--main-jar', 'lanceur.jar', '--dest', 'construction\appli',
-    '--add-modules', 'java.desktop', '--java-options', '--enable-native-access=ALL-UNNAMED', '--java-options', '-Xmx1g')
+    '--add-modules', 'java.desktop', '--jlink-options', '--strip-native-commands --strip-debug --no-man-pages --no-header-files --compress zip-9', '--java-options', '--enable-native-access=ALL-UNNAMED', '--java-options', '-Xmx1g')
 $appli = 'construction\appli\Zombie Shooter 2'
 Copy-Item -Recurse construction\paquets, construction\version.properties "$appli\app"
 

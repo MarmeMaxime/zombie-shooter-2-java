@@ -87,7 +87,7 @@ public final class Dictionnaire extends Langue {
         int s = t.indexOf(' ');
         if (s > 0 && t.substring(0, s).codePoints().noneMatch(Character::isLetterOrDigit) && (r = chercher(t.substring(s + 1))) != null) return t.substring(0, s + 1) + r;
         // Puis morceau par morceau. D'abord une étiquette (« Vies : 3 », « BOUTIQUE · 20 »), puis ce qui est séparé
-        for (String entre : new String[] { " · ", " — ", ". ", " : ", " / ", ", " }) {
+        for (String entre : new String[] { " · ", " — ", ". ", " : ", " / ", " + ", ", " }) {
             int k = t.indexOf(entre);
             if (k < 0) continue;
             String a = t.substring(0, k), b = t.substring(k + entre.length()), tb = chercher(b);

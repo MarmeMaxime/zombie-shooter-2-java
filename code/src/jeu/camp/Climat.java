@@ -5,6 +5,7 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import jeu.base.Images;
 import jeu.base.Monde;
 import jeu.campagne.Campagne;
 import jeu.campagne.Decors;
+import jeu.poker.Bourses;
 import jeu.camp.Horloge.Moment;
 import jeu.camp.Horloge.Saison;
 
@@ -40,7 +42,7 @@ public final class Climat {
         int etape = Campagne.etape(), gauche = (int) Math.ceil(Math.max(0, aGauche)), droite = (int) Math.ceil(aDroite);
         Saison s = Horloge.saison();
         Moment m = Horloge.moment();
-        String cle = gauche + " " + droite + etape + s + m + Horloge.noel() + Horloge.halloween();
+        String cle = gauche + " " + droite + etape + s + m + Horloge.noel() + Horloge.halloween() + laTable();
         if (!cle.equals(cleSol)) {
             cleSol = cle;
             poses.clear();
@@ -61,6 +63,26 @@ public final class Climat {
         }
         image(g, sol, -this.gauche, 0, sol.getWidth(), sol.getHeight());
         reactions.gestes(g, null);
+    }
+
+    private boolean assis;                       // on est à la table : elle est dessinée en grand, devant
+    private boolean laTable() { return Bourses.ouverte() && !assis; }
+    /** Le coin de la table de poker, vu de près : personne, et rien ne bouge. */
+    public void coin(Graphics2D g) {
+        double dx = Math.round(Monde.largeur / 2 - POKER.x() - POKER.l() / 2), m = Monde.largeur / 2, haut = 245;   // haut : ce qui est au milieu de l'écran
+        AffineTransform avant = g.getTransform();
+        g.translate(m, Monde.HAUTEUR / 2); g.scale(2, 2); g.translate(-m, -haut);
+        g.translate(dx, 0);
+        assis = true;
+        sol(g, dx, Monde.largeur - dx);
+        assis = false;
+        jeep(g);
+        g.translate(-dx, 0);
+        voile(g, Horloge.moment(), dx);
+        g.setTransform(avant);
+        if (Horloge.moment() != Moment.SOIR && Horloge.moment() != Moment.NUIT) return;
+        g.setPaint(new RadialGradientPaint(new Point2D.Double(m, 150), 330, new float[] { 0, 1 }, new Color[] { new Color(255, 190, 100, 70), new Color(255, 190, 100, 0) }));   // une lampe au-dessus de la table
+        rect(g, 0, 0, Monde.largeur, Monde.HAUTEUR);
     }
 
     /** On touche au décor, en coordonnées du camp : ce qui est là réagit. */
@@ -122,9 +144,11 @@ public final class Climat {
         for (int x = 222; x < 250; x++) g.drawImage(camp, l - x - 1, 0, l - x, 400, x, 0, x + 1, 400, null);
     }
     /** Ce qu'il y a dans l'arrière du camp : on n'y va pas, mais c'est là qu'on vit. */
+    public static final Boite POKER = new Boite(-131, 298, 64, 46);
     private void coulisses(Graphics2D g, Saison s) {
         poser(g, "potager", -200, 86, s); poser(g, "linge", -84, 92, s); poser(g, "citerne", -206, 176, s); poser(g, "cantine", -112, 196, s);
         poser(g, "bois", -58, 326, s); poser(g, "stand", -200, 356, s);
+        if (laTable()) poser(g, "poker", (int) POKER.x(), (int) (POKER.y() + POKER.h()), s);
         for (int[] q : new int[][] { { -278, 90, 1 }, { -330, 230, 2 }, { -300, 350, 1 }, { -420, 150, 2 }, { -500, 300, 1 }, { -585, 90, 2 } }) poser(g, "rocher" + q[2], Images.une("campagne/objets/rocher" + q[2]), q[0], q[1], s);
         for (int[] q : new int[][] { { -310, 150 }, { -370, 330 }, { -455, 80 }, { -540, 220 } }) poser(g, "cactus", Images.une("campagne/objets/cactus"), q[0], q[1], s);
     }
@@ -146,7 +170,7 @@ public final class Climat {
     private void poser(Graphics2D g, String nom, int x, int bas, Saison s) { poser(g, nom, objet(nom), x, bas, s); }
     private void poser(Graphics2D g, String nom, BufferedImage img, int x, int bas, Saison s) {
         int l = img.getWidth(), h = img.getHeight();
-        teinte(g, 0, 0.2); ovale(g, x + l / 2.0 + 2, bas - 1, l / 2.0, 3);
+        if (!nom.equals("poker")) { teinte(g, 0, 0.2); ovale(g, x + l / 2.0 + 2, bas - 1, l / 2.0, 3); }   // (son ombre est dans l'image)
         BufferedImage vue = s == Saison.HIVER ? enneigee(img) : img;
         poses.add(new Pose(nom, vue, EcranTente.copie(sol, x + gauche, bas - h, l, h), x, bas - h));   // ce qu'il cache, pour quand il bougera
         image(g, vue, x, bas - h, l, h);

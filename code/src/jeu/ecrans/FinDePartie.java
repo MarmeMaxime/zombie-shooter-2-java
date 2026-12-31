@@ -16,6 +16,7 @@ import jeu.boxe.CombatDeBots;
 import jeu.campagne.Campagne;
 import jeu.campagne.Mission;
 import jeu.modes.BossALaChaine;
+import jeu.modes.Cauchemar;
 import jeu.modes.Duel;
 import jeu.modes.Duo;
 import jeu.modes.Relais;
@@ -23,7 +24,9 @@ import jeu.monstres.Espece;
 import jeu.partie.Partie;
 import jeu.partie.Scenario;
 import jeu.partie.Surprises;
+import jeu.partie.Vengeance;
 import jeu.persos.Joueur;
+import jeu.persos.Tenue;
 import jeu.progression.Fiche;
 
 /** L'écran de fin : le bilan d'une partie, d'une mission, d'un duel ou d'un combat de boxe. */
@@ -49,6 +52,7 @@ final class FinDePartie {
     void dessiner(Ui ui) {
         if (duo instanceof Duel d) { finDuel(ui, d); return; }
         if (duo instanceof BoxeADeux b) { finBoxe(ui, b); return; }
+        if (scenario instanceof Cauchemar c) { finCauchemar(ui, c); return; }
         boolean gagne = mission != null ? mission.victoire : scenario != null && scenario.victoire(), secrete = mission != null && mission.finSecrete;
         Donnees suivante = gagne && mission != null ? Campagne.suivante(mission.d) : null;
         if (!gagne) ui.voile(50, 0, 0, 0.75);
@@ -57,8 +61,11 @@ final class FinDePartie {
         victimes(ui, x + (Ui.LARGE + 8) / 2, y, (Ui.LARGE - 8) / 2);
         ui.parDefaut();
         if (mission != null) { boutonsMission(ui, suivante, x, y + 300); return; }
-        ui.bouton("RÉESSAYER", "Entrée", x, y + 300, 380, 48, 18, Ui.Style.PLEIN, ecran::rejouer);
-        ui.bouton("RETOUR MENU", "Échap", x + 388, y + 300, 380, 48, 18, Ui.Style.CONTOUR, ecran::quitter);
+        boolean revoir = ecran.revoyable();
+        double b = revoir ? (Ui.LARGE - 16) / 3 : 380;
+        ui.bouton("RÉESSAYER", "Entrée", x, y + 300, b, 48, 18, Ui.Style.PLEIN, ecran::rejouer);
+        if (revoir) ui.bouton("REVOIR", x + b + 8, y + 300, b, 48, 18, Ui.Style.CONTOUR, ecran::revoir);
+        ui.bouton("RETOUR MENU", "Échap", x + Ui.LARGE - b, y + 300, b, 48, revoir ? 16 : 18, Ui.Style.CONTOUR, ecran::quitter);
     }
     /** À gauche : comment ça s'est fini, le temps, le score, les crânes et le record. */
     private void resume(Ui ui, double x, double y, double l) {
@@ -77,8 +84,11 @@ final class FinDePartie {
         }
         else if (scenario == null && !dernierCoup().isEmpty()) {
             image(g, tueur(), m - 80, y + 12, 64, 64);
-            ui.gauche("Dernier coup", m, y + 38, 12.5, false, Ui.GRIS);
-            ui.ajuste(dernierCoup(), m, y + 60, 17, true, l / 2 - 14, Ui.BLANC, -1);
+            int fois = p.vengeance != null && p.fatal != null && p.fatal.espece() != null && p.fatal.espece() == Vengeance.attendue() ? Vengeance.fois() : 0;
+            double h = fois > 1 ? -8 : 0;
+            ui.gauche("Dernier coup", m, y + 38 + h, 12.5, false, Ui.GRIS);
+            ui.ajuste(dernierCoup(), m, y + 60 + h, 17, true, l / 2 - 14, Ui.BLANC, -1);
+            if (fois > 1) ui.gauche(fois + " à 0 contre toi", m, y + 72, 12.5, true, Ui.ROUGE);
         }
         else {
             String t = scenario != null ? scenario.texteFin() : "Les zombies ont envahi la zone. Votre mission s'arrête ici, soldat.";
@@ -159,7 +169,16 @@ final class FinDePartie {
         boolean courbe = (scenario == null || scenario instanceof Relais) && p.courbe.size() > 1;
         double hc = texte > 3 ? 62 : 82, bas = y + 284 - texte * 14 - (courbe ? hc + 8 : 0), vx = x + 14, vy = y + 34;
         int rangs = Math.max(1, (especes.size() + 4) / 5);
-        double cote = Math.min(52, (bas - vy) / rangs - 4), large = (l - 28 + 6) / 5;   // cinq par rangée, serrées s'il y en a beaucoup
+        grille(ui, especes, vx, vy, l, Math.min(52, (bas - vy) / rangs - 4));
+        if (courbe) { courbe(ui, x + 12, bas + 4, l - 24, hc); bas += hc + 8; }
+        bas += 10;
+        if (!defis.isEmpty()) bas = paragraphe(g, defis, x + 14, bas, l - 28, 14, petite, "#8fc0ff", -1);
+        if (!succes.isEmpty()) paragraphe(g, succes, x + 14, bas, l - 28, 14, petite, "#ffe38a", -1);
+    }
+    /** Des monstres et leur nombre, cinq par rangée ; cote : la hauteur d'une case. */
+    private static void grille(Ui ui, List<Map.Entry<Espece, Integer>> especes, double vx, double vy, double l, double cote) {
+        Graphics2D g = ui.g;
+        double large = (l - 28 + 6) / 5;
         for (int i = 0; i < especes.size(); i++) {
             var e = especes.get(i);
             boolean boss = e.getKey().estBoss();
@@ -170,10 +189,50 @@ final class FinDePartie {
             image(g, e.getKey().marche[0], cx + 2, cy + (cote - t) / 2, t, t);
             ui.ajuste("×" + e.getValue(), cx + large - 11, cy + cote / 2 + 4.5, 12.5, true, large - 12 - t, Ui.BLANC, 1);
         }
-        if (courbe) { courbe(ui, x + 12, bas + 4, l - 24, hc); bas += hc + 8; }
-        bas += 10;
-        if (!defis.isEmpty()) bas = paragraphe(g, defis, x + 14, bas, l - 28, 14, petite, "#8fc0ff", -1);
-        if (!succes.isEmpty()) paragraphe(g, succes, x + 14, bas, l - 28, 14, petite, "#ffe38a", -1);
+    }
+    /** Lui et les vies qui lui restent, le temps qu'il a fallu, et tout ce qu'on lui a envoyé. */
+    private void finCauchemar(Ui ui, Cauchemar c) {
+        Graphics2D g = ui.g;
+        boolean gagne = c.victoire();
+        double y = ui.bilan(c.titreFin(), gagne ? "#7dff9a" : "#ffb04a"), x = ui.cx() - Ui.LARGE / 2, l = (Ui.LARGE - 8) / 2, b = (Ui.LARGE - 16) / 3;
+        ui.bloc(x, y, l, 292, Ui.BORD);
+        Tenue tenue = Tenue.portee(c.perso());
+        Tenue.dessiner(g, tenue, Tenue.sprites(c.perso(), tenue).arret(), x + 24, y + 10, 76, 0, 0);
+        ui.ajuste(c.perso().nom, x + 120, y + 36, 19, true, l - 134, Ui.BLANC, -1);
+        ui.ajuste(gagne ? c.texteFin() : "Toujours debout.", x + 120, y + 55, 12.5, false, l - 134, Ui.GRIS, -1);
+        for (int i = 0; i < c.viesAuDepart(); i++) { alpha(g, i < p.vies ? 1 : 0.2); ui.emoji("vie", x + 128 + i * 20, y + 72, 15); }
+        alpha(g, 1);
+        rect(g, x + 16, y + 96, l - 32, 1, "#333333");
+        int record = Cauchemar.record(c.perso(), c.hardcore());
+        chiffre(ui, "⏱", "Temps", BossALaChaine.duree((int) Math.round(c.temps() * 10)), x, y + 124, l, Ui.BLANC);
+        chiffre(ui, "❤", "Vies prises", c.viesAuDepart() - Math.max(0, p.vies) + " / " + c.viesAuDepart(), x, y + 154, l, gagne ? "#7dff9a" : Ui.BLANC);
+        chiffre(ui, "🏅", "Meilleur temps", record == 0 ? "—" : BossALaChaine.duree(record), x, y + 184, l, record == 0 ? "#888888" : Ui.OR);
+        ui.texte(c.hardcore() ? "Hardcore" : "Normal", x + l / 2, y + 214, 12, true, "#999999");
+        if (!ecran.record.isEmpty()) {
+            rect(g, x + 8, y + 236, l - 16, 44, Ui.CHOISI);
+            ui.cadre(x + 8, y + 236, l - 16, 44, 1, Ui.OR);
+            ui.ajuste(ecran.record, x + l / 2, y + 263, 12.5, true, l - 36, Ui.OR, 0);
+        }
+        double vx = x + l + 8;
+        ui.bloc(vx, y, l, 292, Ui.BORD);
+        ui.ajuste(c.envois.isEmpty() ? "Aucun groupe envoyé…" : "Groupes envoyés : " + c.envois.size(), vx + 16, y + 24, 14, true, l - 32, "#dddddd", -1);
+        List<Map.Entry<Espece, Integer>> especes = new ArrayList<>(c.envoyes.entrySet());
+        especes.sort((q, r) -> r.getValue() - q.getValue());
+        grille(ui, especes, vx + 14, y + 36, l, 48);
+        rect(g, vx + 16, y + 198, l - 32, 1, "#333333");
+        ui.gauche("Ton meilleur groupe", vx + 16, y + 218, 12.5, true, "#dddddd");
+        Cauchemar.Envoi n = c.meilleur();
+        if (n == null) ui.gauche("—", vx + 16, y + 254, 14, true, "#888888");
+        else {
+            for (int i = 0; i < n.qui.size(); i++) image(g, n.qui.get(i).marche[0], vx + 14 + i * 46, y + 230, 46, 46);
+            if (n.qui.size() > 1) ui.ajuste(n.ecartes ? "Écartés" : "À la file", vx + l - 76, y + 258, 12.5, true, 90, Ui.GRIS, 1);
+            ui.texte("-" + n.prises, vx + l - 48, y + 259, 18, true, "#ff4a3a");
+            ui.emoji("vie", vx + l - 26, y + 252, 18);
+        }
+        ui.parDefaut();
+        ui.bouton(gagne ? "REJOUER" : "RÉESSAYER", "Entrée", x, y + 300, b, 48, 18, Ui.Style.PLEIN, ecran::rejouer);
+        ui.bouton("QUELQU'UN D'AUTRE", x + b + 8, y + 300, b, 48, 15.5, Ui.Style.DORE, () -> { Son.ambiance("menu"); f.montrer(new EcranCauchemar(f)); });
+        ui.bouton("RETOUR MENU", "Échap", x + 2 * (b + 8), y + 300, b, 48, 16, Ui.Style.CONTOUR, ecran::quitter);
     }
     /** Le vainqueur, l'écart, et ce que chacun a tué. */
     private void finDuel(Ui ui, Duel d) {
@@ -247,6 +306,13 @@ final class FinDePartie {
     private void boutonsMission(Ui ui, Donnees suivante, double x, double y) {
         Runnable campagne = () -> f.montrer(new EcranCampagne(f));
         double b = (Ui.LARGE - 16) / 3, q = (Ui.LARGE - 24) / 4;
+        if (suivante == null && ecran.revoyable()) {
+            ui.bouton("RÉESSAYER", "Entrée", x, y, q, 48, 16, Ui.Style.PLEIN, ecran::rejouer);
+            ui.bouton("REVOIR", x + q + 8, y, q, 48, 16, Ui.Style.CONTOUR, ecran::revoir);
+            ui.bouton("RETOUR CAMPAGNE", x + 2 * (q + 8), y, q, 48, 15.5, Ui.Style.DORE, campagne);
+            ui.bouton("RETOUR MENU", "Échap", x + 3 * (q + 8), y, q, 48, 15, Ui.Style.CONTOUR, ecran::quitter);
+            return;
+        }
         if (suivante == null) {
             ui.bouton(mission.victoire ? "REJOUER" : "RÉESSAYER", "Entrée", x, y, b, 48, 18, Ui.Style.PLEIN, ecran::rejouer);
             ui.bouton("RETOUR CAMPAGNE", x + b + 8, y, b, 48, 16, Ui.Style.DORE, campagne);

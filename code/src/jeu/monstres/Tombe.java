@@ -20,6 +20,6 @@ public class Tombe extends Monstre {
     @Override public int[][] yeux() { return new int[0][]; }
     @Override public void dessiner(Graphics2D g) {
         int stade = ouverture < 1 ? 2 : pv < pvMax ? 1 : 0;   // intacte, fissurée, une main qui sort
-        image(g, espece.marche[stade], x + (stade == 2 ? (Math.random() - 0.5) * 2 : 0), y, taille, taille);
+        image(g, eclairee(espece.marche[stade]), x + (stade == 2 ? (Math.random() - 0.5) * 2 : 0), y, taille, taille);
     }
 }

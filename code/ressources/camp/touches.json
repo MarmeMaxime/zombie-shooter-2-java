@@ -5,6 +5,7 @@
   "citerne": {"son": "crachat", "ton": 1, "eclats": "#8ae0ff #e8f8ff #5ab0ff", "geste": "tremble", "effet": "eau"},
   "cantine": {"son": "pose", "ton": 0.8, "eclats": "#8a5a34 #6a4226 #c8a070", "geste": "saut"},
   "bois": {"son": "impactTerre", "ton": 1.4, "eclats": "#8a5a34 #6a4226 #c8a070", "geste": "tremble", "effet": "nuage"},
+  "poker": {"son": "pose", "ton": 1.2, "eclats": "#1f7a4a #f4efe0", "geste": "tremble"},
   "stand": {"son": "ricochet", "ton": 1, "eclats": "#f4efe0 #d8ccb0", "geste": "culbute", "effet": "etoiles"},
   "rocher1": {"son": "pelletee", "ton": 0.9, "eclats": "#c8a070 #a07848", "geste": "tremble", "effet": "nuage"},
   "rocher2": {"son": "pelletee", "ton": 0.9, "eclats": "#c8a070 #a07848", "geste": "tremble", "effet": "nuage"},

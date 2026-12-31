@@ -53,7 +53,7 @@ public class Danseur extends Monstre {
         if (Math.abs(tour) < 0.01) return;
         g.translate(cx(), y);
         g.scale(tour, 1);
-        image(g, imageDuMoment(), -taille / 2, 0, taille, taille);
+        image(g, eclairee(imageDuMoment()), -taille / 2, 0, taille, taille);
         g.setTransform(avant);
     }
 

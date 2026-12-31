@@ -12,6 +12,7 @@ import jeu.commandes.Commande;
 import jeu.commandes.Reglable;
 import jeu.modes.SurMesure;
 import jeu.monstres.Espece;
+import jeu.persos.Joueur;
 
 /** L'écran « ? » : les touches, et l'entraînement à refaire. */
 public final class EcranBriefing extends Menu {
@@ -21,7 +22,7 @@ public final class EcranBriefing extends Menu {
     @Override public void dessiner(Ui ui) {
         double y = page(ui, "MISSION BRIEFING"), x = ui.cx() - Ui.LARGE / 2, l = (Ui.LARGE - 8) / 2;
         ligne(ui, x, y, l, "SE DÉPLACER", "", Stream.concat(noms(Commande.HAUT), noms(Commande.BAS)).toList());
-        ligne(ui, x + l + 8, y, l, "TIRER", "", noms(Commande.TIR).toList());
+        ligne(ui, x + l + 8, y, l, "TIRER", Joueur.tirAuto ? "" : "(UN APPUI = UN TIR)", noms(Commande.TIR).toList());
         ligne(ui, x, y + 66, l, "ACHETER VIE", "(SI SCORE VERT)", noms(Commande.VIE).toList());
         ligne(ui, x + l + 8, y + 66, l, "POUVOIR SPÉCIAL", "(QUAND LA ★ EST PLEINE)", noms(Commande.POUVOIR).toList());
         ligne(ui, x, y + 132, l, "PAUSE", "", noms(Commande.PAUSE).toList());

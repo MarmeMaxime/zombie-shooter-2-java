@@ -14,6 +14,7 @@ import jeu.persos.Joueur;
 public class Fossoyeur extends Boss {
     private static final BufferedImage[] LANCER = Images.serie("monstres/fossoyeur/lancer", 4);
     private static final double RAYON = 38, PIEDS_X = -16, PIEDS_Y = 27;   // du milieu de son image à ses pieds (le fusil prend la moitié droite)
+    private static final int[][] YEUX = { { 48, 20 }, { 49, 20 }, { 49, 23 }, { 48, 22 }, { 48, 21 }, { 48, 21 }, { 47, 23 }, { 47, 22 } }, YEUX_LANCER = { { 57, 22 }, { 59, 22 }, { 49, 24 }, { 47, 25 } };
     private double pelletee = 2.5, seconde, tombes = 3.5, lancer;
 
     Fossoyeur(Partie p) { super(p, Espece.FOSSOYEUR, 5, 46); }
@@ -64,6 +65,6 @@ public class Fossoyeur extends Boss {
     @Override double vitesseDuMoment() { return avanceJusquaSaPlace(45, 28); }
     @Override public BufferedImage[] images() { return lancer > 0 ? LANCER : espece.marche; }
     @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 50, "#5a4026", "#2f2b38", "#9aa6a0"); }
-    @Override public int[][] yeux() { return oeil(55, 29 + (lancer > 0 || etape % 4 < 2 ? 0 : 2)); }
+    @Override public int[][] yeux() { return oeil(lancer > 0 ? YEUX_LANCER : YEUX); }
     @Override public void dessiner(Graphics2D g) { if (age >= 45) rougeoyer(g, "#ff3a3a"); super.dessiner(g); }
 }

@@ -88,6 +88,11 @@ public final class Vagues {
     /** Celui qu'on propose à la boutique (ou null), s'il est pris, et celui de la vague en cours (ou null). */
     public Contrat propose, contrat;
     public boolean accepte, rate;
+    /** Le second, quand il n'y a plus d'amélioration à acheter. Celui-là se paie. */
+    public Contrat propose2, contrat2;
+    public boolean accepte2;
+    public static final int PRIX_SECOND = 200, PRIX_THEME = 250;
+    private int relances;           // les cartes déjà changées dans cette boutique
     /** À la boutique : ce que le contrat de la vague finie a rapporté (-1 : raté, 0 : il n'y en avait pas). */
     public int verse;
     public int amende;              // Économe : ce que les tirs ratés ont coûté
@@ -170,8 +175,8 @@ public final class Vagues {
         return groupes;
     }
 
-    private Plan preparer(int n) {
-        List<Theme> themes = choisirThemes(n);
+    private Plan preparer(int n) { return preparer(n, choisirThemes(n)); }
+    private Plan preparer(int n, List<Theme> themes) {
         boolean nuit = themes.isEmpty() ? !deBoss(n) && n >= 3 && Math.random() < 0.25 : themes.stream().anyMatch(Theme::nuit);
         double rythme = themes.stream().mapToDouble(Theme::rythme).min().orElse(1);
         return new Plan(n, themes, deBoss(n), nuit, rythme, decouper(n, composer(n, themes)));
@@ -205,20 +210,29 @@ public final class Vagues {
 
     /* ---------- Le contrat ---------- */
     /** Celui-là est-il en cours ? */
-    public boolean a(Contrat c) { return contrat == c && !boutique; }
+    public boolean a(Contrat c) { return (contrat == c || contrat2 == c) && !boutique; }
     /** On le prend, ou on y renonce, tant que la vague n'est pas partie. */
     public void changerAvis() {
         if (!boutique || propose == null) return;
         accepte = !accepte;
         Son.effet(accepte ? "pouvoirPret" : "ton440");
     }
+    /** Le second : payé d'avance, rendu si on y renonce. */
+    public boolean secondPossible() { return propose2 != null && (accepte2 || p.score >= PRIX_SECOND); }
+    public void changerAvisSecond() {
+        if (!boutique || !secondPossible()) return;
+        accepte2 = !accepte2;
+        p.score += accepte2 ? -PRIX_SECOND : PRIX_SECOND;
+        Son.effet(accepte2 ? "pouvoirPret" : "ton440");
+    }
     private void signer() {
         contrat = accepte ? propose : null;
-        propose = null;
-        accepte = rate = false;
+        contrat2 = accepte2 ? propose2 : null;
+        propose = propose2 = null;
+        accepte = accepte2 = rate = false;
         amende = verse = 0;
         gagnesAvant = p.gagnes;
-        if (contrat == Contrat.FOULE) for (Groupe g : plan.groupes) grossir(g);
+        if (contrat == Contrat.FOULE || contrat2 == Contrat.FOULE) for (Groupe g : plan.groupes) grossir(g);
     }
     /** Un sur trois vient en double : la foule ressemble à la vague prévue. */
     private int rang;
@@ -236,15 +250,46 @@ public final class Vagues {
         amende += n;
     }
     private void payer() {
-        if (contrat == null) return;
-        verse = rate ? -1 : (int) Math.round((p.gagnes - gagnesAvant) * (contrat.bonus - 1));
-        if (!rate) { p.score += verse; p.gagnes += verse; }
-        contrat = null;
+        int gagnes = p.gagnes - gagnesAvant, total = 0;
+        boolean perdu = false;
+        for (Contrat c : new Contrat[] { contrat, contrat2 }) {
+            if (c == null) continue;
+            if (rate && c == Contrat.INTOUCHABLE) perdu = true;
+            else total += (int) Math.round(gagnes * (c.bonus - 1));
+        }
+        p.score += total;
+        p.gagnes += total;
+        verse = perdu && total == 0 ? -1 : total;
+        if (contrat != null && contrat2 != null && !perdu) p.suivi.atteindre("vagues.deuxContrats", 1);
+        contrat = contrat2 = null;
     }
     private void proposer() {
         propose = Contrat.proposer(plan.n, plan.boss, dernierContrat);
         if (propose != null) dernierContrat = propose;
-        accepte = false;
+        propose2 = propose == null || !complet() ? null : Contrat.proposer(plan.n, plan.boss, propose, propose.jumeau());
+        accepte = accepte2 = false;
+    }
+
+    /* ---------- Quand tout est acheté, on choisit la suite ---------- */
+    /** Plus une seule amélioration à acheter. */
+    public boolean complet() { return ameliorations.stream().noneMatch(a -> a.max > 0 && a.niveau < a.max); }
+    /** Un thème qu'on peut demander pour la prochaine vague, et le monstre qui le représente. */
+    public record Choix(String nom, Espece monstre) { }
+    /** Vide quand on n'a pas le choix : il reste des améliorations, ou c'est la vague d'un boss. */
+    public List<Choix> choix() {
+        if (!boutique || !complet() || plan.boss) return List.of();
+        return Arrays.stream(THEMES).filter(t -> plan.n >= t.premiere && (p.hardcore || !t.hardcoreSeul))
+            .map(t -> new Choix(t.nom, t.parts.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Espece.NORMAL))).toList();
+    }
+    /** Est-ce déjà ce qui arrive ? */
+    public boolean prevu(Choix c) { return plan.themes.size() == 1 && plan.themes.getFirst().nom.equals(c.nom); }
+    public boolean demandable(Choix c) { return p.score >= PRIX_THEME && !prevu(c); }
+    public void demander(Choix c) {
+        if (!choix().contains(c) || !demandable(c)) return;
+        p.score -= PRIX_THEME;
+        dernierTheme = Arrays.stream(THEMES).filter(t -> t.nom.equals(c.nom)).findFirst().orElseThrow();
+        plan = preparer(plan.n, List.of(dernierTheme));
+        Son.effet("pouvoirPret");
     }
 
     private void sortirObjets() {
@@ -258,7 +303,7 @@ public final class Vagues {
     /* La console de triche */
     public void toutDonner() { for (Objet o : objets) o.enReserve = true; if (!boutique) sortirObjets(); }
     public void aller(int n) {
-        propose = null;
+        propose = propose2 = null;
         plan = preparer(n);
         p.monstres.clear();
         if (p.boss != null) p.finBoss();
@@ -299,6 +344,7 @@ public final class Vagues {
         plan = preparer(numero + 1);
         proposer();
         choisie = null;
+        relances = 0;
         List<Amelioration> l = new ArrayList<>(ameliorations.stream().filter(a -> a.max == 0 || a.niveau < a.max).toList());
         Collections.shuffle(l);
         propositions = List.copyOf(l.subList(0, 2 > l.size() ? l.size() : 2));
@@ -314,6 +360,9 @@ public final class Vagues {
         Attente.poser("battu", battu);
         Attente.poser("contrat", propose == null ? "" : propose.name());
         Attente.poser("contrat.pris", accepte);
+        Attente.poser("contrat2", propose2 == null ? "" : propose2.name());
+        Attente.poser("contrat2.pris", accepte2);
+        Attente.poser("relances", relances);
         Attente.poser("contrat.dernier", dernierContrat == null ? "" : dernierContrat.name());
         Attente.poser("mur", murHaut + "," + murBas + "," + murPv);
         Attente.poser("surprise", surprises.derniere());
@@ -334,6 +383,9 @@ public final class Vagues {
         battu = Boolean.parseBoolean(Attente.lire("battu"));
         propose = Attente.valeur(Contrat.class, Attente.lire("contrat"));
         accepte = propose != null && Boolean.parseBoolean(Attente.lire("contrat.pris"));
+        propose2 = Attente.valeur(Contrat.class, Attente.lire("contrat2"));
+        accepte2 = propose2 != null && Boolean.parseBoolean(Attente.lire("contrat2.pris"));
+        relances = Attente.nombre("relances");
         dernierContrat = Attente.valeur(Contrat.class, Attente.lire("contrat.dernier"));
         double[] mur = Attente.liste("mur", ",").stream().mapToDouble(Double::parseDouble).toArray();
         murX = Math.round(0.3 * Monde.largeur); murHaut = mur[0]; murBas = mur[1]; murPv = mur[2];
@@ -367,7 +419,22 @@ public final class Vagues {
         p.score -= a.prix();
         a.niveau++;
         a.effet.accept(a.valeur);
+        if (complet()) p.suivi.atteindre("vagues.complet", 1);
         Son.effet("pouvoirPret");
+    }
+    /** D'autres cartes, contre des points : de plus en plus cher dans la même boutique, et jamais de butin. */
+    public int prixRelance() { return (int) (Math.round((20 + 4 * numero) * Math.pow(1.6, relances) / 5) * 5); }
+    private List<Amelioration> autres() { return ameliorations.stream().filter(a -> a.max > 0 && a.niveau < a.max && !propositions.contains(a)).toList(); }
+    public boolean relancable() { return boutique && choisie == null && !autres().isEmpty(); }
+    public void relancer() {
+        if (!relancable() || p.score < prixRelance()) return;
+        p.score -= prixRelance();
+        relances++;
+        List<Amelioration> l = new ArrayList<>(autres());
+        Collections.shuffle(l);
+        if (l.size() < 2) l.add(propositions.stream().filter(a -> a.max > 0).findFirst().orElse(propositions.getFirst()));
+        propositions = List.copyOf(l.subList(0, 2));
+        Son.effet("esquive", 1.6);
     }
     public boolean enService(Objet o) { return o.enReserve || o == barricade && murPv > 0; }
     public boolean possible(Objet o) { return !enService(o) && p.score >= o.prix(); }

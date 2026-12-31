@@ -9,6 +9,7 @@ import jeu.boxe.Affiche;
 import jeu.boxe.BoxeADeux;
 import jeu.boxe.CombatSergent;
 import jeu.ecrans.Ui;
+import jeu.modes.Cauchemar;
 import jeu.partie.Vertige;
 import jeu.persos.Perso;
 import jeu.progression.Progres;
@@ -38,6 +39,7 @@ public final class Andree {
         List<String> l = new ArrayList<>(TEXTES.get(nom));
         if (nom.equals("protips") || nom.equals("cafe")) for (Perso p : Perso.values()) l.addAll(TEXTES.getOrDefault(nom + "." + p.name().toLowerCase(), List.of()));
         if (nom.equals("protips")) for (String m : Progres.liste("bestiaire")) l.addAll(TEXTES.getOrDefault("protips.monstre." + m, List.of()));
+        if (nom.equals("protips") && Cauchemar.ouvert()) l.addAll(TEXTES.getOrDefault("protips.cauchemar", List.of()));
         if (nom.equals("protips") && BoxeADeux.possible()) l.addAll(TEXTES.get("protips.boxe"));
         if (nom.equals("protips") && CombatSergent.rencontre()) l.addAll(TEXTES.get("protips.boxe.sergent"));
         if (nom.equals("protips") && Affiche.permise()) l.addAll(TEXTES.get("protips.boxe.methode"));

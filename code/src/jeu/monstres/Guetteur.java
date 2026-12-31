@@ -42,7 +42,8 @@ public class Guetteur extends Monstre {
         vu = 0;
         cri = CRI;
         repos = 5;
-        Son.effet("cri", 0.65);
+        Son.Voix v = Son.effet("hurlement");
+        if (v != null) v.force(0.6);
         p.secouer(1);
         if (!p.regle().cri(this)) for (Monstre z : p.monstres) if (!z.espece.estBoss()) z.traque = TRAQUE;
     }

@@ -15,6 +15,7 @@ import jeu.campagne.Campagne;
 import jeu.campagne.EcranScene;
 import jeu.campagne.Mission;
 import jeu.modes.BossALaChaine;
+import jeu.modes.Cauchemar;
 import jeu.modes.Duo;
 import jeu.modes.Relais;
 import jeu.modes.SurMesure;
@@ -211,13 +212,15 @@ public record Ordre(String nom, String args, String description, boolean libre, 
         triche("perdre", "", "Échouer tout de suite : la mission, ou la partie", (c, a) -> {
             Partie p = partie(c);
             c.jeu().repartir();
-            if (p.scenario instanceof Mission m) { m.dialogue.fermer(); m.terminer(false); } else { p.vies = 0; p.enCours = false; }
+            if (p.scenario instanceof Cauchemar q) q.leverLeJour();
+            else if (p.scenario instanceof Mission m) { m.dialogue.fermer(); m.terminer(false); } else { p.vies = 0; p.enCours = false; }
             return ""; }),
         triche("jouer", "[perso]", "Changer de perso en pleine partie (Classique et Vagues) : soldat, brutus, mira, lassie", (c, a) -> {
             Perso q = perso(mot(a));
             Partie p = horsCampagne(c);
             if (p.scenario instanceof Relais) throw non("Pas pendant un relais : l'équipe est déjà choisie.");
             if (p.scenario instanceof Duo) throw non("Pas à deux : choisissez vos persos avant la partie.");
+            if (p.scenario instanceof Cauchemar) throw non("Seulement en Classique et en Vagues.");
             p.joueur.changer(q);
             p.pouvoir.vider();
             return "Perso : " + q.nom + "."; }),
@@ -261,6 +264,7 @@ public record Ordre(String nom, String args, String description, boolean libre, 
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof BossALaChaine) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new BossALaChaine(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof Relais r) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new Relais(r.equipe(), c.f.hardcore, false))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof Duo d) c.partir(() -> c.f.montrer(new EcranJeu(c.f, d.avec(c.f.hardcore))));
+            else if (c.jeu() != null && c.jeu().partie().scenario instanceof Cauchemar q) c.partir(() -> c.f.montrer(new EcranJeu(c.f, q.avec(c.f.hardcore))));
             else if (c.jeu() != null && c.jeu().partie().scenario instanceof SurMesure) c.partir(() -> c.f.montrer(new EcranJeu(c.f, new SurMesure(c.f.perso, c.f.hardcore, false))));
             else if (c.jeu() != null) c.lancer(c.jeu().partie().vagues != null);
             return "Difficulté : " + c.f.regles() + "."; }),

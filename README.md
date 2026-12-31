@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File code\publier.ps1 1.2
 ```
 
 GitHub fabrique alors le jeu et le publie dans les « releases », quelques minutes plus tard. Les jeux déjà installés n'y prennent que les paquets
-qui ont changé : `jeu` (le code et les textes), `interface`, `camp`, `personnages`, `monstres`, `campagne`, `decors`, `musique`, `musique-hardcore` et `bruitages`
+qui ont changé : `jeu` (le code et les textes), `interface`, `camp`, `personnages`, `monstres`, `campagne`, `decors`, `musique`, `musique-2`, `musique-hardcore`, `musique-hardcore-2`, `musique-eurobeat`, `musique-boss` et `bruitages`
 (la liste est dans `construire.ps1`). Un décor ajouté après la 1.2 a son propre paquet. Ne pas supprimer les anciennes releases : un paquet inchangé reste rangé dans celle où il est apparu.
 
 ## Le code
@@ -59,10 +59,11 @@ Une classe va dans le paquet de son sujet, et n'est `public` que si un autre paq
 | `jeu.persos` | les personnages, leurs armes, leurs pouvoirs et leurs tenues |
 | `jeu.monstres` | les espèces de zombies et les boss |
 | `jeu.partie` | les règles d'une partie, les vagues, les dialogues, les effets |
-| `jeu.modes` | les modes à part : à deux, relais, sur mesure, boss à la chaîne, entraînement |
+| `jeu.modes` | les modes à part : à deux, relais, sur mesure, boss à la chaîne, entraînement, Cauchemar |
 | `jeu.camp` | le camp en grand, les tentes, l'album photo, et l'heure, les saisons et les fêtes suivies sur le PC |
 | `jeu.campagne` | les missions, les scènes et leurs lieux ; `regles` : ce que chaque mission a de spécial |
 | `jeu.boxe` | le ring, ses règles et ses bots |
+| `jeu.poker` | la table de poker du camp |
 | `jeu.boutique` | le magasin de Monsieur Andrée |
 | `jeu.ecrans` | l'interface, les menus et l'écran de jeu |
 
@@ -73,6 +74,7 @@ Une classe va dans le paquet de son sujet, et n'est `public` que si un autre paq
 - `Habitants` : les persos débloqués qui se promènent dans le camp du menu, et leurs répliques (`code/ressources/camp.json` ; « apres » : seulement une fois cette mission réussie).
 - `Climat` dessine le camp selon `Horloge` (console : `heure` et `date` pour la forcer). `Tente` : ce qu'il y a dans chacune et quand ça arrive (`code/ressources/camp/tentes.json`) ; `Reactions` : ce que font les choses quand on y touche (gestes, bruits, effets ; pour le décor, `touches.json`). `Contrat` : les contrats du mode Vagues.
 - `Partie` : les règles, sans rien savoir de la fenêtre. `Vagues` y ajoute le mode Vagues, et `Surprises` ses événements (train fantôme, caisse larguée, brouillard) ; le train passe aussi en Classique et à deux. `BossALaChaine`, `SurMesure` (réglée dans `EcranSurMesure`, avec les règles de `Bizarrerie` cochées dans `EcranBizarre`) et `Relais` (toute l'équipe à la suite, son ordre choisi dans `EcranRelais`, ce que chacun dit en entrant dans `code/ressources/relais.json`) `Duo` (deux joueurs en équipe, préparé dans `EcranDuo`) et `Duel` (les mêmes, chacun ses points), et `BoxeADeux` (le ring, à deux ou contre un `Bot` choisi dans `EcranBoxe` ; ses règles sont dans `Combat`, son décor dans `Ring`) sont des `Scenario`, comme les missions.
+- `Cauchemar` : le mode où l'on envoie les monstres, avec ses prix et ses réglages ; `Defenseur` joue le perso d'en face, `BarreDesMonstres` est la barre de droite. `Classique` : les ruées, les lieux et la série. `Vengeance` : le monstre qui a eu le joueur revient. `Revoir` : la mort au ralenti, gardée par `Gif`.
 - `Tenue` : les habits. Trois tenues uniques ont leurs propres animations : `Veteran`, `Prototype`, `Celeste`.
 - `Monstre` (abstraite) : une classe par espèce. `Boss` (abstraite), avec l'interface `Attaque`.
 - `Espece` : les réglages des monstres. `Perso` : ceux des personnages. `Arme` (interface) : une classe par arme.

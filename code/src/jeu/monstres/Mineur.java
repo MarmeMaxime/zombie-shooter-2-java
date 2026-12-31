@@ -50,7 +50,7 @@ public class Mineur extends Monstre {
     public int[] lampe() { int[][] l = { { 25, 3 }, { 26, 4 }, { 25, 4 }, { 25, 4 }, { 26, 4 }, { 28, 4 } }; return l[etape % 6]; }
 
     @Override public void dessiner(Graphics2D g) {
-        if (etat == Etat.SORTIE) { image(g, SORTIE[Math.min(5, (int) (t / DUREE_SORTIE * 6))], x, y, taille, taille); return; }
+        if (etat == Etat.SORTIE) { image(g, eclairee(SORTIE[Math.min(5, (int) (t / DUREE_SORTIE * 6))]), x, y, taille, taille); return; }
         if (etat == Etat.MARCHE) {
             if (ageTrou < 3) {
                 alpha(g, Math.min(1, 3 - ageTrou));

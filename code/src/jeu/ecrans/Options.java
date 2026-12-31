@@ -13,6 +13,7 @@ import jeu.Fenetre;
 import jeu.base.Confort;
 import jeu.base.Langue;
 import jeu.miseajour.MiseAJour;
+import jeu.base.Playlist;
 import jeu.base.Son;
 import jeu.boxe.BoxeADeux;
 import jeu.commandes.Commande;
@@ -23,6 +24,7 @@ import jeu.commandes.Reglable;
 import jeu.miseajour.PanneauMiseAJour;
 import jeu.partie.Conseils;
 import jeu.progression.Sauvegarde;
+import jeu.persos.Joueur;
 
 /** Le son, l'affichage et les touches. Ouvert depuis le menu ou depuis la partie : il revient d'où il vient. */
 public class Options extends EcranListe {
@@ -98,6 +100,7 @@ public class Options extends EcranListe {
             case SON -> son(ui, x, y, l);
             case AFFICHAGE -> affichage(ui, x, y, l);
             case LANGUE -> langues(ui, x, y, l);
+            case TOUCHES -> actions(ui, rubrique.touches, x, tirAuto(ui, x, y, l), l);
             default -> actions(ui, rubrique.touches, x, y, l);
         };
         return y - haut;
@@ -108,7 +111,23 @@ public class Options extends EcranListe {
         volume(ui, x, y += 44, l, "effets", "Effets", Son.volumeEffets, v -> { Son.volumeEffets = v; Sauvegarde.ecrire("volume.effets", Math.round(v * 100)); });
         bascule(ui, "Vibrations de la manette : ", Manette.vibrations, "activées", "coupées", x, y += 44, l,
             () -> { Manette.vibrations = !Manette.vibrations; Sauvegarde.ecrire("vibrations", Manette.vibrations); Manette.vibrer(0.5, 120); });
+        ui.bloc(x, y += 44, l, 38, Ui.BORD);
+        ui.ajuste("Playlist du Hardcore", x + 14, y + 24, 13.5, true, l - 260, "#dddddd", -1);
+        for (int i = 0; i < 2; i++) { boolean euro = i == 1; ui.onglet(euro ? "Alternatif" : "Classique", "", x + l - 236 + 116 * i, y + 5, 112, 28, Playlist.eurobeat() == euro, () -> playlist(euro)); }
+        int n = Playlist.cochees();
+        boolean survol = ui.tuile(x, y += 44, l, 38, false, () -> f.montrer(new Jukebox(f, this)));
+        ui.gauche("Jukebox", x + 14, y + 24, 13.5, true, survol ? Ui.BLANC : "#dddddd");
+        ui.ajuste(n == 0 ? "Playlists habituelles ▶" : n == 1 ? "1 musique choisie ▶" : n + " musiques choisies ▶", x + l - 14, y + 24, 13, true, l - 120, n == 0 ? "#999999" : Ui.OR, 1);
         return y + 38;
+    }
+    private double tirAuto(Ui ui, double x, double y, double l) {
+        bascule(ui, "Tir automatique : ", Joueur.tirAuto, "activé", "désactivé", x, y, l, () -> { attente = null; Joueur.tirAuto = !Joueur.tirAuto; Sauvegarde.ecrire("tirAuto", Joueur.tirAuto); });
+        return y + 46;
+    }
+    private static void playlist(boolean eurobeat) {
+        Playlist.eurobeat(eurobeat);
+        Sauvegarde.ecrire("musique.hardcore", eurobeat ? "eurobeat" : "classique");
+        Son.choixChange();
     }
     private double affichage(Ui ui, double x, double y, double l) {
         bascule(ui, "Plein écran : ", f.pleinEcran, "activé (F11)", "désactivé (F11)", x, y, l, f::basculerPleinEcran);

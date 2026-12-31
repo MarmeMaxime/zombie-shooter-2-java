@@ -33,6 +33,7 @@ public abstract class Langue {
     /** Ce texte français, dans cette langue. */
     abstract String dire(String t);
     public boolean connue() { return perso == null || debloque.test(perso); }
+    public static Langue actuelle() { return courante; }
     public boolean choisie() { return this == courante; }
 
     public static void choisir(String code) {

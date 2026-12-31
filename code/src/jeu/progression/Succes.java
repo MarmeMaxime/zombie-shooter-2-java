@@ -193,6 +193,16 @@ public record Succes(String id, String nom, String description, String titre, St
             "Tu bois pour compenser à l'envers ?", 1500, 5, "", false, () -> Progres.chapitre(4, "cafe")),
         new Succes("campagne_c5_cafe", "Double dose", "Terminer le chapitre 5 de la campagne sous café", "Cas d'école",
             "Le vaccin, c'était le café.", 1800, 5, "", false, () -> Progres.chapitre(5, "cafe")),
+        new Succes("tour_proprietaire", "Tour du propriétaire", "Voir les trois lieux en une partie de Classique", "Touriste",
+            "Tu as tout visité. Tu as tout cassé.", 200, 3, "", false, () -> Progres.compte("classique.lieux")),
+        new Succes("heure_pointe", "Heure de pointe", "Survivre à 10 ruées en une partie", "Agent de circulation",
+            "Ils étaient pressés. Toi aussi.", 400, 10, "", false, () -> Progres.compte("classique.ruees")),
+        new Succes("sans_rature", "Sans une rature", "Atteindre la série ×1,5", "Premier de la classe",
+            "Cent victimes, zéro bobo.", 200, 1, "", false, () -> Progres.compte("classique.serie")),
+        new Succes("plus_rien", "Plus rien à vendre", "Acheter toutes les améliorations des Vagues", "Client fidèle",
+            "La boutique est vide. Merci, au revoir.", 500, 1, "", false, () -> Progres.compte("vagues.complet")),
+        new Succes("petites_lignes", "Les petites lignes", "Réussir deux contrats dans la même vague", "Juriste",
+            "Tu avais lu avant de signer ?", 300, 1, "", false, () -> Progres.compte("vagues.deuxContrats")),
         new Succes("camp_photo", "Bien cadré", "Accrocher une photo dans la tente aux souvenirs", "Photographe du camp",
             "Elle est un peu floue. Comme les souvenirs.", 50, 1, "", false, () -> Sauvegarde.lire("tente.photo", "").isEmpty() ? 0 : 1),
         new Succes("camp_dehors", "Dehors !", "Se faire virer de cinq tentes", "Persona non grata",
@@ -215,6 +225,8 @@ public record Succes(String id, String nom, String description, String titre, St
             "Le camp chantera ton nom. Faux, mais avec cœur.", 1500, 80, "", false, Defi::reussis),
         new Succes("tir_ami", "Tir ami", "Trouver la fin secrète de « La Débandade »", "Gâchette facile",
             "Oups.", 150, 1, "", true, () -> Progres.compte("campagne.secret.tirAmi")),
+        new Succes("vraiment_tout", "Vraiment tout", "Obtenir tous les autres succès", "Vraiment tout",
+            "Il n'y a plus rien. Touche de l'herbe.", 2000, 1, "", false, () -> lesAutres() ? 1 : 0),
         // Ceux dont rien ne parle avant de les avoir : toujours les derniers
         new Succes("insubordination", "Insubordination", "Battre le Sergent", "Chef du chef",
             "Il dit qu'il a glissé.", 500, 1, "", false, () -> CombatSergent.battu() ? 1 : 0),
@@ -227,8 +239,14 @@ public record Succes(String id, String nom, String description, String titre, St
     /** Ce qu'il rapporte, après un séparateur ; rien s'il ne rapporte pas de crânes. */
     public String gain() { return recompense == 0 ? "" : " · +" + recompense + " 💀"; }
     private static final java.util.Set<String> BOXE = java.util.Set.of("diplome_ring", "du_vent", "bluffeur", "service_apres_vente", "ceinture");
+    private static final java.util.Set<String> SECRETS = java.util.Set.of("insubordination", "zombie_boxeur", "bot_imparfait");
+    /** Tous sauf « Vraiment tout » lui-même et ceux dont rien ne parle ; ceux de la boxe comptent, même si elle n'est pas encore ouverte. */
+    private static boolean lesAutres() {
+        java.util.Set<String> obtenus = Progres.liste("succes");
+        return LISTE.stream().allMatch(s -> s.id.equals("vraiment_tout") || SECRETS.contains(s.id) || obtenus.contains(s.id));
+    }
     /** Ceux dont rien ne parle, pas même le total, tant qu'on ne les a pas. */
-    public boolean cache() { return (id.equals("insubordination") || id.equals("zombie_boxeur") || id.equals("bot_imparfait")) && valeur.getAsInt() < objectif && !obtenu(); }
+    public boolean cache() { return SECRETS.contains(id) && valeur.getAsInt() < objectif && !obtenu(); }
     /** Ceux qu'on montre et qu'on compte : ceux de la boxe attendent qu'elle soit ouverte. */
     public static List<Succes> visibles() { return LISTE.stream().filter(s -> !s.cache() && (BoxeADeux.possible() || !BOXE.contains(s.id))).toList(); }
     /** « 12 / 83 » */

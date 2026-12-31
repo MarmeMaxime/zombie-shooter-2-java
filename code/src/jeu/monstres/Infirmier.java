@@ -24,6 +24,7 @@ public class Infirmier extends Monstre {
         if (chrono > 0) return;
         int soignes = 0;
         for (Monstre o : p.monstres) {
+            if (o.espece == Espece.INFIRMIER && p.scenario instanceof jeu.modes.Cauchemar) continue;   // (là, une file d'infirmiers seuls serait increvable)
             if (o == this || o == p.boss || o.espece == Espece.TOMBE || o.pv >= o.pvMax) continue;
             if (Math.hypot((o.cx() - cx()) / Monde.echelleX, o.cy() - cy()) > RAYON) continue;
             o.pv = Math.min(o.pvMax, o.pv + 1);

@@ -35,6 +35,9 @@ public final class Effets {
     public void jambes(Monstre z) { Effet e = ajouter(Sorte.JAMBES, z.x, z.y, 0, 0, 1.2); e.taille = z.taille; e.image = z.imageDuMoment(); }
     public void piece(BufferedImage image, double x, double y) { ajouter(Sorte.PIECE, x, y, 40 + Math.random() * 80, -120 - Math.random() * 80, 1).image = image; }
 
+    public void piece(BufferedImage image, double x, double y, double vx, double vy) { Effet e = ajouter(Sorte.PIECE, x, y, vx, vy, 1); e.image = image; }
+
+    void vider() { liste.clear(); }
     void decaler(double dx) { for (Effet e : liste) e.x -= dx; }
     void maj(double dt) {
         for (Effet e : liste) {

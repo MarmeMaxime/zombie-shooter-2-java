@@ -49,6 +49,8 @@ public final class Nuit {
     }
     /** Mode Vagues : la vague qui commence se joue de jour ou de nuit. */
     public void regler(boolean nuit, boolean metro) { neons = metro; changer(nuit); }
+    /** On a changé d'endroit : au métro, il reste les néons. */
+    void lieu(boolean metro) { neons = metro; }
 
     void dessiner(Graphics2D ecran) {
         if (niveau <= 0) return;

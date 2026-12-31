@@ -81,7 +81,7 @@ public final class SceneCaisse extends SceneAndree {
             ageFrisson = 0;
             frisson = Frisson.values()[(int) (Math.random() * 3)];
             if (frisson == Frisson.GROGNE && t - dernierCri < 25) frisson = Frisson.REGARDE;    // (rare, sinon ça lasse)
-            if (frisson == Frisson.GROGNE) { dernierCri = t; Son.Voix v = Son.effet("grognement"); if (v != null) v.force(0.3); }
+            if (frisson == Frisson.GROGNE) { dernierCri = t; Son.Voix v = Son.effet("grognement"); if (v != null) v.force(0.12); }
             if (frisson != Frisson.REGARDE && sourisVers != 0 && Math.abs(sourisX - BOITE) < 70) peur = true;
         }
         if (gresille >= 0) { if ((gresille += dt) > 0.5) gresille = -1; } else if ((prochainGresille -= dt) < 0) { gresille = 0; prochainGresille = Monde.hasard(6, 14); }

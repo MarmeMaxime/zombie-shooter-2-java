@@ -16,7 +16,8 @@ public class Ferrailleur extends Boss {
     private static final BufferedImage[] CREUSE = Images.serie("monstres/ferrailleur/creuse", 4), PLAQUES = Images.serie("monstres/ferrailleur/plaque", 6);
     private static final BufferedImage[][] PORTEES = new BufferedImage[6][];
     static { for (int k = 0; k < 6; k++) PORTEES[k] = Images.serie("monstres/ferrailleur/armure" + (k + 1) + "-", 8); }
-    private static final int[][] ANCRES = { { 40, 74 }, { 48, 58 }, { 60, 28 }, { 36, 34 }, { 8, 60 }, { 22, 14 } };
+    private static final int[][] ANCRES = { { 39, 80 }, { 42, 62 }, { 59, 34 }, { 38, 41 }, { 23, 57 }, { 42, 3 } };
+    private static final int[][] YEUX = { { 51, 19 }, { 53, 18 }, { 52, 20 }, { 52, 19 }, { 51, 19 }, { 50, 19 }, { 49, 21 }, { 49, 20 } }, YEUX_CREUSE = { { 41, 43 }, { 35, 50 }, { 40, 43 }, { 60, 32 } };
     private static final double R = 13;
     private int plaques = 6, dernierTir = -1;
     private double creuse, ferraille = mode(2.1, 1.65), son;
@@ -94,8 +95,8 @@ public class Ferrailleur extends Boss {
 
     @Override double vitesseDuMoment() { return creuse > 0 ? 0 : avanceJusquaSaPlace(75, 26); }
     @Override public BufferedImage[] images() { return creuse > 0 ? CREUSE : espece.marche; }
-    @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 55, "#8a8c96", "#5e4a6a", "#b8642a"); }
-    @Override public int[][] yeux() { return creuse > 0 ? oeil(31, 59) : oeil(27, 39); }
+    @Override Cadavre.Mort mort() { return new Cadavre.Mort(Cadavre.Style.COLOSSE, 55, "#8a8c96", "#46709e", "#b8642a"); }
+    @Override public int[][] yeux() { return oeil(creuse > 0 ? YEUX_CREUSE : YEUX); }
     @Override public void dessiner(Graphics2D g) {
         if (age >= 75 && creuse <= 0) rougeoyer(g, "#ff7a2a");
         super.dessiner(g);

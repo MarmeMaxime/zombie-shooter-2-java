@@ -10,12 +10,14 @@ import javax.sound.sampled.*;
 
 /** Le son : un petit mélangeur maison. Les bruitages sont décodés au lancement, la musique au fil de la lecture. */
 public final class Son {
+    private static final double MORT = 5;          // le fichier est enregistré très bas : 14 dB de plus
     private static final int FREQUENCE = 48000, BLOC = 512, MAX_PAREILS = 6;
-    private static final String[] PLAYLIST_NORMALE = { "musiques/normal", "musiques/siege", "musiques/traque", "musiques/rempart", "musiques/percee" };
-    private static final String[] PLAYLIST_HARDCORE = { "hardcore_gamer_music", "hardcore_gamer2", "hardcore_gamer3", "hardcore_gamer4", "hardcore_gamer5" };
     public static final String MUSIQUE_DU_DUEL = "sergentVSzombie";
     private static final Map<String, String> FICHIERS = new LinkedHashMap<>();
-    private static final Set<String> VARIES = Set.of("grognement", "grognementTank", "clang", "armure", "voix", "chevre");   // un peu différents à chaque fois
+    private static final Set<String> VARIES = Set.of("grognement", "grognementTank", "clang", "armure", "voix", "chevre", "rale", "criFemme", "hurlement");   // un peu différents à chaque fois
+
+    /** Les bruitages qui ont plusieurs enregistrements, « nom-2 », « nom-3 »… : à chaque fois, on en tire un au sort. */
+    private static final Map<String, Integer> PRISES = Map.of("grognement", 7, "grognementTank", 4, "rale", 4, "criFemme", 4, "hurlement", 3);
 
     static {
         String[] liste = {
@@ -23,6 +25,7 @@ public final class Son {
             "explosion", "armes/boom", "artifice", "armes/artifiSon", "pschitt", "armes/petard-mouillee", "pouvoirPret", "pouvoirs/pouvoir-pret", "rafale", "pouvoirs/rafale",
             "onde", "pouvoirs/onde", "sifflement", "pouvoirs/sifflement", "orage", "pouvoirs/orage", "degat", "joueur/skill-issue", "succes", "joueur/timothe", "chevre", "joueur/chevreSon",
             "mort", "zombies/gg", "grognement", "zombies/grognement", "grognementTank", "zombies/grognement-tank", "cri", "zombies/cri-joggeur",
+            "rale", "zombies/rale-1", "criFemme", "zombies/cri-femme-1", "hurlement", "zombies/hurlement-1",
             "eclatement", "zombies/sploutch", "soin", "zombies/soin", "esquive", "zombies/tu-miss", "ricochet", "zombies/foutu-ricochet",
             "bouclierBrise", "zombies/bouclier-mort", "pelletee", "zombies/creuse", "impactTerre", "zombies/impact-creuse", "tombe", "zombies/toi",
             "aboiement", "zombies/kobi", "couinement", "zombies/kobi-miaule", "chant", "zombies/chant-faux", "bossArrive", "boss/boss-arrive",
@@ -33,6 +36,7 @@ public final class Son {
             "panneCourant", "campagne/panne-courant", "moteur", "boucles/horreur", "pluie", "boucles/pluie", "alarme", "boucles/car-jacking"
         };
         for (int i = 0; i < liste.length; i += 2) FICHIERS.put(liste[i], "bruitages/" + liste[i + 1]);
+        PRISES.forEach((nom, n) -> { for (int k = 2; k <= n; k++) FICHIERS.put(nom + "-" + k, FICHIERS.get(nom).replaceFirst("-1$", "") + "-" + k); });
         for (String c : new String[] { "commun", "rare", "epique", "legendaire", "mythique", "unique", "ouverture", "tick" }) FICHIERS.put("caisse-" + c, "bruitages/caisses/" + c);
         for (String v : new String[] { "Sergent", "Brutus", "Labo", "Mira", "Commandant", "Radio", "Odette", "Lassie" }) FICHIERS.put("voix" + v, "bruitages/voix/" + v.toLowerCase());
         FICHIERS.put("radio", "bruitages/voix/radio-gresillement");
@@ -117,13 +121,18 @@ public final class Son {
     private static final Map<String, Bruitage> BRUITAGES = new ConcurrentHashMap<>();
     private static final List<Voix> VOIX = new ArrayList<>();
     private static final ExecutorService CHARGEUR = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "chargeur"); t.setDaemon(true); return t; });
-    private static Musique musique;                 // (protégée par VOIX, comme la liste)
+    private static volatile boolean demarre;
+    private static Musique duBoss;                  // celle du boss, tant qu'il est là ; l'autre attend, sans rien perdre (protégée par VOIX)
+    private static volatile String bossVoulu = "";
+    private static Musique musique, extrait;        // extrait : celle qu'on écoute depuis le jukebox, à la place (protégées par VOIX, comme la liste)
+    private static volatile Playlist.Morceau ecoute, enCours;
+    private static volatile double ecoule, duree;   // où en est l'extrait, en secondes
     private static volatile String ambiance = "";
     private static volatile int demande;            // numéro de la dernière musique demandée
-    private static String derniere = "";
     private static int indexHardcore;
 
     public static void demarrer() {
+        demarre = true;
         CHARGEUR.execute(() -> {
             synthetiser();
             FICHIERS.forEach((nom, chemin) -> {
@@ -158,16 +167,18 @@ public final class Son {
     }
 
     /* ---------- Bruitages ---------- */
-    public static List<String> noms() { return new ArrayList<>(FICHIERS.keySet()); }
+    public static List<String> noms() { return FICHIERS.keySet().stream().filter(n -> !n.matches(".*-\\d")).toList(); }
     public static Voix effet(String nom) { return effet(nom, 1); }
     /** ton : plus de 1 pour plus aigu (et plus rapide). */
     public static Voix effet(String nom, double ton) {
-        Bruitage b = BRUITAGES.get(nom);
+        int prise = PRISES.containsKey(nom) ? 1 + (int) (Math.random() * PRISES.get(nom)) : 1;
+        Bruitage b = BRUITAGES.getOrDefault(nom + "-" + prise, BRUITAGES.get(nom));
         if (b == null || !actif || muet) return null;
         double vitesse = nom.equals("voix") ? Monde.hasard(0.88, 1.13) * ton : VARIES.contains(nom) || nom.startsWith("voix") ? Monde.hasard(0.92, 1.08) : ton;
-        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") || nom.equals("chevre") ? 0.4 : nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
+        Voix v = new Voix(nom, b, vitesse, nom.equals("fusil") || nom.equals("chevre") ? 0.4 : nom.equals("bouton") || nom.equals("artifice") ? 0.5 : nom.equals("mort") ? MORT : prise == 1 && nom.startsWith("grognement") ? 3.5 : 1);   // (les deux premiers grognements sont enregistrés plus bas que les autres)
         synchronized (VOIX) {
             List<Voix> pareilles = VOIX.stream().filter(o -> o.nom.equals(nom)).toList();
+            if (nom.equals("mort")) v.force = 1 / Math.sqrt(1 + pareilles.stream().filter(o -> o.position < 0.12 * o.b.frequence).count());   // (plusieurs morts d'un coup ne saturent pas)
             if (pareilles.size() >= MAX_PAREILS) VOIX.remove(pareilles.getFirst());
             VOIX.add(v);
         }
@@ -184,14 +195,33 @@ public final class Son {
     /* ---------- Musique ---------- */
     /** "menu", "normal", "hardcore" (playlists), ou "" pour le silence. */
     public static void ambiance(String nom) {
+        boss("");
         enPause = false;
         retenir(0);
         if (nom.equals(ambiance)) return;
         ambiance = nom;
-        indexHardcore = (int) (Math.random() * PLAYLIST_HARDCORE.length);
+        indexHardcore = (int) (Math.random() * 10);
         synchronized (VOIX) { VOIX.removeIf(v -> v.nom.equals("chant")); }
         lancer();
     }
+
+    /** Un boss arrive (son nom) ou s'en va (""). Les morceaux que le joueur a choisis passent avant : ni jukebox, ni playlist classique du Hardcore interrompus. */
+    public static void boss(String nom) {
+        if (!demarre || nom.equals(bossVoulu)) return;
+        if (!nom.isEmpty() && !bossPermis()) return;
+        boolean alternatif = ambiance.equals("hardcore");
+        bossVoulu = nom;
+        if (nom.isEmpty()) return;                  // (le mélangeur la baisse, puis la ferme)
+        CHARGEUR.execute(() -> {
+            Musique neuve = nom.equals(bossVoulu) ? ouvrir(Playlist.duBoss(nom, alternatif)) : null, ancienne;
+            if (neuve == null) return;
+            neuve.presence = 0;
+            synchronized (VOIX) { ancienne = duBoss; duBoss = neuve; }
+            if (ancienne != null) ancienne.mp3.close();
+        });
+    }
+
+    private static boolean bossPermis() { return Playlist.cochees() == 0 && (ambiance.equals("normal") || ambiance.equals("hardcore") && Playlist.eurobeat()); }
 
     private static void lancer() {
         int numero = ++demande;
@@ -199,21 +229,47 @@ public final class Son {
         CHARGEUR.execute(() -> {
             Musique neuve = null;
             if (numero == demande && !nom.isEmpty()) {
-                String chemin = switch (nom) {
-                    case "hardcore" -> PLAYLIST_HARDCORE[indexHardcore++ % PLAYLIST_HARDCORE.length];
-                    case "normal" -> { List<String> l = new ArrayList<>(List.of(PLAYLIST_NORMALE)); l.remove(derniere); yield derniere = l.get((int) (Math.random() * l.size())); }
-                    default -> "musiques/" + nom;
-                };
-                // Mêmes volumes que la version web ; le 5e morceau hardcore est enregistré moins fort, celui du duel beaucoup plus fort
-                double volume = nom.equals(MUSIQUE_DU_DUEL) ? 0.06 : !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
-                try { neuve = new Musique(new DecodeurMp3(octets(chemin)), volume); }
-                catch (RuntimeException | IOException e) { System.err.println("Musique ignorée, " + chemin + " : " + e.getMessage()); }
+                enCours = prochaine(nom);
+                neuve = ouvrir(enCours);
             }
             Musique ancienne;
             synchronized (VOIX) { ancienne = musique; musique = neuve; }
             if (ancienne != null) ancienne.mp3.close();
         });
     }
+
+    private static Playlist.Morceau prochaine(String nom) {
+        List<Playlist.Morceau> l = new ArrayList<>(Playlist.possibles(nom));
+        if (l.isEmpty()) return new Playlist.Morceau("musiques/" + nom, "", nom.equals(MUSIQUE_DU_DUEL) ? 0.06 : 1);   // (celle du duel est enregistrée beaucoup plus fort)
+        if (nom.equals("hardcore") && Playlist.cochees() == 0) return l.get(indexHardcore++ % l.size());               // dans l'ordre, depuis n'importe où
+        if (l.size() > 1) l.remove(enCours);                                                                           // au hasard, jamais deux fois la même de suite
+        return l.get((int) (Math.random() * l.size()));
+    }
+    private static Musique ouvrir(Playlist.Morceau m) {
+        try { return new Musique(new DecodeurMp3(octets(m.fichier())), m.volume()); }
+        catch (RuntimeException | IOException e) { System.err.println("Musique ignorée, " + m.fichier() + " : " + e.getMessage()); return null; }
+    }
+    /** Le joueur a changé ses playlists : si ce qui passe n'en fait plus partie, on enchaîne. */
+    public static void choixChange() {
+        if (!bossPermis()) boss("");
+        List<Playlist.Morceau> l = Playlist.possibles(ambiance);
+        if (!l.isEmpty() && !l.contains(enCours)) lancer();
+    }
+    /** Joue ce morceau par-dessus tout, même en pause ; null : on s'arrête, et la musique d'avant reprend où elle en était. */
+    public static void ecouter(Playlist.Morceau m) {
+        ecoute = m;
+        duree = 0;
+        CHARGEUR.execute(() -> {
+            Musique neuf = m == null || m != ecoute ? null : ouvrir(m), ancien;
+            double d = neuf == null ? 0 : neuf.mp3.duree();
+            synchronized (VOIX) { ancien = extrait; extrait = neuf; ecoule = 0; duree = d; }
+            if (ancien != null) ancien.mp3.close();
+        });
+    }
+    public static Playlist.Morceau ecoute() { return ecoute; }
+    public static double ecoule() { return Math.min(ecoule, duree); }
+    /** Zéro tant que l'extrait n'est pas prêt. */
+    public static double duree() { return duree; }
 
     /** Écran PAUSE : la musique et les bruitages en cours s'arrêtent, et reprendront où ils en étaient. */
     public static void pause(boolean valeur) { enPause = valeur; }
@@ -267,9 +323,23 @@ public final class Son {
 
     /** Rend true quand le morceau est fini. (VOIX est déjà prise) */
     private static boolean melerMusique(double[] m) {
+        if (extrait != null) {
+            if (!actif) return false;
+            extrait.meler(m, extrait.volume * volumeMusique, false);
+            ecoule += (double) BLOC / FREQUENCE;
+            if (extrait.finie) { CHARGEUR.execute(extrait.mp3::close); extrait = null; ecoute = null; }
+            return false;
+        }
         if (enPause) return false;
-        boolean seTait = retenue > 0;
-        if (seTait) retenue -= (double) BLOC / FREQUENCE;
+        boolean silence = retenue > 0, seTait = silence;
+        if (silence) retenue -= (double) BLOC / FREQUENCE;
+        if (duBoss != null && actif) {
+            boolean parti = bossVoulu.isEmpty();
+            duBoss.meler(m, duBoss.volume * volumeMusique, parti || silence);
+            if (duBoss.finie) { duBoss.aller(0); duBoss.finie = false; }        // elle tourne en boucle
+            if (parti && duBoss.presence == 0) { CHARGEUR.execute(duBoss.mp3::close); duBoss = null; }
+            seTait |= !parti;
+        }
         if (musique == null || !actif || seTait && musique.presence == 0) return false;
         musique.meler(m, musique.volume * volumeMusique, seTait);
         if (!musique.finie) return false;
@@ -299,6 +369,9 @@ public final class Son {
         double[] s = new double[FREQUENCE / 3];
         for (int k = 0; k < 3; k++) ton(s, 1500 + k * 162, 1500 + k * 162, k * 0.09, 0.05, 0.07, false);
         garder("muselet", s);
+        s = new double[FREQUENCE * 7 / 100];     // un monstre encaisse un coup sans tomber
+        ton(s, 210, 90, 0, 0.06, 0.036, false); souffle(s, 0, 0.03, 0.022, 0.5);
+        garder("impact", s);
         s = new double[FREQUENCE * 6 / 10];
         ton(s, 240, 900, 0, 0.09, 0.4, false); souffle(s, 0.04, 0.5, 0.12, 0.9);
         garder("bouchon", s);

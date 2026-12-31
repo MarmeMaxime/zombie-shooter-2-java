@@ -53,6 +53,9 @@ public final class FondMenu {
         climat.toucher(x - dx, y);
     }
 
+    /** Derrière la table de poker : ceux qui y sont assis ne se promènent pas en même temps dans le camp. */
+    public void table(Graphics2D g) { climat.coin(g); }
+
     /** dx : où est le camp dans l'écran (négatif : il dépasse à gauche). */
     void dessiner(Graphics2D g, double dt, Perso perso, double dx) {
         t += dt;

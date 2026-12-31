@@ -14,6 +14,7 @@ import jeu.boxe.BoxeADeux;
 import jeu.campagne.Campagne;
 import jeu.commandes.Manette;
 import jeu.modes.BossALaChaine;
+import jeu.modes.Cauchemar;
 import jeu.modes.Duo;
 import jeu.modes.Relais;
 import jeu.modes.SurMesure;
@@ -57,6 +58,7 @@ public class ChoixMode extends Menu {
     }
     private List<Mode> petits() {
         int boss = BossALaChaine.record(f.perso, f.regles()), equipe = Relais.equipeChoisie().size(), relais = Relais.record(equipe, f.regles()), duo = Duo.record(f.regles(), "temps");
+        int nuits = (int) java.util.Arrays.stream(Perso.values()).filter(q -> Cauchemar.record(q, f.hardcore) > 0).count();   // ceux qu'on a fait tomber
         String aucun = "Pas encore de record", rire = "Pour s'amuser";
         List<Mode> l = new ArrayList<>();
         l.add(new Mode("u1f479", "BOSS", "À la chaîne, contre la montre", boss == 0 ? aucun : "🏅 " + BossALaChaine.duree(boss), boss > 0, () -> f.montrer(new EcranJeu(f, new BossALaChaine(f.perso, f.hardcore, Vertige.sousCafe()))), this::boss));
@@ -64,6 +66,7 @@ public class ChoixMode extends Menu {
             : new Mode("u1f512", "RELAIS", "Débloque un autre personnage dans la campagne.", "", false, null, this::relais));
         l.add(new Mode("u1f3ae", "À DEUX", "En équipe, ou en duel", duo == 0 ? aucun : "🏅 " + Campagne.duree(duo) + " · " + EcranStats.nombre(Duo.record(f.regles(), "score")) + " pts", duo > 0, () -> f.montrer(new EcranDuo(f)), this::duo));
         if (BoxeADeux.possible()) l.add(new Mode("u1f94a", "BOXE", "Sur le ring de Gégé", rire, false, () -> f.montrer(new EcranBoxe(f)), (g, x, y, w, h) -> lieu(g, "c2m4", x, y, w, h, 0.5, 1)));
+        if (Cauchemar.ouvert()) l.add(new Mode("u1f319", "CAUCHEMAR", "Envoie les monstres", nuits == 0 ? aucun : "🏅 " + nuits + " / " + Perso.values().length, nuits > 0, () -> f.montrer(new EcranCauchemar(f)), this::cauchemar));
         l.add(new Mode("u2699", "SUR MESURE", "Tes règles, ton décor", rire, false, () -> f.montrer(new EcranSurMesure(f)), this::surMesure));
         return l;
     }
@@ -136,6 +139,11 @@ public class ChoixMode extends Menu {
         rect(g, x, y, l, h, "#2a3a55");
         List<Perso> deux = Duo.equipeChoisie();
         heros(g, deux.get(0), x + l / 2 - 66, y + 8, 70); heros(g, deux.get(1), x + l / 2 - 8, y + 8, 70);
+    }
+    private void cauchemar(Graphics2D g, double x, double y, double l, double h) {
+        rect(g, x, y, l, h, "#241a4a");
+        heros(g, f.perso, x + l / 2 - 64, y + 10, 64);
+        zombie(g, Espece.TANK, x + l / 2 - 4, y + 10, 64);
     }
     private void surMesure(Graphics2D g, double x, double y, double l, double h) {
         rect(g, x, y, l, h, "#3a3a3a");

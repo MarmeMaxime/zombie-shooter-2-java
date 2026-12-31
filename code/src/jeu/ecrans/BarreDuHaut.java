@@ -12,6 +12,7 @@ import jeu.campagne.Mission;
 import jeu.commandes.Commande;
 import jeu.commandes.CommandeDuo;
 import jeu.commandes.Manette;
+import jeu.modes.Cauchemar;
 import jeu.modes.Duel;
 import jeu.modes.Duo;
 import jeu.modes.Relais;
@@ -45,9 +46,13 @@ final class BarreDuHaut {
             ui.rond("pause", 10, 10, 34, 16, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), ecran::pause);
             ui.rond("options", ui.l - 44, 10, 34, 20, new Color(0, 0, 0, 102), new Color(255, 255, 255, 153), ecran::options);
         }
+        if (scenario instanceof Cauchemar) { boss(ui); return; }   // (BarreDesMonstres dessine le reste)
         if (p.regle().toutSeule()) return;   // (sur le ring, les jauges des boxeurs suffisent)
         double bord = duo != null ? 10 : 54, gauche = duo instanceof Duel d ? cote(ui, d, 0) : survie(ui, bord), droite = duo instanceof Duel d ? cote(ui, d, 1) : points(ui, ui.l - bord);
         avancement(ui, gauche + 6, droite - 6);
+        boss(ui);
+    }
+    private void boss(Ui ui) {
         if (p.boss == null) return;
         double l = ui.l * 0.6, x = ui.cx() - l / 2;
         texte(ui.g, p.boss.nomAffiche().toUpperCase(), ui.cx(), 58, police(14.4, true, 3), Ui.ROUGE, 0, "#000000");
@@ -173,11 +178,9 @@ final class BarreDuHaut {
         if (modeVagues) {
             List<String> v = new ArrayList<>(List.of("Vague " + p.vagues.numero + " · ", Ui.BLANC, "zombie", "", " " + p.vagues.restants() + " · " + temps, Ui.BLANC));
             List<String> reserve = p.vagues.reserve();
-            Contrat c = p.vagues.contrat;
-            if (c != null) {
-                v.addAll(List.of(" · ", Ui.BLANC, c.icone, "", " " + c.nom, p.vagues.rate ? "#888888" : BoutiqueVagues.CONTRAT));
-                if (p.vagues.amende > 0) v.addAll(List.of(" −" + p.vagues.amende, "#ff6b6b"));
-            }
+            Contrat[] contrats = { p.vagues.contrat, p.vagues.contrat2 };
+            for (Contrat c : contrats) if (c != null) v.addAll(List.of(" · ", Ui.BLANC, c.icone, "", " " + c.nom, p.vagues.rate && c == Contrat.INTOUCHABLE ? "#888888" : BoutiqueVagues.CONTRAT));
+            if (p.vagues.amende > 0) v.addAll(List.of(" −" + p.vagues.amende, "#ff6b6b"));
             if (!reserve.isEmpty()) v.addAll(List.of(" ", Ui.BLANC));
             for (String icone : reserve) v.addAll(List.of(icone, ""));
             m = v.toArray(String[]::new);
@@ -187,6 +190,7 @@ final class BarreDuHaut {
             m = new String[] { scenario.hud(), couleur, " · " + temps, Ui.BLANC };
             if (large(ui, TAILLE, m) + 16 > fin - debut) m = new String[] { scenario.hud(), couleur };   // l'objectif d'abord
         }
+        if (p.classique != null && p.classique.dixiemes() > 10) m = new String[] { "Série", Ui.OR, " ×1," + p.classique.dixiemes() % 10, Ui.OR, " · " + temps, Ui.BLANC };
         if (duo instanceof Duel d) alerte = d.chrono() <= 10 && p.horloge % 0.6 < 0.3;
         double place = fin - debut - 16, l = large(ui, TAILLE, m), taille = l > place ? Math.floor(TAILLE * place / l * 4) / 4 : TAILLE;   // (trop de choses à dire : on écrit plus petit)
         l = large(ui, taille, m) + 16;

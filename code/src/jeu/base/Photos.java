@@ -7,6 +7,7 @@ import java.lang.invoke.MethodHandle;
 import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import javax.imageio.ImageIO;
 
 /** Où vont les photos prises en jeu, et comment elles s'écrivent. Rien d'autre dans le jeu ne connaît ce dossier. */
@@ -45,14 +46,20 @@ public final class Photos {
         }
     }
     /** Écrit l'image dans un fichier neuf, daté. */
-    public static synchronized Path ecrire(BufferedImage image) throws IOException {
+    public static Path ecrire(BufferedImage image) throws IOException {
+        return ecrire(".png", f -> { if (!ImageIO.write(image, "png", f.toFile())) throw new IOException("png impossible"); });
+    }
+    /** Une scène animée, au même endroit. */
+    public static Path ecrire(List<BufferedImage> images, List<Integer> durees) throws IOException { return ecrire(".gif", f -> Gif.ecrire(images, durees, f)); }
+    private interface Ecriture { void vers(Path f) throws IOException; }
+    private static synchronized Path ecrire(String genre, Ecriture e) throws IOException {
         Files.createDirectories(dossier());
         String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss"));
-        Path f = dossier().resolve(date + ".png");
-        for (int n = 2; Files.exists(f); n++) f = dossier().resolve(date + " (" + n + ").png");
+        Path f = dossier().resolve(date + genre);
+        for (int n = 2; Files.exists(f); n++) f = dossier().resolve(date + " (" + n + ")" + genre);
         Path neuf = f.resolveSibling(f.getFileName() + ".tmp");
         try {
-            if (!ImageIO.write(image, "png", neuf.toFile())) throw new IOException("png impossible");
+            e.vers(neuf);
             Files.move(neuf, f);
         } finally { Files.deleteIfExists(neuf); }
         return f;

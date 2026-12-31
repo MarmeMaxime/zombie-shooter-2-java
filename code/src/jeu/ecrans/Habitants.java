@@ -149,12 +149,30 @@ public final class Habitants {
     public void parler(Habitant h) {
         List<String> l = repliques(h.perso);
         if (l.size() > 1) l.remove(h.derniere);
+        dire(h, l.get((int) (Math.random() * l.size())));
+    }
+    private void dire(Habitant h, String texte) {
         parle = h;
         ageBulle = 0;
-        h.derniere = bulle = l.get((int) (Math.random() * l.size()));
+        h.derniere = bulle = texte;
         h.aGauche = false;
         if (h.perso != Perso.SOLDAT) Son.effet("voix" + h.nom());
     }
+    /** Il nous attendait dehors, avec quelque chose à dire ; false s'il n'est pas là. */
+    boolean accueillir(Accueil.Mot m) {
+        Habitant h = m.qui() == null ? sergent : promeneurs.stream().filter(q -> q.perso == m.qui()).findFirst().orElse(null);
+        if (h == null) return false;
+        if (h.dans != null || h.vers != null || !h.route.isEmpty()) {
+            h.dans = h.vers = null;
+            h.route.clear();
+            h.x = LIEUX[h.lieu][0]; h.y = LIEUX[h.lieu][1];
+        }
+        h.rester();
+        dire(h, m.dit());
+        return true;
+    }
+    /** On arrive au camp : ceux qui doivent y être y sont, et l'un d'eux a peut-être un mot pour nous. */
+    public void arriver(Perso garde) { recenser(garde); Accueil.arriver(this); }
     /** Tout ce qu'il peut dire à ce moment de l'histoire. */
     public static List<String> repliques(Perso q) {
         List<String> l = new ArrayList<>();

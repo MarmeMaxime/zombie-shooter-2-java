@@ -82,7 +82,7 @@ public class EcranCaisses extends Menu {
         Son.effet("caisse-ouverture");
         Son.ambiance("suspense");
     }
-    private void echanger(int n) {
+    void echanger(int n) {
         if (tourne || !Caisse.acheterGrains(n)) return;
         scene.ranger();
         lot = List.of();
@@ -235,9 +235,7 @@ public class EcranCaisses extends Menu {
         if (!tourne) choses(ui, scene, x + 2, y + 40, 118, y + 40, y + 158);
         image(g, scene.image(dt, andree.parole()), x + 2, y + 40, LARGE - 4, 118);
         var chances = Caisse.chancesCafe();
-        double cx = 8;
-        for (var e : chances.entrySet()) cx -= largeur(g, chance(e), police(12, true, 0)) + 30;
-        cx = ui.cx() + cx / 2;
+        double cx = x;
         for (var e : chances.entrySet()) {
             double l = largeur(g, chance(e), police(12, true, 0)) + 22;
             rect(g, cx, y + 165, l, 20, "#120b08");
@@ -245,6 +243,7 @@ public class EcranCaisses extends Menu {
             ui.texte(chance(e), cx + l / 2, y + 179, 12, true, e.getKey().couleur);
             cx += l + 8;
         }
+        ui.ajuste("Une tenue : " + Caisse.GRAINS_PRIX + " grains = " + EcranStats.nombre(Caisse.GRAINS_PRIX * Caisse.CRANES_PAR_GRAIN) + " 💀", x + LARGE - 4, y + 179, 12.5, true, x + LARGE - 12 - cx, "#ffb04a", 1);
         parole(ui, x, y + 190, 62);
 
         int grains = Progres.compte("grains"), max = cranes / Caisse.CRANES_PAR_GRAIN;
@@ -262,7 +261,7 @@ public class EcranCaisses extends Menu {
         alpha(g, !tourne && max >= 1 ? 1 : 0.5);
         avecGrain(ui, Caisse.CRANES_PAR_GRAIN + " 💀 → 1", x + PETIT / 2, y + 331, false, Ui.BLANC);
         alpha(g, 1);
-        petit(ui, x + PETIT + 8, y + 304, !tourne && max >= 2, Ui.BLANC, max < 2 ? "Tout échanger" : "Tout échanger (" + EcranStats.nombre(max) + " grains)", () -> echanger(Progres.compte("cranes") / Caisse.CRANES_PAR_GRAIN));
+        petit(ui, x + PETIT + 8, y + 304, !tourne && max >= 2, Ui.BLANC, max < 2 ? "Tout échanger" : "Tout échanger (" + EcranStats.nombre(max) + " grains)", () -> f.montrer(new ToutEchanger(f, this)));
         petit(ui, x + 2 * (PETIT + 8), y + 304, !tourne, "#b070ff", Vertige.sousCafe() ? "🧪 L'antidote, vite" : "☕ Et ce café bizarre ?", this::bizarre);
     }
     private static final double PETIT = (LARGE - 16) / 3;

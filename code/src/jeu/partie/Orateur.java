@@ -37,7 +37,12 @@ public enum Orateur {
     public static Orateur de(String id) { return valueOf(id.replaceAll("([A-Z])", "_$1").toUpperCase()); }
     boolean parRadio() { return repos.startsWith("radio/"); }
     /** Un perso, dans cette tenue-là. */
-    public BufferedImage visage(Tenue t) { return perso == null ? visage(false) : Tenue.sprites(perso, t).arret().getSubimage(x, y, 22, 22); }
+    public BufferedImage visage(Tenue t) {
+        if (perso == null) return visage(false);
+        BufferedImage i = Tenue.sprites(perso, t).arret();
+        if (t != null && t.id().equals("mira_teto")) return i.getSubimage(13, 0, 26, 26);   // ses couettes : la tête est plus large, et plus à droite
+        return i.getSubimage(x, y, 22, 22);
+    }
     public BufferedImage visage(boolean ouvert) {
         if (perso != null) return visage(Tenue.portee(perso));
         BufferedImage i = Images.une("campagne/" + (ouvert ? parle : repos));
