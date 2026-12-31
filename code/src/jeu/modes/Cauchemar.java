@@ -10,7 +10,6 @@ import jeu.monstres.Espece;
 import jeu.monstres.Monstre;
 import jeu.partie.Partie;
 import jeu.partie.Scenario;
-import jeu.partie.Triche;
 import jeu.persos.Joueur;
 import jeu.persos.Perso;
 import jeu.progression.Progres;
@@ -58,7 +57,7 @@ public final class Cauchemar extends Scenario {
     private record Prise(double quand, double y) { }
     private final List<Prise> prises = new ArrayList<>();             // les vies prises, tant qu'on les voit s'envoler
     private double points, temps, dernierEnvoi = -9;
-    private boolean jour, battu, trichee;
+    private boolean jour, battu;
     private int avant, vies;                                          // l'ancien record, en dixièmes de seconde ; ses vies au départ
     // Les commandes du moment
     public int ligne = 2;
@@ -94,7 +93,6 @@ public final class Cauchemar extends Scenario {
     @Override public double renfort() { return 0.5; }                 // la moitié de la vie d'un boss
     @Override public void maj(double dt) { }                          // (personne ne vient tout seul)
     @Override public void toujours(double dt) {
-        if (Triche.actives()) trichee = true;
         temps += dt;
         prises.removeIf(q -> temps - q.quand > 1.2);
         if (temps >= r.duree) { leverLeJour(); return; }
@@ -196,7 +194,7 @@ public final class Cauchemar extends Scenario {
     }
     @Override public boolean victoire() { return !jour && p.vies <= 0; }
     @Override public void garder() {
-        if (!victoire() || trichee || battu) return;
+        if (!victoire() || p.trichee || battu) return;
         int dixiemes = (int) Math.round(temps * 10);
         avant = record(perso, hardcore);
         battu = avant == 0 || dixiemes < avant;

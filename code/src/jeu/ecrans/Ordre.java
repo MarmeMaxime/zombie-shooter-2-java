@@ -71,7 +71,7 @@ public record Ordre(String nom, String args, String description, boolean libre, 
         if (c.jeu() == null) throw non("Il faut être dans une partie.");
         Partie p = c.jeu().partie();
         if (p.enMission() && p.scenario.termine()) throw non("La mission est déjà finie.");
-        p.suivi.actif = false;   // elle ne comptera pas
+        p.tricher();
         return p;
     }
     /** Une partie où l'on tire : pas une mission de la campagne, qui a ses propres règles. */

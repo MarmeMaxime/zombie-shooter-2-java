@@ -115,15 +115,7 @@ public final class Vagues {
 
     /* ---------- Préparer une vague ---------- */
     private static boolean deBoss(int n) { return n % 5 == 0; }
-    /** Chacun chez lui : dans le sable, en ville ou au métro. À chaque retour au même endroit, c'est le tour du suivant. */
-    Espece bossDuLieu() {
-        List<Espece> l = switch (decor()) {
-            case "ville" -> List.of(Espece.FOSSOYEUR, Espece.CANDIDAT);
-            case "metro" -> List.of(Espece.FERRAILLEUR);
-            default -> Espece.PATIENT.connue() ? List.of(Espece.MASTODONTE, Espece.PATIENT) : List.of(Espece.MASTODONTE);
-        };
-        return l.get(Math.max(0, numero - 1) / 15 % l.size());
-    }
+    Espece bossDuLieu() { return Tournee.boss(etape(numero)); }
     private static int auDela(int n) { return Math.max(0, n - 15); }
 
     private List<Theme> choisirThemes(int n) {
@@ -184,7 +176,9 @@ public final class Vagues {
 
     /* ---------- Déroulement ---------- */
     public String decor() { return decor(numero); }
-    private static String decor(int n) { return new String[] { "desert", "ville", "metro" }[Math.max(0, n - 1) / 5 % 3]; }
+    /** Cinq vagues par lieu. */
+    private static int etape(int n) { return Math.max(0, n - 1) / 5; }
+    private static String decor(int n) { return Tournee.lieu(etape(n)); }
     public String suite() { return "Vague " + plan.n + (plan.annonce().isEmpty() ? "" : " : " + plan.annonce()); }
     public int restants() { return plan.groupes.stream().mapToInt(g -> g.liste.size()).sum() + p.monstres.size(); }
 

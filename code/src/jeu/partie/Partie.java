@@ -61,6 +61,7 @@ public final class Partie {
     private final Map<Espece, Double> chronos = new EnumMap<>(Espece.class);
 
     public boolean enCours = true;
+    public boolean trichee;                              // une commande de triche l'a changée : aucun record
     public int score, gagnes, vies = 3, viesPerdues, prixVie = PRIX_VIE, bossApparus;
     public double temps, horloge;
     /** Pour l'écran, qui les remet à false : un gros coup vient de porter, un boss vient de tomber. Les règles n'en font rien. */
@@ -165,9 +166,12 @@ public final class Partie {
     public double decalageX() { return tremble > 0 ? forceTremble * Math.sin(horloge * 70) * tremble / dureeTremble : 0; }
     public double decalageY() { return tremble > 0 ? forceTremble * 0.6 * Math.cos(horloge * 83) * tremble / dureeTremble : 0; }
 
+    /** Une partie trichée ne compte pas. */
+    public void tricher() { trichee = true; suivi.actif = false; }
+
     /* ---------- Un pas de jeu ---------- */
     public void maj(double dt) {
-        if (Triche.actives()) suivi.actif = false;   // une partie trichée ne compte pas
+        if (Triche.actives()) tricher();
         temps += dt;
         horloge += dt;
         ageBandeau += dt;

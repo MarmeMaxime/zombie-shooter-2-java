@@ -1,4 +1,7 @@
 [
+  { "version": "1.2.3.1", "textes": [
+    "En Classique et en Vagues, les boss arrivent dans l'ordre de l'histoire."
+  ] },
   { "version": "1.2.3", "textes": [
     "Nouveau mode Cauchemar : cette fois, c'est toi qui envoies les monstres. Il s'ouvre quand la campagne est finie.",
     "Une table de poker au camp. On mise des crânes, et tout le monde triche un peu.",

@@ -10,7 +10,6 @@ import jeu.monstres.Espece;
 
 /** Ce qui fait monter une partie Classique : des ruées de plus en plus fortes, un nouveau lieu après chaque boss, et une série tant qu'on ne perd pas de vie. */
 public final class Classique {
-    private static final String[] LIEUX = { "desert", "ville", "metro" };
     private static final int PAS_SERIE = 20, SERIE_MAX = 5;       // tant de victimes par palier de 10 %
     static final int PRIX_EN_PLUS = 30;                            // chaque vie coûte ça de plus que la précédente, sans fin
     private static final double ENTRE = 60, FONDU = 0.7, ATTENTE_MAX = 6;
@@ -27,16 +26,8 @@ public final class Classique {
 
     Classique(Partie p) { this.p = p; }
 
-    public String decor() { return LIEUX[lieu % LIEUX.length]; }
-    /** Chacun chez lui. Au retour dans un lieu, c'est le tour du suivant. */
-    Espece boss() {
-        List<Espece> l = switch (decor()) {
-            case "ville" -> List.of(Espece.FOSSOYEUR, Espece.CANDIDAT);
-            case "metro" -> List.of(Espece.FERRAILLEUR);
-            default -> Espece.PATIENT.connue() ? List.of(Espece.MASTODONTE, Espece.PATIENT) : List.of(Espece.MASTODONTE);
-        };
-        return l.get(lieu / LIEUX.length % l.size());
-    }
+    public String decor() { return Tournee.lieu(lieu); }
+    Espece boss() { return Tournee.boss(lieu); }
 
     /* ---------- La série ---------- */
     private int palier() { return Math.min(SERIE_MAX, serie / PAS_SERIE); }
@@ -96,7 +87,7 @@ public final class Classique {
     }
     private void arriver() {
         lieu++;
-        p.suivi.atteindre("classique.lieux", Math.min(LIEUX.length, lieu + 1));
+        p.suivi.atteindre("classique.lieux", Math.min(Tournee.LIEUX, lieu + 1));
         p.vider();
         p.nuit.lieu(decor().equals("metro"));
         p.bandeau(switch (decor()) { case "ville" -> "LA VILLE"; case "metro" -> "LE MÉTRO"; default -> "LE DÉSERT"; });
